@@ -195,7 +195,7 @@ function pick(){
  const w=q.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').split(/\s+/).filter(Boolean);
  const nz=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
  const L=P.filter(p=>w.every(x=>nz(p.n).includes(x)));
- return '<div class="cd"><h2>👇 مين أنت؟</h2><p class="fx">اختر اسمك مرة وحدة بس، بعدها الصفحة تتذكرك.</p><input id="q" type="search" placeholder="اكتب جزء من اسمك…" value="'+esc(q)+'" autocomplete="off"><div class="nl" id="nl">'+(L.length?L.map(p=>'<button data-k="'+esc(p.k)+'">'+esc(p.n)+'</button>').join(''):'<p class="fx">ما لقيت الاسم 🤔 تأكد إنك مسجّل في الإذاعة.</p>')+'</div></div>';
+ return '<div class="cd"><h2>👇 مين أنت؟</h2><p class="fx">اختر اسمك أول مرة بس، بعدها الصفحة تتذكرك 🔒</p><input id="q" type="search" placeholder="اكتب جزء من اسمك…" value="'+esc(q)+'" autocomplete="off"><div class="nl" id="nl">'+(L.length?L.map(p=>'<button data-k="'+esc(p.k)+'">'+esc(p.n)+'</button>').join(''):'<p class="fx">ما لقيت الاسم 🤔 تأكد إنك مسجّل في الإذاعة.</p>')+'</div></div>';
 }
 function mates(x){const a=(D.a[x.d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&z[0]!=cur()&&byK[z[0]]);return a.length?'<div class="mt"><b>👥 معك في نفس اليوم:</b> '+a.map(z=>esc(D.em[z[1]]+' '+byK[z[0]].s)).join(' · ')+'</div>':''}
 const PREP=['🗣️ تدرّبت على فقرتي بصوت عالي','📄 جهّزت النص أو حفظته','😴 بنام بدري ليلة الإذاعة'];
@@ -393,7 +393,7 @@ function draw(){
  $('asb').innerHTML=as?'<div class="asb"><span>👀 تشوف الصفحة كأنك <b>'+esc(p.s)+'</b></span><button class="b" id="asx">↩️ رجوع للوحة</button></div>':'';
  $('bnr').innerHTML=p?banner():'';$('app').innerHTML=p?(L?leader():'')+reminder()+(as?'':ntf()+studio()+'<div id="game"></div>')+notes()+week()+tips()+rules():pick();
  window.G&&G.render();stPaint();
- $('ft').textContent='آخر تحديث للجدول: '+fmt(D.upd)+' · صُنع بكل حب 💚 لطلاب الإذاعة';
+ $('ft').textContent=(p&&!L&&!as?'🔒 اسمك مثبّت على هالجهاز. تبي تغيّر اسمك؟ كلّم المشرف 🙂  ·  ':'')+'آخر تحديث للجدول: '+fmt(D.upd)+' · صُنع بكل حب 💚 لطلاب الإذاعة';
  const M=p?mine():[];
  if(M.length&&$('cd')){const s=Date.parse(M[0].dt+'T03:30:00Z');const f=()=>{const ms=s-Date.now(),e=$('cd');if(!e)return;if(ms<=0){e.textContent='🎙️ اليوم يومك! بالتوفيق';return}const h=Math.floor(ms/36e5),dd=Math.floor(h/24);e.textContent='⏳ باقي '+(dd?dd+' يوم و ':'')+(h%24)+' ساعة'};f();tm=setInterval(f,60000)}
 }
@@ -402,7 +402,7 @@ function save(){ls('radioSent2',JSON.stringify(sent))}
 
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.k){pend=t.dataset.k;const p=byK[pend];ovr('<h2>أنت '+esc(p.n)+'؟</h2><p class="fx">بعد ما تختار ما تقدر تغيّر اسمك من هالجهاز. إذا غلطت كلّم قائد الإذاعة.</p><div class="row"><button class="b a" id="yes">إيه هذا أنا 😄</button><button class="b" id="no">لا، رجوع</button></div>');return}
+ if(t.dataset.k){pend=t.dataset.k;const p=byK[pend];ovr('<h2>أنت '+esc(p.n)+'؟</h2><p class="fx">تكتب اسمك أول مرة بس 🔒<br>وبعدها ما تقدر تغيّره إلا بعد ما تكلّم المشرف.</p><div class="row"><button class="b a" id="yes">إيه هذا أنا 😄</button><button class="b" id="no">لا، رجوع</button></div>');return}
  if(t.id=='yes'){me=pend;ls('radioMe2',me);ovr('');draw();return}
  if(t.id=='no'||t.id=='ov'){ovr('');return}
  if(t.dataset.t){tab=+t.dataset.t;draw();return}
