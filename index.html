@@ -166,6 +166,16 @@ html.app #fsb{display:none!important}html.app .fxb{top:10px!important}
 
 .ib{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:9px 11px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.08);line-height:1.6}.ib.ex{background:rgba(255,180,80,.16)}.ib small{opacity:.8}.ibw{font-size:13px;opacity:.95}.ib .ago{white-space:nowrap;text-align:center}
 
+
+.sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
+.sbar button{flex:1;max-width:118px;border:0;background:none;border-radius:16px;padding:6px 2px 5px;font:700 12.5px Cairo,Tahoma,sans-serif;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;position:relative;transition:background .2s,transform .15s}
+.sbar button i{font-style:normal;font-size:23px;line-height:1.15}
+.sbar button.on{background:var(--ch);color:var(--pr)}
+.sbar button.on i{transform:scale(1.12)}
+.sbar button:active{transform:scale(.94)}
+.sbar .dot{position:absolute;top:5px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:#ff4d4f;border:2px solid var(--cd)}
+body.hsb .w{padding-bottom:96px}
+.sech{text-align:center;font-weight:900;color:var(--pr);font-size:18px;margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -182,7 +192,7 @@ html.app #fsb{display:none!important}html.app .fxb{top:10px!important}
 <div id="bnr"></div><div id="asb"></div><div id="app"></div>
 <p class="ft" id="ft"></p>
 </div>
-<div id="ovh"></div><div id="inap"></div>
+<div id="ovh"></div><div id="sbn"></div><div id="inap"></div>
 <script src="d.js"></script>
 <script>
 {
@@ -457,6 +467,24 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rel],#relo
  if(t.id=='relok'){const k=t.dataset.k;if(t.dataset.busy)return;t.dataset.busy='1';t.textContent='⏳ لحظة…';nlEp().then(ep=>{if(!ep)throw 0;return fetch(PUSH+'/rel',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({endpoint:ep,k})}).then(r=>r.json())}).then(j=>{if(!j||!j.ok)throw 0;ovr('');if(typeof toast=='function')toast('🔓 تم، الاسم رجع للقائمة',2600);if(NLL&&NLL.l)NLL.l=NLL.l.filter(x=>x.k!=k);nlPaint();setTimeout(nlLoad,1500)}).catch(()=>ovr('<h2>⚠️ ما زبط</h2><p class="fx">تأكد إن التنبيهات شغّالة والنت شغّال وجرب مرة ثانية.</p>'+nOk))}});
 setTimeout(()=>{try{if(typeof fetch!='function'||!window.crypto||!crypto.subtle)return;if(me)meSync();else tkLoad()}catch(e){}},0);
 
+
+/* ===== أقسام الموقع (شريط تحت) ===== */
+let SEC=ls('radioSec')||'';
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
+function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
+function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
+function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
+function secBody(c,L){
+ if(c=='lead')return leader();
+ if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
+ if(c=='play')return secHd('🎮','العب واجمع نقاط')+'<div id="game"></div>';
+ if(c=='week')return week()+tips()+rules();
+ return reminder()+(as?'':ntf())+notes();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const n=b.dataset.sec;if(n==SEC&&$('app').firstChild)return;
+ try{if(n!='mic'&&typeof ST!='undefined'&&ST.m=='rec')stStop()}catch(x){}
+ SEC=n;ls('radioSec',n);draw();try{scrollTo({top:0,behavior:'smooth'})}catch(x){scrollTo(0,0)}});
+
 let tabSet=false;
 function draw(){
  clearInterval(tm);
@@ -466,7 +494,7 @@ function draw(){
  $('hi').textContent=L?'حيّ الله قائد الإذاعة 👑':p?'أهلاً يا '+p.s+'! 👋':'أهلاً بك في إذاعتنا! 👋';
  $('hs').textContent=L?'نوّرت يا '+p.s+'، الإذاعة كلها بين يديك ✨':p?'منوّر الإذاعة 🌟 هذا كل اللي يخصك':'اختر اسمك عشان نعرف إذاعتك';
  $('asb').innerHTML=as?'<div class="asb"><span>👀 تشوف الصفحة كأنك <b>'+esc(p.s)+'</b></span><button class="b" id="asx">↩️ رجوع للوحة</button></div>':'';
- $('bnr').innerHTML=p?banner():'';$('app').innerHTML=p?(L?leader():'')+reminder()+(as?'':ntf()+studio()+'<div id="game"></div>')+notes()+week()+tips()+rules():pick();
+ $('bnr').innerHTML=p?banner():'';if(p){const S=secs(L);const c=S.some(s=>s[0]==SEC)?SEC:S[0][0];$('app').innerHTML=secBody(c,L);$('sbn').innerHTML=secBar(S,c);document.body.classList.add('hsb')}else{$('app').innerHTML=pick();$('sbn').innerHTML='';document.body.classList.remove('hsb')}
  window.G&&G.render();stPaint();
  $('ft').textContent=(p&&!L&&!as?'🔒 اسمك محجوز لك، محد غيرك يقدر يختاره. تبي تغيّره؟ كلّم المشرف 🙂  ·  ':'')+'آخر تحديث للجدول: '+fmt(D.upd)+' · صُنع بكل حب 💚 لطلاب الإذاعة';
  const M=p?mine():[];
