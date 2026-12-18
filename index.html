@@ -363,7 +363,7 @@ function ntf(){const s=ntfState();if(s=='granted')setTimeout(()=>pushSync(),300)
 function ntfPaint(){const e=$('ntf');if(e)e.outerHTML=ntf()}
 function swMe(){if(!SWR||!me||!('caches' in window))return;caches.open('radio-me').then(c=>c.put('me',new Response(JSON.stringify({k:me})))).catch(()=>{});
  try{if(SWR.periodicSync)SWR.periodicSync.register('radio-check',{minInterval:6*36e5}).catch(()=>{})}catch(e){}}
-const PUSH='https://radio-push.saifalsaif2176.workers.dev';/* رابط سيرفر التنبيهات بعد النشر */let PSK='';
+const PUSH='https://radio-push.saad-radio.workers.dev';/* رابط سيرفر التنبيهات بعد النشر */let PSK='';
 const u8=k=>{k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';const b=atob(k),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 function pushSub(){return fetch(PUSH+'/key').then(r=>r.json()).then(j=>{const want=u8(j.k);return SWR.pushManager.getSubscription().then(s=>{if(s&&s.options&&s.options.applicationServerKey){const a=new Uint8Array(s.options.applicationServerKey);if(a.length==want.length&&a.every((v,i)=>v==want[i]))return s;return s.unsubscribe().then(()=>null)}return s}).then(s=>s||SWR.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want}))})}
 function pushSync(force){if(!PUSH||!SWR||!me||!SWR.pushManager||ntfState()!='granted')return Promise.resolve(null);if(!force&&PSK==me)return Promise.resolve(null);PSK=me;
