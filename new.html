@@ -484,12 +484,13 @@ function hubPaint(id,h){const el=document.getElementById(id);if(el)el.innerHTML=
 const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
 /* -- المستودع: الموقع القديم كامل داخل الخانة، وبياناته تنحفظ في السيرفر -- */
 window.HUBDB={doc:p=>({get:()=>hubPost('/h/dbg',{p}).then(j=>{let v=j.v;if(!v&&HUB.seed&&HUB.seed[p])v=HUB.seed[p];return{exists:!!v,data:()=>v}}),set:v=>hubPost('/h/dbs',{p,v}).then(j=>{if(!j.ok)throw{code:'save'}})})};
+window.HUBMCP={callTool:(sv,t,a)=>hubPost('/h/sheet',{s:a&&a.spreadsheetId=='1myCG6BeIaWQxDNtN59v1lrLk8t9tzBZKGC2t-QIo2OQ'?'reg':'resp'}).then(x=>{if(x._s!=200||!x.values)throw{code:'gs'};return{payload:{values:x.values}}})};
 function hubRepo(){
  if(HUB.fr){hubShow();return '<div id="hubr"></div>'}
  setTimeout(()=>hubMe().then(j=>{if(j.r!=2){hubPaint('hubr',hubNo(j));return}
   return hubDec(/new\.html/.test(location.pathname)?'./r2.bin':'./r.bin',j.rk).then(o=>{HUB.seed=o.seed;
    return Promise.all(Object.keys(o.seed).map(p=>hubPost('/h/dbg',{p}).then(x=>{if(x._s==200&&!x.v)return hubPost('/h/dbs',{p,v:o.seed[p]})}))).then(()=>o)}).then(o=>{
-   const sh='<script>var RLS={getItem:function(k){return localStorage.getItem("rp:"+k)},setItem:function(k,v){localStorage.setItem("rp:"+k,v)},removeItem:function(k){localStorage.removeItem("rp:"+k)}};window.claude={use:function(n){return Promise.resolve(n=="db"?parent.HUBDB:null)}};<\/script>';
+   const sh='<script>var RLS={getItem:function(k){return localStorage.getItem("rp:"+k)},setItem:function(k,v){localStorage.setItem("rp:"+k,v)},removeItem:function(k){localStorage.removeItem("rp:"+k)}};window.claude={use:function(n){return Promise.resolve(n=="db"?parent.HUBDB:n=="mcp"?parent.HUBMCP:null)}};<\/script>';
    let h=o.h;const i=h.indexOf('<head>');h=i>-1?h.slice(0,i+6)+sh+h.slice(i+6):sh+h;
    const f=document.createElement('iframe');f.id='hubf';f.title='المستودع';f.srcdoc=h;document.body.appendChild(f);HUB.fr=f;hubShow();hubPaint('hubr','')})}).catch(()=>hubPaint('hubr',hubMsg('⚠️ ما قدرت أفتح المستودع الحين، جرّب بعد شوي.'))),0);
  return '<div id="hubr">'+hubMsg('⏳ أفتح المستودع…')+'</div>'}
