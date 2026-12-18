@@ -213,7 +213,7 @@ const dayLabel=d=>DN[d]+(d==4?' (إنجليزي)':'')+' '+fmt(addD(D.wk,d));
 let me=ls('radioMe2')||'';if(me=='محمذعليالوباري'){me='محمدعليالوباري';ls('radioMe2',me)}if(me&&!byK[me])me='';
 let psent={};const SNT=()=>as?psent:sent;let sent={};try{sent=JSON.parse(ls('radioSent2')||'{}')||{}}catch(e){}
 let q='',pend='',apo=null,tab=0,tm=0,as='',lq='';
-const LEAD='سيفمحمدالسيف';const cur=()=>as||me;const isL=()=>me==LEAD;
+const LEAD='سيفمحمدالسيف';const cur=()=>as||me;const SUP='عليالعبود';const isL=()=>me==LEAD||me==SUP;
 
 function mine(){const t=today();return (D.sc[cur()]||[]).map(x=>({d:x[0],j:x[1],dt:addD(D.wk,x[0])})).filter(x=>x.dt>=t).sort((a,b)=>a.dt<b.dt?-1:1)}
 function sug(x){const L=(D.sug||{})[x.d+'-'+x.j]||[];const z=L.find(a=>a[0]!=cur());return z?z[1]:''}
@@ -387,7 +387,7 @@ const INTENT='intent://'+location.host+location.pathname+location.search+'#Inten
 let SWR=null,BIP=null;
 if(STAND())document.documentElement.classList.add('app');
 function rel(dt){const t=today(),tm=addD(t,1);return dt==t?'اليوم':dt==tm?'بكرة':null}
-function banner(){if(isL()&&!as)return '';const M=mine();if(!M.length)return '';const x=M[0],r=rel(x.dt);
+function banner(){if(me==LEAD&&!as)return '';const M=mine();if(!M.length)return '';const x=M[0],r=rel(x.dt);
  return '<div class="bnr'+(r?' hot':'')+'" role="status"><div class="bnt"><b>📣 '+(r?'عندك إذاعة '+r+'!':'عندك إذاعة يوم '+esc(DN[x.d]))+'</b><span>فقرتك: '+esc(D.em[x.j]+' '+D.sg[x.j])+(r?'':' · '+esc(fmt(x.dt)))+'</span></div>'+(as?'':'<button type="button" class="b a sm" data-bn="'+x.j+'">🎙️ تدرّب الحين</button>')+'</div>'}
 function gcal(x){const a=x.dt.replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🎙️ إذاعة المدرسة: فقرة '+D.sg[x.j])+'&dates='+a+'T033000Z/'+a+'T040000Z&ctz=Asia/Riyadh&details='+encodeURIComponent('عندك فقرة '+D.sg[x.j]+' في الإذاعة الصباحية. تدرّب عليها هنا: '+HOME)}
 function ntfState(){if(!('serviceWorker' in navigator)||!('Notification' in window))return 'no';return Notification.permission}
@@ -406,9 +406,9 @@ const PUSH='https://radio-push.saad-radio.workers.dev';/* رابط سيرفر ا
 const u8=k=>{k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';const b=atob(k),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 function pushSub(){return fetch(PUSH+'/key').then(r=>r.json()).then(j=>{const want=u8(j.k);return SWR.pushManager.getSubscription().then(s=>{if(s&&s.options&&s.options.applicationServerKey){const a=new Uint8Array(s.options.applicationServerKey);if(a.length==want.length&&a.every((v,i)=>v==want[i]))return s;return s.unsubscribe().then(()=>null)}return s}).then(s=>s||SWR.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want}))})}
 function pushSync(force){if(!PUSH||!SWR||!me||!SWR.pushManager||ntfState()!='granted')return Promise.resolve(null);if(!force&&PSK==me)return Promise.resolve(null);PSK=me;
- return pushSub().then(s=>{const j=s.toJSON(),sig=me+'|'+j.endpoint;let l=null;try{l=JSON.parse(localStorage.getItem('rdPush')||'null')}catch(e){}
+ return pushSub().then(s=>{const j=s.toJSON(),sig='2|'+me+'|'+j.endpoint;let l=null;try{l=JSON.parse(localStorage.getItem('rdPush')||'null')}catch(e){}
   if(!force&&l&&l.s==sig&&Date.now()-l.t<7*864e5)return j;
-  return fetch(PUSH+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:me,sub:j})}).then(r=>{if(!r.ok)throw 0;try{localStorage.setItem('rdPush',JSON.stringify({s:sig,t:Date.now()}))}catch(e){}return j})}).catch(()=>{PSK='';return null})}
+  return fetch(PUSH+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:me,d:devId(),sub:j})}).then(r=>{if(!r.ok)throw 0;try{localStorage.setItem('rdPush',JSON.stringify({s:sig,t:Date.now()}))}catch(e){}return j})}).catch(()=>{PSK='';return null})}
 function inbPaint(){const el=document.getElementById('inb');if(el&&typeof inbH=='function')el.innerHTML=inbH()}
 let INBT=0;function inbLoad(retry){if(!PUSH||typeof isL!='function'||!isL())return;if(!SWR||!SWR.pushManager||ntfState()!='granted'){INB={e:'ntf'};inbPaint();return}
  SWR.pushManager.getSubscription().then(sb=>{if(!sb){INB={e:'ntf'};return}return fetch(PUSH+'/exl',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({endpoint:sb.endpoint})}).then(r=>{if(r.status==403&&!retry)return pushSync(true).then(()=>{inbLoad(1);throw 'again'});return r.json()}).then(j=>{if(!j||!j.l)throw 0;
@@ -455,14 +455,14 @@ function nClaimPick(btn,k){if(btn.dataset.busy)return;btn.dataset.busy='1';btn.t
  nClaim(k,0).then(x=>{if(x.st==200&&x.j&&x.j.ok){me=k;ls('radioMe2',me);ovr('');draw();if(ntfState()=='granted')pushSync(true);return}
   if(x.st==409){TK=TK||new Set();TK.add(k);ovr('<h2>😅 هالاسم محجوز</h2><p class="fx">أحد اختار هالاسم قبلك.<br>إذا هذا اسمك فعلاً كلّم المشرف ويحلها لك 🙂</p>'+nOk);draw();tkLoad();return}
   ovr('<h2>⚠️ ما قدرت أثبّت اسمك</h2><p class="fx">'+(x.st==429?'جرب بعد شوي 🙏':'تأكد إن النت شغّال وجرب مرة ثانية.')+'</p>'+nOk)}).catch(()=>ovr('<h2>⚠️ ما قدرت أثبّت اسمك</h2><p class="fx">تأكد إن النت شغّال وجرب مرة ثانية.</p>'+nOk))}
-function meSync(){if(!PUSH||!me||isL())return;const k=me;nClaim(k,1).then(x=>{if(me!=k||(x.st!=409&&x.st!=410))return;me='';ls('radioMe2',null);tabSet=false;draw();tkLoad();
+function meSync(){if(!PUSH||!me||me==LEAD)return;const k=me;nClaim(k,1).then(x=>{if(me!=k||(x.st!=409&&x.st!=410))return;me='';ls('radioMe2',null);tabSet=false;draw();tkLoad();
  ovr(x.st==410?'<h2>🔓 المشرف فك اسمك</h2><p class="fx">اختر اسمك الصحيح من القائمة 👇</p>'+nOk:'<h2>😅 هالاسم محجوز لجهاز ثاني</h2><p class="fx">إذا هذا اسمك فعلاً كلّم المشرف ويحلها لك 🙂</p>'+nOk)}).catch(()=>{})}
 function nlH(){if(!NLL)return '<p class="fx">⏳ أجيب الأسماء…</p>';if(NLL.e=='ntf')return '<p class="fx">🔔 فعّل التنبيهات من بطاقة 🔔 فوق، وبعدها تطلع لك هنا الأسماء اللي انحجزت.</p>';if(NLL.e)return '<p class="fx">⚠️ ما قدرت أجيب الأسماء الحين، أحاول بعد شوي.</p>';
- const L=(NLL.l||[]).filter(x=>byK[x.k]);return '<p class="fx">🔒 '+L.length+' من '+P.length+' طالب ثبّتوا أسماءهم. إذا طالب اختار اسم غلط، اضغط «حرّر» ويرجع الاسم للقائمة.</p>'+(L.length?'<div class="nlr">'+L.map(x=>'<div class="sl"><span>🔒 '+esc(byK[x.k].n)+'</span><button type="button" class="b sm" data-rel="'+esc(x.k)+'">🔓 حرّر</button></div>').join('')+'</div>':'')}
+ const L=(NLL.l||[]).filter(x=>byK[x.k]);return '<p class="fx">🔒 '+L.length+' من '+P.length+' طالب ثبّتوا أسماءهم. إذا طالب اختار اسم غلط، '+(me==LEAD?'اضغط «حرّر» ويرجع الاسم للقائمة.':'كلّم سيف يحرّره.')+'</p>'+(L.length?'<div class="nlr">'+L.map(x=>'<div class="sl"><span>🔒 '+esc(byK[x.k].n)+'</span>'+(me==LEAD?'<button type="button" class="b sm" data-rel="'+esc(x.k)+'">🔓 حرّر</button>':'')+'</div>').join('')+'</div>':'')}
 function nlPaint(){const el=document.getElementById('nlb');if(el)el.innerHTML=nlH()}
 function nlEp(){if(!PUSH||!isL()||!SWR||!SWR.pushManager||ntfState()!='granted')return Promise.resolve(null);return SWR.pushManager.getSubscription().then(sb=>sb?sb.endpoint:null)}
 function nlLoad(){if(!PUSH||!isL())return;nlEp().then(ep=>{if(!ep){NLL={e:'ntf'};return}return fetch(PUSH+'/nl',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({endpoint:ep})}).then(r=>r.json()).then(j=>{if(!j||!j.l)throw 0;NLL={l:j.l}})}).catch(()=>{NLL={e:1}}).then(nlPaint)}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-rel],#relok');if(!t||!isL()||as)return;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rel],#relok');if(!t||me!=LEAD||as)return;
  if(t.dataset.rel){const p=byK[t.dataset.rel];if(!p)return;ovr('<h2>🔓 تحرّر اسم '+esc(p.n)+'؟</h2><p class="fx">يرجع الاسم يطلع في القائمة، والجهاز اللي اختاره يرجع يختار اسمه من جديد.</p><div class="row"><button class="b a" id="relok" data-k="'+esc(p.k)+'">إيه حرّره</button><button class="b" id="no">لا</button></div>');return}
  if(t.id=='relok'){const k=t.dataset.k;if(t.dataset.busy)return;t.dataset.busy='1';t.textContent='⏳ لحظة…';nlEp().then(ep=>{if(!ep)throw 0;return fetch(PUSH+'/rel',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({endpoint:ep,k})}).then(r=>r.json())}).then(j=>{if(!j||!j.ok)throw 0;ovr('');if(typeof toast=='function')toast('🔓 تم، الاسم رجع للقائمة',2600);if(NLL&&NLL.l)NLL.l=NLL.l.filter(x=>x.k!=k);nlPaint();setTimeout(nlLoad,1500)}).catch(()=>ovr('<h2>⚠️ ما زبط</h2><p class="fx">تأكد إن التنبيهات شغّالة والنت شغّال وجرب مرة ثانية.</p>'+nOk))}});
 setTimeout(()=>{try{if(typeof fetch!='function'||!window.crypto||!crypto.subtle)return;if(me)meSync();else tkLoad()}catch(e){}},0);
@@ -491,7 +491,7 @@ function draw(){
  if(!tabSet&&cur()){tabSet=true;const M0=mine();if(M0.length)tab=M0[0].d;else{const t0=today();for(let d=0;d<5;d++){if(addD(D.wk,d)>=t0){tab=d;break}}}}
  const p=byK[cur()],L=isL()&&!as;
  document.body.classList.toggle('isl',L);
- $('hi').textContent=L?'حيّ الله قائد الإذاعة 👑':p?'أهلاً يا '+p.s+'! 👋':'أهلاً بك في إذاعتنا! 👋';
+ $('hi').textContent=L?(me==SUP?'حيّ الله مشرف الإذاعة ⭐':'حيّ الله قائد الإذاعة 👑'):p?'أهلاً يا '+p.s+'! 👋':'أهلاً بك في إذاعتنا! 👋';
  $('hs').textContent=L?'نوّرت يا '+p.s+'، الإذاعة كلها بين يديك ✨':p?'منوّر الإذاعة 🌟 هذا كل اللي يخصك':'اختر اسمك عشان نعرف إذاعتك';
  $('asb').innerHTML=as?'<div class="asb"><span>👀 تشوف الصفحة كأنك <b>'+esc(p.s)+'</b></span><button class="b" id="asx">↩️ رجوع للوحة</button></div>':'';
  $('bnr').innerHTML=p?banner():'';if(p){const S=secs(L);const c=S.some(s=>s[0]==SEC)?SEC:S[0][0];$('app').innerHTML=secBody(c,L);$('sbn').innerHTML=secBar(S,c);document.body.classList.add('hsb')}else{$('app').innerHTML=pick();$('sbn').innerHTML='';document.body.classList.remove('hsb')}
