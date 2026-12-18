@@ -528,7 +528,7 @@ function swSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)c
 function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=((D.sug||{})[d+'-'+j]||[]).map(z=>z[0]).filter(k=>byK[k]&&!busy.has(k));
  const w=SWQ.trim()?nz(SWQ).split(/\s+/):[];const L=w.length?P.filter(p=>!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).map(p=>p.k).slice(0,12):sg;
  return (w.length?'':'<p class="fx">💡 مقترحين لهالفقرة (أو دوّر على أي طالب):</p>')+(L.length?L.map(k=>'<button class="b gh" data-swt="'+esc(k)+'" style="margin:3px">'+esc(byK[k].s)+(wk(k)?' · عنده '+wk(k):'')+'</button>').join(''):'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>')}
-function swH(){if(me!=LEAD||as)return '';const S=swSlots();const mine=SWL.filter(s=>byK[s[3]]);
+function swH(){if((me!=LEAD&&me!=SUP)||as)return '';const S=swSlots();const mine=SWL.filter(s=>byK[s[3]]);
  return '<div class="cd lead"><h2>🔄 تبديل طالب</h2><p class="fx">اختر الفقرة، وبعدها البديل، ويوصله تنبيه على طول ويطلع له في صفحته.</p>'+
  '<select id="swS" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ln);font:inherit"><option value="">اختر الفقرة…</option>'+S.map(([d,j,k])=>{const e=swExc(k,d);return '<option value="'+d+'|'+j+'"'+(SWS==d+'|'+j?' selected':'')+'>'+(e=='أعتذر'?'🙏 ':'')+esc(swDay(d)+' · '+PN(d,j)+' · '+byK[k].s)+'</option>'}).join('')+'</select>'+
  (SWS?'<input id="swQ" type="search" placeholder="🔎 دوّر على البديل…" value="'+esc(SWQ)+'" autocomplete="off" style="margin-top:8px"><div id="swC" style="margin-top:6px">'+swCand()+'</div>':'')+
