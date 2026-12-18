@@ -522,7 +522,8 @@ function swLoad(){if(typeof PUSH=='undefined'||!PUSH)return Promise.resolve();re
 setTimeout(swLoad,300);
 let SWS='',SWQ='';
 const swDay=d=>DN[d]+' '+fmt(addD(D.wk,d));
-function swExc(k,d){const l=INB&&INB.l||[];const x=l.find(z=>z.k==k&&z.d==swDay(d)&&!z.t);return x?x.a:''}
+let SWX=null,SWXt=0;function swExl(){if(Date.now()-SWXt<60000)return;SWXt=Date.now();hubPost('/h/exl').then(j=>{if(j._s==200&&j.l){SWX=j.l;try{draw()}catch(e){}}}).catch(()=>{})}
+function swExc(k,d){const l=SWX||(INB&&INB.l)||[];const x=l.find(z=>z.k==k&&z.d==swDay(d)&&!z.t);return x?x.a:''}
 function swSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)continue;(D.a[d]||[]).forEach((k,j)=>{if(k)o.push([d,j,k])})}return o}
 function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=((D.sug||{})[d+'-'+j]||[]).map(z=>z[0]).filter(k=>byK[k]&&!busy.has(k));
  const w=SWQ.trim()?nz(SWQ).split(/\s+/):[];const L=w.length?P.filter(p=>!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).map(p=>p.k).slice(0,12):sg;
@@ -534,13 +535,13 @@ function swH(){if(me!=LEAD||as)return '';const S=swSlots();const mine=SWL.filter
  (mine.length?'<h3>✅ التبديلات هالأسبوع</h3>'+mine.map(s=>'<div class="sl"><span>'+esc(swDay(s[0])+' · '+D.sg[s[1]])+'</span><span>'+esc((byK[s[2]]||{s:'—'}).s+' ← '+byK[s[3]].s)+' <button class="b gh" data-swu="'+s[0]+'|'+s[1]+'" style="padding:2px 8px">↩️ تراجع</button></span></div>').join(''):'')+'</div>'+remH()}
 function waNum(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('05'))n='966'+n.slice(1);else if(/^5\d{8}$/.test(n))n='966'+n;return n}
 function stuPhone(k){const o=HUB.stu;if(!o)return '';const p=o.l.find(x=>nz(String(x.n||'')).replace(/\s+/g,'')==nz(byK[k].n).replace(/\s+/g,''));return p?p.p:''}
-function remH(){const t=today();let d=-1;for(let i=0;i<5;i++)if(addD(D.wk,i)>t){d=i;break}
+function remH(){swExl();const t=today();let d=-1;for(let i=0;i<5;i++)if(addD(D.wk,i)>t){d=i;break}
  if(d<0)return '<div class="cd lead"><h2>⏰ اللي ما أكدوا</h2><p class="fx">ما فيه إذاعة باقية هالأسبوع 😌</p></div>';
  if(!HUB.stu)setTimeout(()=>hubMe().then(j=>j.r>=1?hubDec('./s.bin',j.k):null).then(o=>{if(o&&!HUB.stu){HUB.stu=o;try{draw()}catch(e){}}}).catch(()=>{}),0);
  const a=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);const st=z=>swExc(z[0],d);
  const no=a.filter(z=>!st(z)),ok=a.filter(z=>st(z)=='جاهز'),ex=a.filter(z=>st(z)=='أعتذر');
  const msg=z=>'السلام عليكم '+byK[z[0]].s+' 👋\nتذكير: عندك إذاعة '+DN[d]+' '+fmt(addD(D.wk,d))+'، وفقرتك: '+D.em[z[1]]+' '+D.sg[z[1]]+'.\nأكّد إنك جاهز من موقع الإذاعة: https://saad-radio.github.io 🎙️';
- return '<div class="cd lead"><h2>⏰ اللي ما أكدوا إذاعة '+esc(swDay(d))+'</h2>'+(INB&&INB.l?'':'<p class="fx">⏳ أجيب الردود… (لازم التنبيهات مفعّلة)</p>')+
+ return '<div class="cd lead"><h2>⏰ اللي ما أكدوا إذاعة '+esc(swDay(d))+'</h2>'+(SWX||(INB&&INB.l)?'':'<p class="fx">⏳ أجيب الردود…</p>')+
  '<p class="fx">✅ أكدوا '+ok.length+' · 🙏 اعتذروا '+ex.length+' · ⏳ ما ردّوا '+no.length+'</p>'+
  no.map(z=>{const ph=waNum(stuPhone(z[0]));return '<div class="sl"><span>'+esc(byK[z[0]].s+' · '+D.sg[z[1]])+'</span><span>'+(ph?'<a class="b a" style="padding:4px 10px" target="_blank" rel="noopener" href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg(z))+'">💬 ذكّره</a>':(HUB.stu?'ما عنده رقم':'⏳'))+'</span></div>'}).join('')+
  (ex.length?'<p class="fx">🙏 '+ex.map(z=>esc(byK[z[0]].s)).join('، ')+' (بدّلهم من فوق)</p>':'')+'</div>'}
