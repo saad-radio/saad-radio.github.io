@@ -353,7 +353,7 @@ function banner(){if(isL()&&!as)return '';const M=mine();if(!M.length)return '';
  return '<div class="bnr'+(r?' hot':'')+'" role="status"><div class="bnt"><b>📣 '+(r?'عندك إذاعة '+r+'!':'عندك إذاعة يوم '+esc(DN[x.d]))+'</b><span>فقرتك: '+esc(D.em[x.j]+' '+D.sg[x.j])+(r?'':' · '+esc(fmt(x.dt)))+'</span></div>'+(as?'':'<button type="button" class="b a sm" data-bn="'+x.j+'">🎙️ تدرّب الحين</button>')+'</div>'}
 function gcal(x){const a=x.dt.replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🎙️ إذاعة المدرسة: فقرة '+D.sg[x.j])+'&dates='+a+'T033000Z/'+a+'T040000Z&ctz=Asia/Riyadh&details='+encodeURIComponent('عندك فقرة '+D.sg[x.j]+' في الإذاعة الصباحية. تدرّب عليها هنا: '+HOME)}
 function ntfState(){if(!('serviceWorker' in navigator)||!('Notification' in window))return 'no';return Notification.permission}
-function ntf(){const s=ntfState();let h='<div class="cd ntf" id="ntf"><h2>🔔 التنبيهات</h2>';
+function ntf(){const s=ntfState();if(s=='granted')setTimeout(()=>pushSync(),300);let h='<div class="cd ntf" id="ntf"><h2>🔔 التنبيهات</h2>';
  if(s=='granted')h+='<p>✅ التنبيهات شغّالة، وإذا صار عندك إذاعة بنبهك قبلها 🎙️</p><div class="row"><button type="button" class="b sm" data-ntt="1">🔔 جرّب تنبيه</button></div>';
  else if(s=='denied')h+='<p>🔕 التنبيهات مقفولة لهالموقع.</p><p class="fx">عشان تفتحها: اضغط القفل 🔒 جنب الرابط فوق ← الأذونات ← الإشعارات ← سماح، وبعدها حدّث الصفحة.</p>';
  else if(s=='no')h+=IOS?'<p class="fx">في الآيفون: اضغط زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وافتح الإذاعة من هناك، وبعدها فعّل التنبيهات.</p>':'<p class="fx">التنبيهات ما تشتغل في هالمتصفح. افتح الإذاعة في كروم 🌐</p>';
@@ -363,7 +363,15 @@ function ntf(){const s=ntfState();let h='<div class="cd ntf" id="ntf"><h2>🔔 �
 function ntfPaint(){const e=$('ntf');if(e)e.outerHTML=ntf()}
 function swMe(){if(!SWR||!me||!('caches' in window))return;caches.open('radio-me').then(c=>c.put('me',new Response(JSON.stringify({k:me})))).catch(()=>{});
  try{if(SWR.periodicSync)SWR.periodicSync.register('radio-check',{minInterval:6*36e5}).catch(()=>{})}catch(e){}}
-function ntfTest(){if(!SWR)return;const M=mine(),x=M[0];SWR.showNotification(x?'📣 عندك إذاعة '+(rel(x.dt)||'يوم '+DN[x.d])+'!':'🎉 تمام! التنبيهات شغّالة',{body:x?'فقرتك: '+D.sg[x.j]+'، تدرّب عليها من صفحة الإذاعة 💪':'إذا صار عندك إذاعة بنبهك قبلها 🎙️',icon:'icon-192.png',badge:'icon-192.png',lang:'ar',dir:'rtl',tag:'radio-test'}).catch(()=>{})}
+const PUSH='https://radio-push.saifalsaif2176.workers.dev';/* رابط سيرفر التنبيهات بعد النشر */let PSK='';
+const u8=k=>{k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';const b=atob(k),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+function pushSub(){return fetch(PUSH+'/key').then(r=>r.json()).then(j=>{const want=u8(j.k);return SWR.pushManager.getSubscription().then(s=>{if(s&&s.options&&s.options.applicationServerKey){const a=new Uint8Array(s.options.applicationServerKey);if(a.length==want.length&&a.every((v,i)=>v==want[i]))return s;return s.unsubscribe().then(()=>null)}return s}).then(s=>s||SWR.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want}))})}
+function pushSync(force){if(!PUSH||!SWR||!me||!SWR.pushManager||ntfState()!='granted')return Promise.resolve(null);if(!force&&PSK==me)return Promise.resolve(null);PSK=me;
+ return pushSub().then(s=>{const j=s.toJSON(),sig=me+'|'+j.endpoint;let l=null;try{l=JSON.parse(localStorage.getItem('rdPush')||'null')}catch(e){}
+  if(!force&&l&&l.s==sig&&Date.now()-l.t<7*864e5)return j;
+  return fetch(PUSH+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:me,sub:j})}).then(r=>{if(!r.ok)throw 0;try{localStorage.setItem('rdPush',JSON.stringify({s:sig,t:Date.now()}))}catch(e){}return j})}).catch(()=>{PSK='';return null})}
+function ntfTest(){if(!SWR)return;if(PUSH&&me){pushSync(true).then(j=>j?fetch(PUSH+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:j.endpoint})}).then(r=>{if(!r.ok)throw 0;if(typeof toast=='function')toast('📡 أرسلت لك تنبيه من السيرفر، بيوصلك بعد ثواني 🔔',3200)}):Promise.reject()).catch(()=>ntfLocal());return}ntfLocal()}
+function ntfLocal(){if(!SWR)return;const M=mine(),x=M[0];SWR.showNotification(x?'📣 عندك إذاعة '+(rel(x.dt)||'يوم '+DN[x.d])+'!':'🎉 تمام! التنبيهات شغّالة',{body:x?'فقرتك: '+D.sg[x.j]+'، تدرّب عليها من صفحة الإذاعة 💪':'إذا صار عندك إذاعة بنبهك قبلها 🎙️',icon:'icon-192.png',badge:'icon-192.png',lang:'ar',dir:'rtl',tag:'radio-test'}).catch(()=>{})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bn],[data-nt],[data-ntt],[data-ins],#ntyes,#inx');if(!t)return;
  if(t.dataset.bn!=null){if(ST.m=='rec'||ST.m=='tp')return;stSave();ST.seg=+t.dataset.bn;ST.tw=null;ST.m='idle';ST.res=null;stPaint();const b=$('stu');if(b){b.scrollIntoView({behavior:'smooth',block:'start'});b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow')}return}
  if(t.dataset.nt){ovr('<h2>🔔 نفعّل التنبيهات؟</h2><p>بيطلع لك سؤال من كروم، اضغط <b>«سماح»</b> عشان إذا صار عندك إذاعة يجيك تنبيه على جوالك 📣</p><div class="row"><button class="b a" id="ntyes">🔔 يلا نفعّلها</button><button class="b" id="no">بعدين</button></div>');return}
@@ -374,7 +382,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bn],[data-
 });
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;ntfPaint()});
 addEventListener('appinstalled',()=>{BIP=null;ntfPaint()});
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{SWR=r;if(ntfState()=='granted')swMe()}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{SWR=r;if(ntfState()=='granted'){swMe();pushSync()}}).catch(()=>{});
 {const QS=new URLSearchParams(location.search),f=+QS.get('f');if(QS.has('f')&&f>=0&&f<8){ST.seg=f;const tx=QS.get('t');if(tx&&me)ls(stTxtK(f),tx.slice(0,3000))}}
 function inap(){const box=$('inap');if(!box||STAND())return;
  if(ANDR&&!CHR){box.innerHTML='<div class="inap"><div class="cd"><div style="font-size:44px">🚀</div><h2>افتح الإذاعة في كروم</h2><p>عشان المايك والتنبيهات يشتغلون، لازم الصفحة تنفتح في كروم.</p><div class="row" style="justify-content:center"><a class="b a" href="'+esc(INTENT)+'">🌐 افتح في كروم</a></div><p class="fx">إذا ما انفتح: اضغط ⋮ فوق واختر «فتح في كروم» أو «فتح في المتصفح».</p><button type="button" class="b sm" id="inx">كمّل هنا</button></div></div>';
