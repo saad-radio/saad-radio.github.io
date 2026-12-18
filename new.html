@@ -540,10 +540,11 @@ function remH(){swExl();const t=today();let d=-1;for(let i=0;i<5;i++)if(addD(D.w
  if(!HUB.stu)setTimeout(()=>hubMe().then(j=>j.r>=1?hubDec('./s.bin',j.k):null).then(o=>{if(o&&!HUB.stu){HUB.stu=o;try{draw()}catch(e){}}}).catch(()=>{}),0);
  const a=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);const st=z=>swExc(z[0],d);
  const no=a.filter(z=>!st(z)),ok=a.filter(z=>st(z)=='جاهز'),ex=a.filter(z=>st(z)=='أعتذر');
- const msg=z=>'السلام عليكم '+byK[z[0]].s+' 👋\nتذكير: عندك إذاعة '+DN[d]+' '+fmt(addD(D.wk,d))+'، وفقرتك: '+D.em[z[1]]+' '+D.sg[z[1]]+'.\nأكّد إنك جاهز من موقع الإذاعة: https://saad-radio.github.io 🎙️';
+ const DX={'2026-12-20':{3:'نصّك من ملف إذاعة اللغة العربية',4:'نصّك من ملف إذاعة اللغة العربية',5:'نص الطالب 6 من ملف إذاعة اللغة العربية'}};const pn=j=>(DX[addD(D.wk,d)]||{})[j]||D.sg[j];
+ const msg=z=>'السلام عليكم '+byK[z[0]].s+'\nتذكير: عندك إذاعة '+DN[d]+' '+fmt(addD(D.wk,d))+'، وفقرتك: '+pn(z[1])+'.\nأكّد إنك جاهز من موقع الإذاعة: https://saad-radio.github.io';
  return '<div class="cd lead"><h2>⏰ اللي ما أكدوا إذاعة '+esc(swDay(d))+'</h2>'+(SWX||(INB&&INB.l)?'':'<p class="fx">⏳ أجيب الردود…</p>')+
  '<p class="fx">✅ أكدوا '+ok.length+' · 🙏 اعتذروا '+ex.length+' · ⏳ ما ردّوا '+no.length+'</p>'+
- no.map(z=>{const ph=waNum(stuPhone(z[0]));return '<div class="sl"><span>'+esc(byK[z[0]].s+' · '+D.sg[z[1]])+'</span><span>'+(ph?'<a class="b a" style="padding:4px 10px" target="_blank" rel="noopener" href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg(z))+'">💬 ذكّره</a>':(HUB.stu?'ما عنده رقم':'⏳'))+'</span></div>'}).join('')+
+ no.map(z=>{const ph=waNum(stuPhone(z[0]));return '<div class="sl"><span>'+esc(byK[z[0]].s+' · '+pn(z[1]))+'</span><span>'+(ph?'<a class="b a" style="padding:4px 10px" target="_blank" rel="noopener" href="https://wa.me/'+ph+'?text='+encodeURIComponent(msg(z))+'">💬 ذكّره</a>':(HUB.stu?'ما عنده رقم':'⏳'))+'</span></div>'}).join('')+
  (ex.length?'<p class="fx">🙏 '+ex.map(z=>esc(byK[z[0]].s)).join('، ')+' (بدّلهم من فوق)</p>':'')+'</div>'}
 document.addEventListener('change',e=>{if(e.target.id=='swS'){SWS=e.target.value;SWQ='';try{draw()}catch(x){}}});
 document.addEventListener('input',e=>{if(e.target.id=='swQ'){SWQ=e.target.value;const c=document.getElementById('swC');if(c)c.innerHTML=swCand()}});
