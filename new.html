@@ -554,6 +554,24 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(b.id=='swGo'){const[d,j]=SWS.split('|').map(Number),t=b.dataset.x;b.disabled=true;hubPost('/h/swp',{dd:d,j,to:t}).then(x=>{ovr('');if(x._s!=200)throw 0;SWS='';SWQ='';const m='✅ تم التبديل'+(x.n?'، ووصله التنبيه 🔔':'، بس ما عنده تنبيهات مفعّلة، كلّمه واتساب');ovr('<h2>'+m+'</h2><div class="row"><button class="b a" id="no">تمام</button></div>');return swLoad()}).catch(()=>{ovr('<h2>⚠️ ما ضبط التبديل</h2><p>جرّب مرة ثانية بعد شوي.</p><div class="row"><button class="b" id="no">تمام</button></div>')}).then(()=>{try{draw()}catch(x){}});return}
  if(b.dataset.swu){const[d,j]=b.dataset.swu.split('|').map(Number);hubPost('/h/swu',{dd:d,j}).then(()=>swLoad()).then(()=>{try{draw()}catch(x){}})}});
 
+/* -- المعتذرين ورسائل التبديل (لسيف بس) -- */
+let EXR=null,EXRt=0;
+function excLoad(){if(Date.now()-EXRt<60000)return;EXRt=Date.now();hubPost('/h/sheet',{s:'resp'}).then(j=>{if(j._s==200&&j.values){EXR=j.values;try{draw()}catch(e){}}}).catch(()=>{})}
+function exCopy(b){const t=b.getAttribute('data-t');const ok=()=>{b.textContent='✅ انسخت';setTimeout(()=>b.textContent='📋 انسخ الرسالة',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{exCopy2(t);ok()});else{exCopy2(t);ok()}}
+function exCopy2(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+function exKey(n){return String(n||'').replace(/\s+/g,'').replace(/ى/g,'ي').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه')}
+function exName(k){const p=byK[k];return p?(p.n||p.s):k}
+function excH(){if(me!=LEAD||as)return '';excLoad();
+ const sw=(SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]);
+ const msg=s=>'تم تبديل الطالب '+exName(s[2])+' بالطالب '+exName(s[3])+' في فقرة '+PN(s[0],s[1])+' يوم '+swDay(s[0]);
+ let L=[];if(EXR){const seen={};EXR.slice(1).forEach(r=>{if(!/أعتذر|اعتذ/.test(r[3]||''))return;const id=exKey(r[2])+'|'+(r[4]||'')+'|'+(r[5]||'');seen[id]=r});L=Object.values(seen)}
+ const rows=L.map(r=>{const k=exKey(r[2]);const s=sw.find(z=>exKey(z[2])==k&&swDay(z[0])==String(r[4]||'').trim());
+  return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)"><b>🙏 '+esc(r[2])+'</b><br><small>'+esc(r[4]||'')+' · '+esc(r[5]||'')+'</small>'+(r[6]?'<br>📝 '+esc(r[6]):'')+(r[7]?'<br>💡 اقترح: '+esc(r[7]):'')+
+  (s?'<br>✅ انبدل بـ <b>'+esc(exName(s[3]))+'</b>':'<br><span style="color:var(--rd)">⏳ لسه ما انبدل، بدّله من «🔄 تبديل طالب»</span>')+'</div>'}).join('');
+ const msgs=sw.map(s=>'<div style="padding:8px 0;border-bottom:1px dashed var(--ln)"><div style="line-height:1.8">'+esc(msg(s))+'</div><button class="b" type="button" data-t="'+esc(msg(s))+'" onclick="exCopy(this)" style="margin-top:4px">📋 انسخ الرسالة</button></div>').join('');
+ return '<div class="cd lead"><h2>🙏 المعتذرين</h2>'+(EXR?(rows||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+
+  '<h3 style="margin-top:12px">📣 رسائل التبديل للقروب</h3>'+(msgs||'<p class="fx">ما فيه تبديلات هالأسبوع</p>')+'</div>'}
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
@@ -563,7 +581,7 @@ function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموق
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
- if(c=='lead')return leader()+swH()+hubPend();
+ if(c=='lead')return leader()+swH()+excH()+hubPend();
  if(c=='repo')return hubRepo();
  if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
  if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
