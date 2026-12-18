@@ -210,7 +210,7 @@ const addD=(s,n)=>{const a=s.split('-');return new Date(Date.UTC(+a[0],+a[1]-1,+
 const fmt=s=>{const a=s.split('-');return (+a[2])+'/'+(+a[1])};
 const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
 const dayLabel=d=>DN[d]+(d==4?' (إنجليزي)':'')+' '+fmt(addD(D.wk,d));
-let me=ls('radioMe2')||'';if(me&&!byK[me])me='';
+let me=ls('radioMe2')||'';if(me=='محمذعليالوباري'){me='محمدعليالوباري';ls('radioMe2',me)}if(me&&!byK[me])me='';
 let psent={};const SNT=()=>as?psent:sent;let sent={};try{sent=JSON.parse(ls('radioSent2')||'{}')||{}}catch(e){}
 let q='',pend='',apo=null,tab=0,tm=0,as='',lq='';
 const LEAD='سيفمحمدالسيف';const cur=()=>as||me;const isL=()=>me==LEAD;
