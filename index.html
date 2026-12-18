@@ -147,6 +147,7 @@ body.isl #hi{color:#c98a00}
 .inap{position:fixed;inset:0;z-index:99;background:rgba(15,40,42,.72);display:flex;align-items:center;justify-content:center;padding:18px}
 .inap .cd{max-width:420px;text-align:center}
 @media (prefers-reduced-motion:reduce){.bnr,.bnr.hot,.stu.glow{animation:none}}
+.b[aria-disabled=true][data-pv]{pointer-events:auto;cursor:not-allowed}
 
 </style>
 </head>
@@ -209,7 +210,7 @@ function reminder(){
   let h='<div class="cd rem"><h2>📣 تذكير: عندك إذاعة!</h2><div class="big">'+esc(dayLabel(x.d))+'</div><div>فقرتك: '+esc(D.em[x.j]+' '+D.sg[x.j])+'</div>'+(i==0?'<div class="cnt" id="cd"></div>':'')+mates(x)+(as?'':'<div class="row"><a class="b gh sm" target="_blank" rel="noopener" href="'+esc(gcal(x))+'">📅 أضف موعدك للتقويم</a></div>')+(i==0&&!as?prep(x):'');
   if(s)h+='<div class="ok">'+(s.r=='جاهز'?'✅ وصل ردك لقائد الإذاعة، بالتوفيق 💪':'🙏 وصل اعتذارك لقائد الإذاعة، الله يسهّل أمرك')+'</div><div class="row"><button class="b gh" data-re="'+esc(id)+'">تغيير ردي</button></div>';
   else if(apo===id)h+='<div style="margin-top:10px"><label for="why" style="font-weight:700">وش السبب؟</label><textarea id="why" placeholder="اكتب سبب الاعتذار باختصار…"></textarea></div><div class="row"><a class="b w2" id="sendA" target="_blank" rel="noopener" href="#" data-id="'+esc(id)+'" aria-disabled="true">📨 أرسل الاعتذار</a><button class="b gh" data-cx="1">رجوع</button></div>';
-  else if(as)h+='<div class="row"><span class="b a" aria-disabled="true">✅ تمام أنا جاهز</span><span class="b gh" aria-disabled="true">🙏 أعتذر</span></div><p class="fx" style="margin:8px 0 0">👀 معاينة: الأزرار هنا ما ترسل شي</p>';
+  else if(as)h+='<div class="row"><span class="b a" aria-disabled="true" data-pv="1">✅ تمام أنا جاهز</span><span class="b gh" aria-disabled="true" data-pv="1">🙏 أعتذر</span></div><p class="fx" style="margin:8px 0 0">👀 معاينة: الأزرار هنا ما ترسل شي</p>';
   else h+='<div class="row"><a class="b a" target="_blank" rel="noopener" data-ok="'+esc(id)+'" href="'+esc(link(x,'جاهز'))+'"'+(FORM?'':' aria-disabled="true"')+'>✅ تمام أنا جاهز</a><button class="b gh" data-ap="'+esc(id)+'"'+(FORM?'':' aria-disabled="true"')+'>🙏 أعتذر</button></div>'+(FORM?'<p class="fx" style="margin:8px 0 0">ردك يوصل لقائد الإذاعة مباشرة بضغطة وحدة 📬</p>':'<p class="ok" style="font-weight:400">أزرار الرد بتشتغل قريب ⏳</p>');
   return h+'</div>';
  }).join('');
@@ -358,7 +359,8 @@ function ntf(){const s=ntfState();if(s=='granted')setTimeout(()=>pushSync(),300)
  else if(s=='denied')h+='<p>🔕 التنبيهات مقفولة لهالموقع.</p><p class="fx">عشان تفتحها: اضغط القفل 🔒 جنب الرابط فوق ← الأذونات ← الإشعارات ← سماح، وبعدها حدّث الصفحة.</p>';
  else if(s=='no')h+=IOS?'<p class="fx">في الآيفون: اضغط زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»، وافتح الإذاعة من هناك، وبعدها فعّل التنبيهات.</p>':'<p class="fx">التنبيهات ما تشتغل في هالمتصفح. افتح الإذاعة في كروم 🌐</p>';
  else h+='<p>خلّنا ننبهك إذا صار عندك إذاعة، عشان ما تفوتك 😉</p><div class="row"><button type="button" class="b a" data-nt="1">🔔 فعّل التنبيهات</button></div>';
- if(BIP&&!STAND())h+='<div class="row"><button type="button" class="b" data-ins="1">📲 ثبّت الإذاعة على جوالك</button></div><p class="fx" style="margin:4px 0 0">تصير أيقونة على الشاشة، تفتحها بضغطة وتوصلك التنبيهات أضمن.</p>';
+ if(!STAND())h+='<div class="row"><button type="button" class="b" data-ins="1">📲 ثبّت الإذاعة على جوالك</button></div><p class="fx" style="margin:4px 0 0">تصير أيقونة على الشاشة، تفتحها بضغطة وتوصلك التنبيهات أضمن.</p>';
+ else h+='<p class="fx" style="margin:6px 0 0">📲 أنت فاتح تطبيق «إذاعتي» ✅</p>';
  return h+'<p class="fx" style="margin:6px 0 0">📅 وعشان التذكير يوصلك أكيد، اضغط «أضف موعدك للتقويم» في بطاقة التذكير.</p></div>'}
 function ntfPaint(){const e=$('ntf');if(e)e.outerHTML=ntf()}
 function swMe(){if(!SWR||!me||!('caches' in window))return;caches.open('radio-me').then(c=>c.put('me',new Response(JSON.stringify({k:me})))).catch(()=>{});
@@ -377,9 +379,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bn],[data-
  if(t.dataset.nt){ovr('<h2>🔔 نفعّل التنبيهات؟</h2><p>بيطلع لك سؤال من كروم، اضغط <b>«سماح»</b> عشان إذا صار عندك إذاعة يجيك تنبيه على جوالك 📣</p><div class="row"><button class="b a" id="ntyes">🔔 يلا نفعّلها</button><button class="b" id="no">بعدين</button></div>');return}
  if(t.id=='ntyes'){ovr('');try{Notification.requestPermission().then(p=>{ntfPaint();if(p=='granted'){(SWR?Promise.resolve(SWR):navigator.serviceWorker.register('sw.js')).then(r=>{SWR=r;return navigator.serviceWorker.ready}).then(r=>{SWR=r;swMe();ntfTest()}).catch(()=>{})}})}catch(x){}return}
  if(t.dataset.ntt){ntfTest();return}
- if(t.dataset.ins&&BIP){const p=BIP;BIP=null;p.prompt();(p.userChoice||Promise.resolve()).finally(()=>ntfPaint());return}
+ if(t.dataset.ins){if(BIP){const p=BIP;BIP=null;try{p.prompt();(p.userChoice||Promise.resolve()).finally(()=>ntfPaint())}catch(x){insHelp()}return}insHelp();return}
  if(t.id=='inx'){$('inap').innerHTML='';return}
 });
+function insHelp(){let h='<h2>📲 ثبّت الإذاعة على جوالك</h2>';
+ if(IOS)h+='<p>في الآيفون افتح الإذاعة في <b>Safari</b>، واضغط زر المشاركة ⬆️ تحت، وبعدها <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>';
+ else if(ANDR&&CHR)h+='<p>اضغط <b>⋮</b> فوق يمين كروم، واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</p><p class="fx">إذا لقيت «فتح إذاعتي» بدالها، يعني التطبيق عندك. افتحه من أيقونة «إذاعتي» في جوالك. وإذا توك حذفته، سكّر كروم وافتحه من جديد.</p>';
+ else if(ANDR)h+='<p>افتح الإذاعة في <b>كروم</b>، واضغط <b>⋮</b> فوق واختر <b>«تثبيت التطبيق»</b>.</p><div class="row"><a class="b a" href="'+esc(INTENT)+'">🌐 افتح في كروم</a></div>';
+ else h+='<p>من الجوال أحسن 📱. وفي الكمبيوتر: اضغط أيقونة التثبيت في شريط الرابط فوق، أو ⋮ ← «حفظ ومشاركة» ← «تثبيت الصفحة كتطبيق».</p>';
+ ovr(h+'<div class="row"><button class="b" id="no">تمام</button></div>')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(!t)return;const m='👀 هذي معاينة بس. عند الطالب نفسه الزر يشتغل ✅';if(typeof toast=='function')toast(m,2600);else ovr('<p>'+m+'</p><div class="row"><button class="b" id="no">تمام</button></div>')});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;ntfPaint()});
 addEventListener('appinstalled',()=>{BIP=null;ntfPaint()});
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{SWR=r;if(ntfState()=='granted'){swMe();pushSync()}}).catch(()=>{});
