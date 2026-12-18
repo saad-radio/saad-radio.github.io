@@ -475,8 +475,8 @@ setTimeout(()=>{try{if(typeof fetch!='function'||!window.crypto||!crypto.subtle)
 
 /* ===== خانات القائد والمشرف: المستودع ✨ (سيف بس)، الطلاب 👥 والتقييم ⭐ (سيف وعلي) ===== */
 const HUB={r:null,ld:null,stu:null,rt:null,seed:null,fr:null};
-function hubPost(p,x){return fetch(PUSH+p,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({k:me,d:devId()},x||{}))}).then(r=>r.json().catch(()=>({})).then(j=>(j.st=r.status,j)))}
-function hubMe(){if(HUB.r)return Promise.resolve(HUB.r);return hubPost('/h/me').then(j=>{if(j.st==200&&(j.r>=1||j.r==-1))HUB.r=j;return j})}
+function hubPost(p,x){return fetch(PUSH+p,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({k:me,d:devId()},x||{}))}).then(r=>r.json().catch(()=>({})).then(j=>(j._s=r.status,j)))}
+function hubMe(){if(HUB.r)return Promise.resolve(HUB.r);return hubPost('/h/me').then(j=>{if(j._s==200&&(j.r>=1||j.r==-1))HUB.r=j;return j})}
 function hubDec(f,k){return Promise.all([fetch(f+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),crypto.subtle.importKey('raw',new Uint8Array(k.match(/../g).map(h=>parseInt(h,16))),'AES-GCM',false,['decrypt'])]).then(([b,K])=>crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},K,new Uint8Array(b,12))).then(x=>JSON.parse(new TextDecoder().decode(x)))}
 function hubMsg(t){return '<div class="cd"><p class="fx" style="text-align:center">'+t+'</p></div>'}
 function hubNo(j){return j&&j.r==-1?hubMsg('🔐 هذا الجهاز لسه ما انعتمد. افتح الموقع من جهازك المعتمد (اللابتوب) وروح <b>👑 لوحتي</b>، بتلقى طلب هذا الجهاز واضغط <b>✅ اسمح</b>.'):hubMsg('⚠️ ما قدرت أفتح هالخانة الحين، جرّب بعد شوي.')}
@@ -488,7 +488,7 @@ function hubRepo(){
  if(HUB.fr){hubShow();return '<div id="hubr"></div>'}
  setTimeout(()=>hubMe().then(j=>{if(j.r!=2){hubPaint('hubr',hubNo(j));return}
   return hubDec('./r.bin',j.rk).then(o=>{HUB.seed=o.seed;
-   return Promise.all(Object.keys(o.seed).map(p=>hubPost('/h/dbg',{p}).then(x=>{if(x.st==200&&!x.v)return hubPost('/h/dbs',{p,v:o.seed[p]})}))).then(()=>o)}).then(o=>{
+   return Promise.all(Object.keys(o.seed).map(p=>hubPost('/h/dbg',{p}).then(x=>{if(x._s==200&&!x.v)return hubPost('/h/dbs',{p,v:o.seed[p]})}))).then(()=>o)}).then(o=>{
    const sh='<script>var RLS={getItem:function(k){return localStorage.getItem("rp:"+k)},setItem:function(k,v){localStorage.setItem("rp:"+k,v)},removeItem:function(k){localStorage.removeItem("rp:"+k)}};window.claude={use:function(n){return Promise.resolve(n=="db"?parent.HUBDB:null)}};<\/script>';
    let h=o.h;const i=h.indexOf('<head>');h=i>-1?h.slice(0,i+6)+sh+h.slice(i+6):sh+h;
    const f=document.createElement('iframe');f.id='hubf';f.title='المستودع';f.srcdoc=h;document.body.appendChild(f);HUB.fr=f;hubShow();hubPaint('hubr','')})}).catch(()=>hubPaint('hubr',hubMsg('⚠️ ما قدرت أفتح المستودع الحين، جرّب بعد شوي.'))),0);
@@ -508,7 +508,7 @@ function stuPaint(){const o=HUB.stu;if(!o)return;const q=((document.getElementBy
 document.addEventListener('input',e=>{if(e.target.id=='hubq')stuPaint()});
 /* -- التقييم: نجوم لكل مشارك في إذاعات هالأسبوع (نفس تقييم المستودع) -- */
 function hubRate(){setTimeout(rateLoad,0);return '<div id="hubt">'+hubMsg('⏳ أجيب إذاعات الأسبوع…')+'</div>'}
-function rateLoad(){hubMe().then(j=>{if(!(j.r>=1)){hubPaint('hubt',hubNo(j));return}return hubPost('/h/rate').then(x=>{if(x.st!=200)throw 0;HUB.rt=x;ratePaint()})}).catch(()=>hubPaint('hubt',hubMsg('⚠️ ما قدرت أجيب التقييم الحين، جرّب بعد شوي.')))}
+function rateLoad(){hubMe().then(j=>{if(!(j.r>=1)){hubPaint('hubt',hubNo(j));return}return hubPost('/h/rate').then(x=>{if(x._s!=200)throw 0;HUB.rt=x;ratePaint()})}).catch(()=>hubPaint('hubt',hubMsg('⚠️ ما قدرت أجيب التقييم الحين، جرّب بعد شوي.')))}
 function ratePaint(){const x=HUB.rt;if(!x)return;if(!x.st||!x.st.a){hubPaint('hubt',hubMsg(me==LEAD?'📦 افتح <b>✨ المستودع</b> مرة وحدة عشان تنتقل بيانات الإذاعات، وبعدها يطلع التقييم هنا.':'⏳ لسه ما انتقلت بيانات الإذاعات. كلّم سيف يفتح المستودع مرة.'));return}
  const wk=x.st.wk,R=(x.r[wk]||{});let h='',n=0,t=0;
  for(let d=0;d<5;d++){const A=(x.st.a[d]||[]).filter(Boolean);if(!A.length)continue;const seen={},S=(R[d]||{});const rows=A.filter(nm=>{const q=nm.replace(/\s+/g,'');if(seen[q])return false;return seen[q]=1});
