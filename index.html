@@ -165,6 +165,12 @@ html.app #fsb{display:none!important}html.app .fxb{top:10px!important}
 .mtl .me{font-weight:700}
 
 .ib{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:9px 11px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.08);line-height:1.6}.ib.ex{background:rgba(255,180,80,.16)}.ib small{opacity:.8}.ibw{font-size:13px;opacity:.95}.ib .ago{white-space:nowrap;text-align:center}
+#hubf{position:fixed;left:0;right:0;top:0;bottom:calc(68px + env(safe-area-inset-bottom));width:100%;height:calc(100% - 68px - env(safe-area-inset-bottom));border:0;z-index:35;background:#fff;display:none}
+body.hubon{overflow:hidden}
+.cd.stu summary{cursor:pointer;list-style:none}.stu p{margin:6px 0}
+.rrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}.rrow:last-child{border:0}
+.rst{display:flex;gap:2px}.rst button{border:0;background:none;font-size:20px;filter:grayscale(1) opacity(.35);cursor:pointer;padding:2px}.rst button.on{filter:none}
+.sbar{overflow-x:auto;justify-content:flex-start}.sbar button{flex:1 0 62px}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -467,15 +473,62 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-rel],#relo
  if(t.id=='relok'){const k=t.dataset.k;if(t.dataset.busy)return;t.dataset.busy='1';t.textContent='⏳ لحظة…';nlEp().then(ep=>{if(!ep)throw 0;return fetch(PUSH+'/rel',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({endpoint:ep,k})}).then(r=>r.json())}).then(j=>{if(!j||!j.ok)throw 0;ovr('');if(typeof toast=='function')toast('🔓 تم، الاسم رجع للقائمة',2600);if(NLL&&NLL.l)NLL.l=NLL.l.filter(x=>x.k!=k);nlPaint();setTimeout(nlLoad,1500)}).catch(()=>ovr('<h2>⚠️ ما زبط</h2><p class="fx">تأكد إن التنبيهات شغّالة والنت شغّال وجرب مرة ثانية.</p>'+nOk))}});
 setTimeout(()=>{try{if(typeof fetch!='function'||!window.crypto||!crypto.subtle)return;if(me)meSync();else tkLoad()}catch(e){}},0);
 
+/* ===== خانات القائد والمشرف: المستودع ✨ (سيف بس)، الطلاب 👥 والتقييم ⭐ (سيف وعلي) ===== */
+const HUB={r:null,ld:null,stu:null,rt:null,seed:null,fr:null};
+function hubPost(p,x){return fetch(PUSH+p,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({k:me,d:devId()},x||{}))}).then(r=>r.json().catch(()=>({})).then(j=>(j._s=r.status,j)))}
+function hubMe(){if(HUB.r)return Promise.resolve(HUB.r);return hubPost('/h/me').then(j=>{if(j._s==200&&(j.r>=1||j.r==-1))HUB.r=j;return j})}
+function hubDec(f,k){return Promise.all([fetch(f+'?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),crypto.subtle.importKey('raw',new Uint8Array(k.match(/../g).map(h=>parseInt(h,16))),'AES-GCM',false,['decrypt'])]).then(([b,K])=>crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},K,new Uint8Array(b,12))).then(x=>JSON.parse(new TextDecoder().decode(x)))}
+function hubMsg(t){return '<div class="cd"><p class="fx" style="text-align:center">'+t+'</p></div>'}
+function hubNo(j){return j&&j.r==-1?hubMsg('🔐 هذا الجهاز لسه ما انعتمد. افتح الموقع من جهازك المعتمد (اللابتوب) وروح <b>👑 لوحتي</b>، بتلقى طلب هذا الجهاز واضغط <b>✅ اسمح</b>.'):hubMsg('⚠️ ما قدرت أفتح هالخانة الحين، جرّب بعد شوي.')}
+function hubPaint(id,h){const el=document.getElementById(id);if(el)el.innerHTML=h}
+const DAYN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+/* -- المستودع: الموقع القديم كامل داخل الخانة، وبياناته تنحفظ في السيرفر -- */
+window.HUBDB={doc:p=>({get:()=>hubPost('/h/dbg',{p}).then(j=>{let v=j.v;if(!v&&HUB.seed&&HUB.seed[p])v=HUB.seed[p];return{exists:!!v,data:()=>v}}),set:v=>hubPost('/h/dbs',{p,v}).then(j=>{if(!j.ok)throw{code:'save'}})})};
+function hubRepo(){
+ if(HUB.fr){hubShow();return '<div id="hubr"></div>'}
+ setTimeout(()=>hubMe().then(j=>{if(j.r!=2){hubPaint('hubr',hubNo(j));return}
+  return hubDec('./r.bin',j.rk).then(o=>{HUB.seed=o.seed;
+   return Promise.all(Object.keys(o.seed).map(p=>hubPost('/h/dbg',{p}).then(x=>{if(x._s==200&&!x.v)return hubPost('/h/dbs',{p,v:o.seed[p]})}))).then(()=>o)}).then(o=>{
+   const sh='<script>var RLS={getItem:function(k){return localStorage.getItem("rp:"+k)},setItem:function(k,v){localStorage.setItem("rp:"+k,v)},removeItem:function(k){localStorage.removeItem("rp:"+k)}};window.claude={use:function(n){return Promise.resolve(n=="db"?parent.HUBDB:null)}};<\/script>';
+   let h=o.h;const i=h.indexOf('<head>');h=i>-1?h.slice(0,i+6)+sh+h.slice(i+6):sh+h;
+   const f=document.createElement('iframe');f.id='hubf';f.title='المستودع';f.srcdoc=h;document.body.appendChild(f);HUB.fr=f;hubShow();hubPaint('hubr','')})}).catch(()=>hubPaint('hubr',hubMsg('⚠️ ما قدرت أفتح المستودع الحين، جرّب بعد شوي.'))),0);
+ return '<div id="hubr">'+hubMsg('⏳ أفتح المستودع…')+'</div>'}
+function hubShow(){if(HUB.fr){HUB.fr.style.display='block';document.body.classList.add('hubon')}}
+function hubHide(){if(HUB.fr)HUB.fr.style.display='none';document.body.classList.remove('hubon')}
+/* -- طلبات الأجهزة (في لوحتي، لسيف بس) -- */
+function hubPend(){if(me!=LEAD)return '';setTimeout(()=>hubMe().then(j=>{if(j.r==-1){hubPaint('hubp','<h3>🔐 المستودع والطلاب</h3>'+hubNo(j));return}if(j.r!=2)return;return hubPost('/h/pend').then(x=>{const l=x.l||[];hubPaint('hubp',l.length?'<h3>🔐 أجهزة تبي تدخل كقائد</h3>'+l.map(v=>'<div class="cd"><p class="fx">📱 '+esc(/iPhone|iPad/.test(v.ua)?'آيفون':/Android/.test(v.ua)?'أندرويد':/Windows/.test(v.ua)?'ويندوز':/Mac/.test(v.ua)?'ماك':'جهاز')+' · طلب '+new Date(v.t).toLocaleString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',day:'numeric',month:'numeric'})+'</p><p class="fx">اسمح بس إذا هذا جهازك أنت 👀</p><button class="b" data-hok="'+esc(v.d)+'">✅ اسمح</button> <button class="b" data-hno="'+esc(v.d)+'">❌ لا</button></div>').join(''):'')})}).catch(()=>{}),0);return '<div id="hubp"></div>'}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-hok],[data-hno]');if(!a)return;const ok=a.hasAttribute('data-hok');hubPost(ok?'/h/okd':'/h/nod',{x:ok?a.dataset.hok:a.dataset.hno}).then(()=>{a.closest('.cd').remove();typeof toast=='function'&&toast(ok?'✅ انعتمد الجهاز':'تم')})});
+/* -- الطلاب: الأسماء ومعلومات التسجيل -- */
+function hubStu(){
+ setTimeout(()=>(HUB.stu?Promise.resolve(HUB.stu):hubMe().then(j=>{if(!(j.r>=1)){hubPaint('hubs',hubNo(j));throw 'no'}return hubDec('./s.bin',j.k)}).then(o=>HUB.stu=o)).then(stuPaint).catch(x=>{if(x!='no')hubPaint('hubs',hubMsg('⚠️ ما قدرت أجيب الطلاب الحين، جرّب بعد شوي.'))}),0);
+ return '<div class="cd"><input id="hubq" type="search" placeholder="🔎 دوّر باسم أو صف…" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--ln);font:inherit"></div><div id="hubs">'+hubMsg('⏳ أجيب الطلاب…')+'</div>'}
+function stuPaint(){const o=HUB.stu;if(!o)return;const q=((document.getElementById('hubq')||{}).value||'').trim();const nm=x=>(x||[]).map(i=>o.em[i]+' '+o.sg[i]).join('، ')||'—';
+ const L=o.l.filter(p=>!q||p.n.includes(q)||String(p.g).includes(q)).sort((a,b)=>a.n.localeCompare(b.n,'ar'));
+ hubPaint('hubs','<p class="fx" style="text-align:center">👥 '+L.length+' طالب'+(q?' من '+o.l.length:'')+' · من فورم التسجيل</p>'+L.map(p=>'<details class="cd stu"><summary><b>'+esc(p.n)+'</b> <small>· '+esc(p.g)+'</small></summary><p class="fx">📞 '+(p.p?'<a href="tel:'+esc(p.p)+'" dir="ltr">'+esc(p.p)+'</a> · <a target="_blank" rel="noopener" href="https://wa.me/'+esc(String(p.p).replace(/\D/g,''))+'">💬 واتساب</a>':'ما عنده رقم')+'</p><p class="fx">🇸🇦 بالعربي: '+esc(nm(p.a))+'</p><p class="fx">🇬🇧 بالإنجليزي: '+esc(nm(p.e))+'</p><p class="fx">🌅 يحضر قبل الطابور: '+esc(p.m||'—')+' · 📅 كل الأيام: '+esc(p.d||'—')+'</p><p class="fx">🕒 سجّل: '+esc(p.t||'—')+'</p></details>').join(''))}
+document.addEventListener('input',e=>{if(e.target.id=='hubq')stuPaint()});
+/* -- التقييم: نجوم لكل مشارك في إذاعات هالأسبوع (نفس تقييم المستودع) -- */
+function hubRate(){setTimeout(rateLoad,0);return '<div id="hubt">'+hubMsg('⏳ أجيب إذاعات الأسبوع…')+'</div>'}
+function rateLoad(){hubMe().then(j=>{if(!(j.r>=1)){hubPaint('hubt',hubNo(j));return}return hubPost('/h/rate').then(x=>{if(x._s!=200)throw 0;HUB.rt=x;ratePaint()})}).catch(()=>hubPaint('hubt',hubMsg('⚠️ ما قدرت أجيب التقييم الحين، جرّب بعد شوي.')))}
+function ratePaint(){const x=HUB.rt;if(!x)return;if(!x.st||!x.st.a){hubPaint('hubt',hubMsg(me==LEAD?'📦 افتح <b>✨ المستودع</b> مرة وحدة عشان تنتقل بيانات الإذاعات، وبعدها يطلع التقييم هنا.':'⏳ لسه ما انتقلت بيانات الإذاعات. كلّم سيف يفتح المستودع مرة.'));return}
+ const wk=x.st.wk,R=(x.r[wk]||{});let h='',n=0,t=0;
+ for(let d=0;d<5;d++){const A=(x.st.a[d]||[]).filter(Boolean);if(!A.length)continue;const seen={},S=(R[d]||{});const rows=A.filter(nm=>{const q=nm.replace(/\s+/g,'');if(seen[q])return false;return seen[q]=1});
+  h+='<div class="cd"><h3>'+DAYN[d]+(x.st.ap&&x.st.ap[d]?' ✅':'')+'</h3>'+rows.map(nm=>{const q=nm.replace(/\s+/g,''),v=S[q]||0;t++;if(v)n++;return '<div class="rrow"><span>'+esc(nm.split(' ').slice(0,2).join(' '))+'</span><span class="rst">'+[1,2,3,4,5].map(i=>'<button class="'+(i<=v?'on':'')+'" data-rd="'+d+'" data-rq="'+esc(q)+'" data-rv="'+i+'" aria-label="'+i+' من ٥">⭐</button>').join('')+'</span></div>'}).join('')+'</div>'}
+ hubPaint('hubt',h?'<p class="fx" style="text-align:center">⭐ قيّمتوا '+n+' من '+t+' · اضغط نفس النجمة مرة ثانية تشيل التقييم</p>'+h:hubMsg('ما فيه إذاعات هالأسبوع لسه.'))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rv]');if(!b||!HUB.rt)return;const d=b.dataset.rd,q=b.dataset.rq,wk=HUB.rt.st.wk,R=HUB.rt.r[wk]=HUB.rt.r[wk]||{},S=R[d]=R[d]||{};let v=+b.dataset.rv;if(S[q]==v)v=0;if(v)S[q]=v;else delete S[q];ratePaint();hubPost('/h/rset',{w:wk,dd:d,q,v}).then(j=>{if(!j.ok){typeof toast=='function'&&toast('⚠️ ما انحفظ، جرّب مرة ثانية');rateLoad()}})});
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&!as){if(me==LEAD)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
 function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
- if(c=='lead')return leader();
+ if(c!='repo')hubHide();
+ if(c=='lead')return leader()+hubPend();
+ if(c=='repo')return hubRepo();
+ if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
+ if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
  if(c=='play')return secHd('🎮','العب واجمع نقاط')+'<div id="game"></div>';
  if(c=='week')return week()+tips()+rules();
