@@ -487,7 +487,7 @@ window.HUBDB={doc:p=>({get:()=>hubPost('/h/dbg',{p}).then(j=>{let v=j.v;if(!v&&H
 function hubRepo(){
  if(HUB.fr){hubShow();return '<div id="hubr"></div>'}
  setTimeout(()=>hubMe().then(j=>{if(j.r!=2){hubPaint('hubr',hubNo(j));return}
-  return hubDec('./r.bin',j.rk).then(o=>{HUB.seed=o.seed;
+  return hubDec(/new\.html/.test(location.pathname)?'./r2.bin':'./r.bin',j.rk).then(o=>{HUB.seed=o.seed;
    return Promise.all(Object.keys(o.seed).map(p=>hubPost('/h/dbg',{p}).then(x=>{if(x._s==200&&!x.v)return hubPost('/h/dbs',{p,v:o.seed[p]})}))).then(()=>o)}).then(o=>{
    const sh='<script>var RLS={getItem:function(k){return localStorage.getItem("rp:"+k)},setItem:function(k,v){localStorage.setItem("rp:"+k,v)},removeItem:function(k){localStorage.removeItem("rp:"+k)}};window.claude={use:function(n){return Promise.resolve(n=="db"?parent.HUBDB:null)}};<\/script>';
    let h=o.h;const i=h.indexOf('<head>');h=i>-1?h.slice(0,i+6)+sh+h.slice(i+6):sh+h;
