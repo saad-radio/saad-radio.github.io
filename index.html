@@ -151,6 +151,11 @@ body.isl #hi{color:#c98a00}
 .exb{display:flex;gap:8px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .exb .exw{flex:1 1 60%;word-break:break-word}
 .exb .exs{white-space:nowrap}
+@media (display-mode: standalone){#fsb{display:none!important}.fxb{top:10px!important}}
+html.app #fsb{display:none!important}html.app .fxb{top:10px!important}
+.rp{position:fixed;pointer-events:none;z-index:39;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:3px solid var(--ac);animation:rp .6s ease-out forwards}
+@keyframes rp{to{transform:scale(6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rp{display:none}}
 
 </style>
 </head>
@@ -355,6 +360,7 @@ const STAND=()=>{try{return matchMedia('(display-mode: standalone)').matches||na
 const HOME=location.origin+location.pathname.replace(/index\.html$/,'');
 const INTENT='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.href.split('#')[0])+';end';
 let SWR=null,BIP=null;
+if(STAND())document.documentElement.classList.add('app');
 function rel(dt){const t=today(),tm=addD(t,1);return dt==t?'اليوم':dt==tm?'بكرة':null}
 function banner(){if(isL()&&!as)return '';const M=mine();if(!M.length)return '';const x=M[0],r=rel(x.dt);
  return '<div class="bnr'+(r?' hot':'')+'" role="status"><div class="bnt"><b>📣 '+(r?'عندك إذاعة '+r+'!':'عندك إذاعة يوم '+esc(DN[x.d]))+'</b><span>فقرتك: '+esc(D.em[x.j]+' '+D.sg[x.j])+(r?'':' · '+esc(fmt(x.dt)))+'</span></div>'+(as?'':'<button type="button" class="b a sm" data-bn="'+x.j+'">🎙️ تدرّب الحين</button>')+'</div>'}
@@ -397,7 +403,8 @@ function insHelp(){let h='<h2>📲 ثبّت الإذاعة على جوالك</h2
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(!t)return;const m='👀 هذي معاينة بس. عند الطالب نفسه الزر يشتغل ✅';if(typeof toast=='function')toast(m,2600);else ovr('<p>'+m+'</p><div class="row"><button class="b" id="no">تمام</button></div>')});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;ntfPaint()});
 addEventListener('appinstalled',()=>{BIP=null;ntfPaint()});
-if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{SWR=r;if(ntfState()=='granted'){swMe();pushSync()}}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol=='https:'){let had=!!navigator.serviceWorker.controller,rl=false;try{navigator.serviceWorker.addEventListener('controllerchange',()=>{const busy=(typeof ST!='undefined'&&(ST.m=='rec'||ST.m=='tp'))||/TEXTAREA|INPUT/.test((document.activeElement||{}).tagName||'');if(had&&!rl&&!busy){rl=true;location.reload()}had=true})}catch(e){};
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>{try{r.update().catch(()=>{})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')up()});return navigator.serviceWorker.ready}).then(r=>{SWR=r;if(ntfState()=='granted'){swMe();pushSync()}}).catch(()=>{});}
 {const QS=new URLSearchParams(location.search),f=+QS.get('f');if(QS.has('f')&&f>=0&&f<8){ST.seg=f;const tx=QS.get('t');if(tx&&me)ls(stTxtK(f),tx.slice(0,3000))}}
 function inap(){const box=$('inap');if(!box||STAND())return;
  if(ANDR&&!CHR){box.innerHTML='<div class="inap"><div class="cd"><div style="font-size:44px">🚀</div><h2>افتح الإذاعة في كروم</h2><p>عشان المايك والتنبيهات يشتغلون، لازم الصفحة تنفتح في كروم.</p><div class="row" style="justify-content:center"><a class="b a" href="'+esc(INTENT)+'">🌐 افتح في كروم</a></div><p class="fx">إذا ما انفتح: اضغط ⋮ فوق واختر «فتح في كروم» أو «فتح في المتصفح».</p><button type="button" class="b sm" id="inx">كمّل هنا</button></div></div>';
@@ -505,14 +512,16 @@ d.addEventListener('fullscreenchange',lab);d.addEventListener('webkitfullscreenc
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;let ac=null;
 const lab=()=>{b.textContent=on?'✨ مؤثرات: شغّالة':'🔇 مؤثرات: طافية'};lab();
 const snd=(ns,len,ty)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+i*0.09;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.18,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+len);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+len+0.05)})}catch(e){}};
+const ripple=(x,y)=>{if(rm)return;const s=d.createElement('span');s.className='rp';s.style.left=x+'px';s.style.top=y+'px';d.body.appendChild(s);setTimeout(()=>s.remove(),700)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 const burst=(x,y,n,em)=>{if(rm)return;for(let i=0;i<n;i++){const s=d.createElement('span'),a=Math.random()*Math.PI*2,r=60+Math.random()*(n>12?200:70);s.className='cf';s.textContent=em[i%em.length];s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r-40+'px');s.style.setProperty('--r',(Math.random()*540-270)+'deg');d.body.appendChild(s);setTimeout(()=>s.remove(),1400)}};
 window.RFX={burst,snd,on:()=>on,rm};
 b.addEventListener('click',e=>{on=!on;try{localStorage.setItem('radioFx',on?'1':'0')}catch(x){}lab();if(on){burst(e.clientX,e.clientY,8,['✨','⭐']);snd([660,880],.18)}});
 d.addEventListener('click',e=>{if(!on||e.target.closest('#fxb'))return;const el=e.target.closest('a.b,button');if(!el||el.closest('[data-nofx]'))return;const x=e.clientX||innerWidth/2,y=e.clientY||innerHeight/2;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
-if(el.matches('[data-ok]')){burst(x,y,26,['🎉','🎊','⭐','💚','✨','🎙️']);snd([523,659,784,1047],.25)}
+ripple(x,y);if(el.matches('[data-ok]')){burst(x,y,26,pick([['🎉','🎊','⭐','💚','✨','🎙️'],['🥳','🎈','🌟','💪','🎙️'],['🏆','⭐','🔥','🎊','📻']]));snd([523,659,784,1047],.25)}
 else if(el.id=='yes'){burst(innerWidth/2,innerHeight/3,30,['🎉','👋','⭐','🎈','✨']);snd([392,523,659,784],.25)}
 else if(el.id=='sendA'){burst(x,y,12,['💙','🤝','✨']);snd([587,494],.22)}
-else{burst(x,y,5,['✨']);snd([880],.08)}},true);}
+else{burst(x,y,6,pick([['✨','⭐'],['🎵','🎶'],['💛','💚','💙'],['🌟','✨'],['🎙️','📻'],['🫧','✨'],['🎈','🎉'],['⚡','✨']]));snd(pick([[880],[784,988],[659,880],[988,1319],[523,784]]),.08,pick(['sine','triangle']))}},true);}
 </script>
 </body>
 </html>
