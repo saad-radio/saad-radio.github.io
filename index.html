@@ -148,6 +148,9 @@ body.isl #hi{color:#c98a00}
 .inap .cd{max-width:420px;text-align:center}
 @media (prefers-reduced-motion:reduce){.bnr,.bnr.hot,.stu.glow{animation:none}}
 .b[aria-disabled=true][data-pv]{pointer-events:auto;cursor:not-allowed}
+.exb{display:flex;gap:8px 12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.exb .exw{flex:1 1 60%;word-break:break-word}
+.exb .exs{white-space:nowrap}
 
 </style>
 </head>
@@ -184,7 +187,7 @@ const fmt=s=>{const a=s.split('-');return (+a[2])+'/'+(+a[1])};
 const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
 const dayLabel=d=>DN[d]+(d==4?' (إنجليزي)':'')+' '+fmt(addD(D.wk,d));
 let me=ls('radioMe2')||'';if(me&&!byK[me])me='';
-let sent={};try{sent=JSON.parse(ls('radioSent2')||'{}')||{}}catch(e){}
+let psent={};const SNT=()=>as?psent:sent;let sent={};try{sent=JSON.parse(ls('radioSent2')||'{}')||{}}catch(e){}
 let q='',pend='',apo=null,tab=0,tm=0,as='',lq='';
 const LEAD='سيفمحمدالسيف';const cur=()=>as||me;const isL=()=>me==LEAD;
 
@@ -206,11 +209,14 @@ function reminder(){
  const M=mine();
  if(!M.length)return '<div class="cd calm"><h2>📣 التذكير</h2><div class="big">😌 ما عندك إذاعة هالأسبوع</div><p class="fx">استانس وارتاح، وإذا جاك دور بيطلع لك هنا 🌿</p></div>';
  return M.map((x,i)=>{
-  const id=x.dt+'|'+x.j,s=as?null:sent[id];
+  const id=x.dt+'|'+x.j,s=SNT()[id];
   let h='<div class="cd rem"><h2>📣 تذكير: عندك إذاعة!</h2><div class="big">'+esc(dayLabel(x.d))+'</div><div>فقرتك: '+esc(D.em[x.j]+' '+D.sg[x.j])+'</div>'+(i==0?'<div class="cnt" id="cd"></div>':'')+mates(x)+(as?'':'<div class="row"><a class="b gh sm" target="_blank" rel="noopener" href="'+esc(gcal(x))+'">📅 أضف موعدك للتقويم</a></div>')+(i==0&&!as?prep(x):'');
-  if(s)h+='<div class="ok">'+(s.r=='جاهز'?'✅ وصل ردك لقائد الإذاعة، بالتوفيق 💪':'🙏 وصل اعتذارك لقائد الإذاعة، الله يسهّل أمرك')+'</div><div class="row"><button class="b gh" data-re="'+esc(id)+'">تغيير ردي</button></div>';
+  const okB=lb=>as?'<button type="button" class="b a" data-ok="'+esc(id)+'">'+lb+'</button>':'<a class="b a" target="_blank" rel="noopener" data-ok="'+esc(id)+'" href="'+esc(link(x,'جاهز'))+'"'+(FORM?'':' aria-disabled="true"')+'>'+lb+'</a>';
+  const pvN=as?'<p class="fx" style="margin:8px 0 0">👀 تجربة: جرّب براحتك، ما ينرسل شي ولا ينحفظ للطالب</p>':'';
+  if(s&&s.r=='جاهز')h+='<div class="ok">✅ وصل ردك لقائد الإذاعة، بالتوفيق 💪</div><div class="row"><button class="b gh" data-re="'+esc(id)+'">تغيير ردي</button></div>'+pvN;
+  else if(s)h+='<div class="ok exb"><span class="exw">'+(s.w?'🙏 عذرك: «'+esc(s.w)+'»':'🙏 وصل اعتذارك لقائد الإذاعة')+'</span><b class="exs">✅ تم الإرسال</b></div><div class="row">'+okB('غيرت رايي أنا جاهز 👀')+'</div>'+pvN;
   else if(apo===id)h+='<div style="margin-top:10px"><label for="why" style="font-weight:700">وش السبب؟</label><textarea id="why" placeholder="اكتب سبب الاعتذار باختصار…"></textarea></div><div class="row"><a class="b w2" id="sendA" target="_blank" rel="noopener" href="#" data-id="'+esc(id)+'" aria-disabled="true">📨 أرسل الاعتذار</a><button class="b gh" data-cx="1">رجوع</button></div>';
-  else if(as)h+='<div class="row"><span class="b a" aria-disabled="true" data-pv="1">✅ تمام أنا جاهز</span><span class="b gh" aria-disabled="true" data-pv="1">🙏 أعتذر</span></div><p class="fx" style="margin:8px 0 0">👀 معاينة: الأزرار هنا ما ترسل شي</p>';
+  else if(as)h+='<div class="row">'+okB('✅ تمام أنا جاهز')+'<button class="b gh" data-ap="'+esc(id)+'">🙏 أعتذر</button></div>'+pvN;
   else h+='<div class="row"><a class="b a" target="_blank" rel="noopener" data-ok="'+esc(id)+'" href="'+esc(link(x,'جاهز'))+'"'+(FORM?'':' aria-disabled="true"')+'>✅ تمام أنا جاهز</a><button class="b gh" data-ap="'+esc(id)+'"'+(FORM?'':' aria-disabled="true"')+'>🙏 أعتذر</button></div>'+(FORM?'<p class="fx" style="margin:8px 0 0">ردك يوصل لقائد الإذاعة مباشرة بضغطة وحدة 📬</p>':'<p class="ok" style="font-weight:400">أزرار الرد بتشتغل قريب ⏳</p>');
   return h+'</div>';
  }).join('');
@@ -423,14 +429,14 @@ document.addEventListener('click',e=>{
  if(t.id=='yes'){me=pend;ls('radioMe2',me);ovr('');draw();return}
  if(t.id=='no'||t.id=='ov'){ovr('');return}
  if(t.dataset.t){tab=+t.dataset.t;draw();return}
- if(t.dataset.as&&isL()){as=t.dataset.as;apo=null;tab=0;draw();scrollTo({top:0,behavior:'smooth'});return}
+ if(t.dataset.as&&isL()){as=t.dataset.as;psent={};apo=null;tab=0;draw();scrollTo({top:0,behavior:'smooth'});return}
  if(t.id=='asx'){as='';draw();return}
  if(t.dataset.ap){apo=t.dataset.ap;draw();const w=$('why');if(w)w.focus();return}
  if(t.dataset.cx){apo=null;draw();return}
- if(t.dataset.re){delete sent[t.dataset.re];save();draw();return}
+ if(t.dataset.re){delete SNT()[t.dataset.re];if(!as)save();draw();return}
  if(t.dataset.pp&&!as){const id=t.dataset.pp,j=+t.dataset.pi,k='radioPrep_'+cur()+'_'+id;let v=[];try{v=JSON.parse(ls(k)||'[]')}catch(x){}v[j]=!v[j];ls(k,JSON.stringify(v));if(v[j])window.G&&G.prep&&G.prep(id,j,v.filter(Boolean).length==PREP.length);draw();return}
- if(t.dataset.ok){sent[t.dataset.ok]={r:'جاهز',t:Date.now()};save();window.G&&G.ready(t.dataset.ok);setTimeout(draw,300);return}
- if(t.id=='sendA'){const w=($('why')||{value:''}).value.trim();if(!w){e.preventDefault();return}sent[t.dataset.id]={r:'أعتذر',t:Date.now()};apo=null;save();setTimeout(draw,300);return}
+ if(t.dataset.ok){if(as){e.preventDefault();psent[t.dataset.ok]={r:'جاهز',t:Date.now()};setTimeout(draw,300);return}sent[t.dataset.ok]={r:'جاهز',t:Date.now()};save();window.G&&G.ready(t.dataset.ok);setTimeout(draw,300);return}
+ if(t.id=='sendA'){const w=($('why')||{value:''}).value.trim();if(!w||as)e.preventDefault();if(!w)return;SNT()[t.dataset.id]={r:'أعتذر',t:Date.now(),w:w.slice(0,200)};apo=null;if(!as)save();setTimeout(draw,300);return}
 });
 document.addEventListener('input',e=>{
  if(e.target.id=='q'){q=e.target.value;const pos=e.target.selectionStart;draw();const i=$('q');i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}
