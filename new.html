@@ -202,7 +202,7 @@ body.hsb .w{padding-bottom:96px}
 <script src="d.js"></script>
 <script>
 {
-const D=self.RDdec();const PN=(d,j)=>((D.ov||{})[d]||{})[j]||D.sg[j];
+const D=self.RDdec();const PN=(d,j)=>(D.ovw==D.wk&&((D.ov||{})[d]||{})[j])||D.sg[j];
 const FORM="1FAIpQLSeTrWzLc9VjDf6BtrFG725CgfJOJwt04foWtEtg1_pWcdVU0A";
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -269,7 +269,7 @@ const nz=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
 function wk(k){let n=0;for(const d in D.a)(D.a[d]||[]).forEach(x=>{if(x==k)n++});return n}
 function leader(){
  const busy=P.filter(p=>wk(p.k)>0),free=P.filter(p=>!wk(p.k));
- const empty=[];for(let d=0;d<5;d++)(D.a[d]||[]).forEach((k,j)=>{if(!k&&!((D.keep||{})[d]||[]).includes(j))empty.push([d,j])});
+ const empty=[];for(let d=0;d<5;d++)(D.a[d]||[]).forEach((k,j)=>{if(!k&&!(D.ovw==D.wk&&((D.keep||{})[d]||[]).includes(j)))empty.push([d,j])});
  const top=P.filter(p=>D.hc&&D.hc[p.k]).sort((a,b)=>D.hc[b.k]-D.hc[a.k]).slice(0,5);
  const w=lq.trim()?nz(lq).split(/\s+/):[];const L=P.filter(p=>w.every(x=>nz(p.n).includes(x)));
  const md=['🥇','🥈','🥉','🏅','🏅'];
@@ -555,22 +555,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(b.dataset.swu){const[d,j]=b.dataset.swu.split('|').map(Number);hubPost('/h/swu',{dd:d,j}).then(()=>swLoad()).then(()=>{try{draw()}catch(x){}})}});
 
 /* -- المعتذرين ورسائل التبديل (لسيف بس) -- */
-let EXR=null,EXRt=0;
+let EXR=null,EXRt=0,EXB=false;
 function excLoad(){if(Date.now()-EXRt<60000)return;EXRt=Date.now();hubPost('/h/sheet',{s:'resp'}).then(j=>{if(j._s==200&&j.values){EXR=j.values;try{draw()}catch(e){}}}).catch(()=>{})}
 function exCopy(b){const t=b.getAttribute('data-t');const ok=()=>{b.textContent='✅ انسخت';setTimeout(()=>b.textContent='📋 انسخ الرسالة',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{exCopy2(t);ok()});else{exCopy2(t);ok()}}
 function exCopy2(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 function exKey(n){return String(n||'').replace(/\s+/g,'').replace(/ى/g,'ي').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه')}
+function exTok(n){return String(n||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').split(/\s+/).filter(w=>w&&w!='بن'&&w!='ال')}
 function exName(k){const p=byK[k];return p?(p.n||p.s):k}
+function exFind(n){const T=exTok(n);if(!T.length)return '';const k=exKey(T.join(''));if(byK[k])return k;const c=D.p.filter(p=>{const P=exTok(p.n);return P[0]==T[0]&&P[P.length-1]==T[T.length-1]});return c.length==1?c[0].k:''}
+function exSent(){try{return JSON.parse(localStorage.getItem('radioSwSent')||'{}')}catch(e){return{}}}
+function exMark(id){const s=exSent();s[id]=Date.now();try{localStorage.setItem('radioSwSent',JSON.stringify(s))}catch(e){}try{draw()}catch(e){}}
+function exSwap(b){if(EXB)return;const dd=+b.dataset.d,j=+b.dataset.j,to=b.dataset.k;EXB=true;b.textContent='⏳ أبدّله…';hubPost('/h/swp',{dd,j,to}).then(x=>{EXB=false;if(x._s==200&&x.ok){SWXt=0;return swLoad()}b.textContent='⚠️ ما قدرت، جرّب من «تبديل طالب»'}).catch(()=>{EXB=false;b.textContent='⚠️ ما قدرت، جرّب بعد شوي'})}
 function excH(){if(me!=LEAD||as)return '';excLoad();
- const sw=(SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]);
+ const sw=(SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]),sent=exSent(),sid=s=>s[0]+'|'+s[1]+'|'+s[3];
  const msg=s=>'تم تبديل الطالب '+exName(s[2])+' بالطالب '+exName(s[3])+' في فقرة '+PN(s[0],s[1])+' يوم '+swDay(s[0]);
  let L=[];if(EXR){const seen={};EXR.slice(1).forEach(r=>{if(!/أعتذر|اعتذ/.test(r[3]||''))return;const id=exKey(r[2])+'|'+(r[4]||'')+'|'+(r[5]||'');seen[id]=r});L=Object.values(seen)}
- const rows=L.map(r=>{const k=exKey(r[2]);const s=sw.find(z=>exKey(z[2])==k&&swDay(z[0])==String(r[4]||'').trim());
-  return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)"><b>🙏 '+esc(r[2])+'</b><br><small>'+esc(r[4]||'')+' · '+esc(r[5]||'')+'</small>'+(r[6]?'<br>📝 '+esc(r[6]):'')+(r[7]?'<br>💡 اقترح: '+esc(r[7]):'')+
-  (s?'<br>✅ انبدل بـ <b>'+esc(exName(s[3]))+'</b>':'<br><span style="color:var(--rd)">⏳ لسه ما انبدل، بدّله من «🔄 تبديل طالب»</span>')+'</div>'}).join('');
- const msgs=sw.map(s=>'<div style="padding:8px 0;border-bottom:1px dashed var(--ln)"><div style="line-height:1.8">'+esc(msg(s))+'</div><button class="b" type="button" data-t="'+esc(msg(s))+'" onclick="exCopy(this)" style="margin-top:4px">📋 انسخ الرسالة</button></div>').join('');
- return '<div class="cd lead"><h2>🙏 المعتذرين</h2>'+(EXR?(rows||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+
-  '<h3 style="margin-top:12px">📣 رسائل التبديل للقروب</h3>'+(msgs||'<p class="fx">ما فيه تبديلات هالأسبوع</p>')+'</div>'}
+ const rows=L.map(r=>{const k=exFind(r[2])||exKey(r[2]),day=String(r[4]||'').trim();const s=sw.find(z=>z[2]==k&&swDay(z[0])==day);
+  let act='';if(s)act='<br>✅ انبدل بـ <b>'+esc(exName(s[3]))+'</b>';else{let dd=-1,j=-1;for(let d=0;d<5;d++)if(swDay(d)==day){dd=d;j=(D.a[d]||[]).indexOf(k)}
+   const to=exFind(r[7]);if(dd<0||j<0)act='<br><small class="fx">هالإذاعة راحت أو ما لقيت مكانه بالجدول</small>';
+   else act='<br><span style="color:var(--rd)">⏳ لسه ما انبدل</span>'+(to&&to!=k?'<br><button class="b p" type="button" data-d="'+dd+'" data-j="'+j+'" data-k="'+esc(to)+'" onclick="exSwap(this)" style="margin-top:4px">🔄 بدّله بـ '+esc(exName(to))+'</button>':'<br><small class="fx">بدّله من «🔄 تبديل طالب» فوق</small>')}
+  return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)"><b>🙏 '+esc(r[2])+'</b><br><small>'+esc(r[4]||'')+' · '+esc(r[5]||'')+'</small>'+(r[6]?'<br>📝 '+esc(r[6]):'')+(r[7]?'<br>💡 اقترح: '+esc(r[7]):'')+act+'</div>'}).join('');
+ const msgs=sw.map(s=>{const m=msg(s),ok=sent[sid(s)];return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)'+(ok?';opacity:.6':'')+'"><div style="line-height:1.8">'+esc(m)+'</div><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button class="b" type="button" data-t="'+esc(m)+'" onclick="exCopy(this)">📋 انسخ الرسالة</button>'+(ok?'<span class="fx" style="align-self:center">✅ أرسلتها للقروب</span>':'<button class="b p" type="button" onclick="exMark(\''+esc(sid(s))+'\')">📨 أرسلتها</button>')+'</div></div>'}).join('');
+ return '<div class="cd lead" id="exc"><h2>🙏 المعتذرين</h2>'+(EXR?(rows||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+
+  '<h3 style="margin-top:12px">📣 رسائل التبديل للقروب</h3><p class="fx" style="margin:0">التبديل يطلع في الجدول والمستودع أول ما ينضغط. انسخ الرسالة، أرسلها، واضغط «أرسلتها».</p>'+(msgs||'<p class="fx">ما فيه تبديلات هالأسبوع</p>')+'</div>'}
+/* -- أزرار الاختصار تحت لوحة سيف -- */
+function qkGo(x){if(x.startsWith('#')){const h=[...document.querySelectorAll('#app h2')].find(e=>e.textContent.includes(x.slice(1)));if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}const b=document.querySelector('[data-sec="'+x+'"]');if(b){b.click();window.scrollTo(0,0)}}
+function qkH(){if(me!=LEAD||as)return '';const B=[['#تبديل طالب','🔄 تبديل'],['#المعتذرين','🙏 المعتذرين'],['#اللي ما أكدوا','⏰ ما أكدوا'],['week','📅 الجدول'],['repo','✨ المستودع'],['stu','👥 الطلاب'],['rate','⭐ التقييم']];
+ return '<div class="cd lead"><h2>⚡ اختصارات</h2><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">'+B.map(b=>'<button class="b" type="button" onclick="qkGo(\''+b[0]+'\')">'+b[1]+'</button>').join('')+'<button class="b" type="button" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">⬆️ فوق</button></div></div>'}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
@@ -581,7 +592,7 @@ function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموق
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
- if(c=='lead')return leader()+swH()+excH()+hubPend();
+ if(c=='lead')return leader()+swH()+excH()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
  if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
  if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
