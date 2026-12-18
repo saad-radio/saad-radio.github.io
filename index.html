@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b8a80">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon-v2-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -371,7 +371,7 @@ function pushSync(force){if(!PUSH||!SWR||!me||!SWR.pushManager||ntfState()!='gra
   if(!force&&l&&l.s==sig&&Date.now()-l.t<7*864e5)return j;
   return fetch(PUSH+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:me,sub:j})}).then(r=>{if(!r.ok)throw 0;try{localStorage.setItem('rdPush',JSON.stringify({s:sig,t:Date.now()}))}catch(e){}return j})}).catch(()=>{PSK='';return null})}
 function ntfTest(){if(!SWR)return;if(PUSH&&me){pushSync(true).then(j=>j?fetch(PUSH+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:j.endpoint})}).then(r=>{if(!r.ok)throw 0;if(typeof toast=='function')toast('📡 أرسلت لك تنبيه من السيرفر، بيوصلك بعد ثواني 🔔',3200)}):Promise.reject()).catch(()=>ntfLocal());return}ntfLocal()}
-function ntfLocal(){if(!SWR)return;const M=mine(),x=M[0];SWR.showNotification(x?'📣 عندك إذاعة '+(rel(x.dt)||'يوم '+DN[x.d])+'!':'🎉 تمام! التنبيهات شغّالة',{body:x?'فقرتك: '+D.sg[x.j]+'، تدرّب عليها من صفحة الإذاعة 💪':'إذا صار عندك إذاعة بنبهك قبلها 🎙️',icon:'icon-192.png',badge:'icon-192.png',lang:'ar',dir:'rtl',tag:'radio-test'}).catch(()=>{})}
+function ntfLocal(){if(!SWR)return;const M=mine(),x=M[0];SWR.showNotification(x?'📣 عندك إذاعة '+(rel(x.dt)||'يوم '+DN[x.d])+'!':'🎉 تمام! التنبيهات شغّالة',{body:x?'فقرتك: '+D.sg[x.j]+'، تدرّب عليها من صفحة الإذاعة 💪':'إذا صار عندك إذاعة بنبهك قبلها 🎙️',icon:'icon-v2-192.png',badge:'icon-v2-192.png',lang:'ar',dir:'rtl',tag:'radio-test'}).catch(()=>{})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bn],[data-nt],[data-ntt],[data-ins],#ntyes,#inx');if(!t)return;
  if(t.dataset.bn!=null){if(ST.m=='rec'||ST.m=='tp')return;stSave();ST.seg=+t.dataset.bn;ST.tw=null;ST.m='idle';ST.res=null;stPaint();const b=$('stu');if(b){b.scrollIntoView({behavior:'smooth',block:'start'});b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow')}return}
  if(t.dataset.nt){ovr('<h2>🔔 نفعّل التنبيهات؟</h2><p>بيطلع لك سؤال من كروم، اضغط <b>«سماح»</b> عشان إذا صار عندك إذاعة يجيك تنبيه على جوالك 📣</p><div class="row"><button class="b a" id="ntyes">🔔 يلا نفعّلها</button><button class="b" id="no">بعدين</button></div>');return}
