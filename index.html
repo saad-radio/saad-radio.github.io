@@ -185,6 +185,21 @@ body:has(#ov) #b1fab{display:none}
 .tst{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 @media(max-width:600px){.fsb{position:absolute}.sh .row{flex-wrap:wrap}.sh .row .b{flex:1 1 40%}}
 @media(max-width:430px){nav.sbar{gap:1px;padding-inline:2px}nav.sbar button{flex:1 1 0;min-width:0;padding-inline:1px}nav.sbar button span{display:block;max-width:100%;font-size:10px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+#mnavb{display:none}
+@media(max-width:600px){
+html.mnav nav.sbar{display:none!important}
+html.mnav #mnavb{display:flex;align-items:center;gap:8px;position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100vw - 110px);padding:10px 18px;border-radius:999px;border:1px solid var(--ln);background:var(--cd);color:var(--ink);font:800 15px Cairo,Tahoma,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
+html.mnav #mnavb i{font-style:normal;font-size:18px}
+html.mnav #mnavb small{font-size:11px;color:var(--mu);font-weight:700}
+html.mnav #mnavb .dot{position:absolute;top:4px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff4d4f;border:2px solid var(--cd)}
+html.mnav #b1fab{display:none}
+html.mnav body{padding-bottom:80px}
+}
+.mng{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.mng .b{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;font-size:13px}
+.mng .b i{font-style:normal;font-size:24px}
+.mng .b.on{outline:2px solid var(--pr)}
+.mng .b .dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff4d4f}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -213,7 +228,7 @@ body.hsb .w{padding-bottom:96px}
 <p class="ft" id="ft"></p>
 </div>
 <div id="ovh"></div><div id="sbn"></div><div id="inap"></div>
-<script>window.B1ON=1</script><script src="d.js"></script>
+<script>window.B1ON=1;window.B2ON=1</script><script src="d.js"></script>
 <script>
 {
 const D=self.RDdec();const PN=(d,j)=>(D.ovw==D.wk&&((D.ov||{})[d]||{})[j])||D.sg[j];const PE=(d,j)=>(D.ovw==D.wk&&((D.ov||{})[d]||{})[j])?(((D.ove||{})[d]||[])[j]||'🎙️'):D.em[j];
@@ -673,11 +688,38 @@ function attH(){if((me!=LEAD&&me!=SUP)||as)return '';const d=attDay();if(d<0)ret
   a.map(z=>'<div class="sl"><span class="wkp">'+PE(d,z[1])+' '+esc(byK[z[0]].s)+'</span><span class="wkn" style="white-space:nowrap">'+(live||me==LEAD?btn(z[0],1,'✅ حضر')+' '+btn(z[0],0,'❌ غاب'):(v(z[0])===1?'✅':v(z[0])===0?'❌':'⏳'))+'</span></div>').join('')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-att]');if(!b||b.dataset.busy)return;b.dataset.busy='1';const dt=b.dataset.dt;ATTw[dt]=Date.now();
  hubPost('/h/att',{dt,s:b.dataset.att,v:+b.dataset.v}).then(j=>{if(j._s==200&&j.m){ATT[dt]=j.m;try{draw()}catch(x){}}else{b.textContent='⚠️ جرّب مرة ثانية';delete b.dataset.busy}}).catch(()=>{b.textContent='⚠️ جرّب مرة ثانية';delete b.dataset.busy})});
+/* ===== بطاقة الأقسام للجوال (بدل الشريط اللي تحت) ===== */
+function mnavItems(){return [...document.querySelectorAll('nav.sbar button[data-sec]')]}
+function mnavOpen(){const L=mnavItems();ovr('<h2>📂 الأقسام</h2><div class="mng">'+L.map(b=>'<button type="button" class="b'+(b.classList.contains('on')?' on':'')+'" data-mn="'+b.dataset.sec+'"><i>'+(b.querySelector('i')||{}).textContent+'</i><span>'+(b.querySelector('span')||{}).textContent+'</span>'+(b.querySelector('.dot')?'<b class="dot"></b>':'')+'</button>').join('')+(window.B1ON&&me==LEAD&&!as?'<button type="button" class="b" onclick="b1Sheet()"><i>⚡</i><span>اختصارات</span></button>':'')+'</div><div class="row"><button class="b" id="no">سكّر</button></div>')}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mn],#mnavb');if(!t)return;if(t.id=='mnavb'){mnavOpen();return}const b=document.querySelector('nav.sbar button[data-sec="'+t.dataset.mn+'"]');ovr('');if(b){b.click();window.scrollTo(0,0)}});
+(function(){if(!window.B2ON)return;document.documentElement.classList.add('mnav');function sync(){let f=document.getElementById('mnavb');const on=document.querySelector('nav.sbar button.on');if(!document.querySelector('nav.sbar')){if(f)f.remove();return}if(!f){f=document.createElement('button');f.id='mnavb';f.type='button';document.body.appendChild(f)}const dot=!!document.querySelector('nav.sbar .dot');f.innerHTML='<i>☰</i><span>'+(on?(on.querySelector('i')||{}).textContent+' '+(on.querySelector('span')||{}).textContent:'الأقسام')+'</span><small>الأقسام ▴</small>'+(dot?'<b class="dot"></b>':'')}
+ try{const a=document.getElementById('app');if(a)new MutationObserver(()=>requestAnimationFrame(sync)).observe(a,{childList:true});sync();setTimeout(sync,800)}catch(e){}})();
+/* ===== خانات سيف الجديدة: الرسائل 📋 والإحصائيات 📊 ===== */
+function msgsH(){if(me!=LEAD||as)return '';swExl();const days=[0,1,2,3,4].filter(d=>(D.a[d]||[]).some(Boolean)&&addD(D.wk,d)>=today());
+ const card=(t,m,n)=>'<div class="cd lead"><h2>'+t+'</h2><div style="white-space:pre-line;line-height:1.9;background:var(--ch);border-radius:12px;padding:10px;font-size:14px">'+esc(m)+'</div><div class="row" style="margin-top:8px"><button class="b p" type="button" data-b2c="'+n+'">📋 انسخ</button></div></div>';
+ const M=[];days.forEach(d=>M.push(['🗓️ ترتيب '+swDay(d),b1Line(d)]));
+ if(days.length>1)M.push(['📅 جدول الأسبوع كامل',days.map(b1Line).join('\n\n')]);
+ const d=b1Next();if(d>=0){const no=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]&&!swExc(z[0],d));if(no.length)M.push(['⏰ تذكير اللي ما أكدوا ('+no.length+')','تذكير لإذاعة '+swDay(d)+':\n'+no.map(z=>'- '+byK[z[0]].s+' ('+b1PN(d,z[1])+')').join('\n')+'\nأكدوا من موقع الإذاعة: https://saad-radio.github.io'])}
+ (SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]).forEach(s=>M.push(['🔄 تبديل '+swDay(s[0]),'تم تبديل الطالب '+exName(s[2])+' بالطالب '+exName(s[3])+' في فقرة '+PN(s[0],s[1])+' يوم '+swDay(s[0])]));
+ window.__b2m=M.map(x=>x[1]);
+ return '<p class="fx" style="text-align:center">انسخ أي رسالة وأرسلها بنفسك، ما يطلع شي من هنا لأحد.</p>'+(M.length?M.map((x,i)=>card(x[0],x[1],i)).join(''):'<div class="cd"><p class="fx">ما فيه رسائل الحين 😌</p></div>')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-b2c]');if(!b)return;b1Copy(b,(window.__b2m||[])[+b.dataset.b2c]||'')});
+function statsH(){if(me!=LEAD||as)return '';swExl();const t=today();let tot=0,ok=0,ex=0,no=0,emp=0;const rows=[];
+ for(let d=0;d<5;d++){const a=(D.a[d]||[]);const f=a.map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);if(!a.length)continue;const o=f.filter(z=>swExc(z[0],d)=='جاهز').length,x=f.filter(z=>swExc(z[0],d)=='أعتذر').length,n=f.length-o-x,e=a.filter((k,j)=>!k&&!(D.ovw==D.wk&&((D.keep||{})[d]||[]).includes(j))).length;tot+=f.length;ok+=o;ex+=x;no+=n;emp+=e;
+  const at=ATT[addD(D.wk,d)];const ap=at?Object.values(at).filter(v=>v.v===1).length:null,aa=at?Object.values(at).filter(v=>v.v===0).length:null;
+  rows.push('<div class="sl"><span><b>'+esc(swDay(d))+'</b>'+(addD(D.wk,d)<t?' <small class="fx">(راحت)</small>':'')+'</span><span style="white-space:nowrap">✅'+o+' ⏳'+n+' 🙏'+x+(e?' 🕳️'+e:'')+(ap!=null?' · حضر '+ap+' غاب '+aa:'')+'</span></div>')}
+ const uniq=new Set();for(let d=0;d<5;d++)(D.a[d]||[]).forEach(k=>{if(k)uniq.add(k)});
+ const top=P.filter(p=>D.hc&&D.hc[p.k]).sort((a,b)=>D.hc[b.k]-D.hc[a.k]).slice(0,3);
+ return '<div class="cd lead"><div class="st"><div><b>'+tot+'</b><span>فقرة هالأسبوع</span></div><div><b>'+uniq.size+'</b><span>طالب مشارك</span></div><div><b>'+(tot?Math.round(ok/tot*100):0)+'%</b><span>أكدوا</span></div></div>'+
+  '<div class="st" style="margin-top:6px"><div><b>'+no+'</b><span>⏳ ما ردّوا</span></div><div><b>'+ex+'</b><span>🙏 اعتذروا</span></div><div><b>'+emp+'</b><span>🕳️ خانة فاضية</span></div></div>'+
+  '<h3>🗓️ كل يوم</h3>'+rows.join('')+
+  '<h3>👥 التسجيل</h3><div class="sl"><span>طلاب مسجّلين</span><span>'+P.length+'</span></div><div class="sl"><span>ما عندهم إذاعة هالأسبوع</span><span>'+(P.length-uniq.size)+'</span></div>'+
+  (top.length?'<h3>🌟 أكثر مشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+['🥇','🥈','🥉'][i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+'</span></div>').join(''):'')+'</div>'}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات'])}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
 function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
@@ -685,6 +727,8 @@ function secBody(c,L){
  if(c!='repo')hubHide();
  if(c=='lead')return nxH()+attH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
+ if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
+ if(c=='stats')return secHd('📊','إحصائيات الأسبوع')+statsH();
  if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
  if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();

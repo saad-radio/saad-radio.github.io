@@ -192,7 +192,7 @@ html.mnav #mnavb{display:flex;align-items:center;gap:8px;position:fixed;z-index:
 html.mnav #mnavb i{font-style:normal;font-size:18px}
 html.mnav #mnavb small{font-size:11px;color:var(--mu);font-weight:700}
 html.mnav #mnavb .dot{position:absolute;top:4px;right:10px;width:10px;height:10px;border-radius:50%;background:#ff4d4f;border:2px solid var(--cd)}
-html.mnav #b1fab{bottom:calc(12px + env(safe-area-inset-bottom));width:48px;height:48px;font-size:23px}
+html.mnav #b1fab{display:none}
 html.mnav body{padding-bottom:80px}
 }
 .mng{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
@@ -690,7 +690,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  hubPost('/h/att',{dt,s:b.dataset.att,v:+b.dataset.v}).then(j=>{if(j._s==200&&j.m){ATT[dt]=j.m;try{draw()}catch(x){}}else{b.textContent='⚠️ جرّب مرة ثانية';delete b.dataset.busy}}).catch(()=>{b.textContent='⚠️ جرّب مرة ثانية';delete b.dataset.busy})});
 /* ===== بطاقة الأقسام للجوال (بدل الشريط اللي تحت) ===== */
 function mnavItems(){return [...document.querySelectorAll('nav.sbar button[data-sec]')]}
-function mnavOpen(){const L=mnavItems();ovr('<h2>📂 الأقسام</h2><div class="mng">'+L.map(b=>'<button type="button" class="b'+(b.classList.contains('on')?' on':'')+'" data-mn="'+b.dataset.sec+'"><i>'+(b.querySelector('i')||{}).textContent+'</i><span>'+(b.querySelector('span')||{}).textContent+'</span>'+(b.querySelector('.dot')?'<b class="dot"></b>':'')+'</button>').join('')+'</div><div class="row"><button class="b" id="no">سكّر</button></div>')}
+function mnavOpen(){const L=mnavItems();ovr('<h2>📂 الأقسام</h2><div class="mng">'+L.map(b=>'<button type="button" class="b'+(b.classList.contains('on')?' on':'')+'" data-mn="'+b.dataset.sec+'"><i>'+(b.querySelector('i')||{}).textContent+'</i><span>'+(b.querySelector('span')||{}).textContent+'</span>'+(b.querySelector('.dot')?'<b class="dot"></b>':'')+'</button>').join('')+(window.B1ON&&me==LEAD&&!as?'<button type="button" class="b" onclick="b1Sheet()"><i>⚡</i><span>اختصارات</span></button>':'')+'</div><div class="row"><button class="b" id="no">سكّر</button></div>')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mn],#mnavb');if(!t)return;if(t.id=='mnavb'){mnavOpen();return}const b=document.querySelector('nav.sbar button[data-sec="'+t.dataset.mn+'"]');ovr('');if(b){b.click();window.scrollTo(0,0)}});
 (function(){if(!window.B2ON)return;document.documentElement.classList.add('mnav');function sync(){let f=document.getElementById('mnavb');const on=document.querySelector('nav.sbar button.on');if(!document.querySelector('nav.sbar')){if(f)f.remove();return}if(!f){f=document.createElement('button');f.id='mnavb';f.type='button';document.body.appendChild(f)}const dot=!!document.querySelector('nav.sbar .dot');f.innerHTML='<i>☰</i><span>'+(on?(on.querySelector('i')||{}).textContent+' '+(on.querySelector('span')||{}).textContent:'الأقسام')+'</span><small>الأقسام ▴</small>'+(dot?'<b class="dot"></b>':'')}
  try{const a=document.getElementById('app');if(a)new MutationObserver(()=>requestAnimationFrame(sync)).observe(a,{childList:true});sync();setTimeout(sync,800)}catch(e){}})();
