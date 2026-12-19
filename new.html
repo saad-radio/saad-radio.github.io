@@ -174,6 +174,11 @@ body.hubon{overflow:hidden}
 
 .wkb{white-space:nowrap}
 @media(max-width:600px){.pnx{display:none}.wkn{text-align:end}.wkn .wkb{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;margin-top:4px;white-space:normal}.wkn .wkb>span{margin-inline-start:0!important}.wkp{flex:0 0 auto}.wkn{flex:1 1 auto}.wkn .wkb button{white-space:nowrap}}
+#b1fab{position:fixed;z-index:41;inset-inline-end:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;border:0;background:var(--pr);color:#fff;font-size:26px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+#b1fab:active{transform:scale(.92)}
+.b1g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.b1g .b{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;font-size:13px}
+.b1g .b i{font-style:normal;font-size:22px}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -622,6 +627,29 @@ function wkPN(d,j){const p=PN(d,j),i=p.indexOf(' من ملف');return esc(PE(d,j
 /* -- خلّ اليوم/الفقرة المختارة ظاهرة في شريط التبويبات على الجوال -- */
 (function(){function fix(){document.querySelectorAll('#app .tabs').forEach(t=>{if(t.scrollWidth<=t.clientWidth+2)return;const b=t.querySelector('.on');if(!b)return;const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.left<tr.left||br.right>tr.right)t.scrollLeft+=(br.left+br.width/2)-(tr.left+tr.width/2)})}
  try{const a=document.getElementById('app');if(a)new MutationObserver(()=>requestAnimationFrame(fix)).observe(a,{childList:true,subtree:true})}catch(e){}})();
+/* ===== الدفعة ١: الإذاعة الجاية + رسالة الأسبوع + زر ⚡ العائم (لسيف بس) ===== */
+const b1PN=(d,j)=>String(PN(d,j)).replace(/ من ملف.*$/,'');
+function b1Next(){const t=today();for(let d=0;d<5;d++)if(addD(D.wk,d)>=t&&(D.a[d]||[]).some(Boolean))return d;return -1}
+function b1Line(d){return 'إذاعة '+swDay(d)+'\n'+(D.a[d]||[]).map((k,j)=>k&&byK[k]?(j+1)+'. '+(/^الطالب/.test(b1PN(d,j))?'':b1PN(d,j)+': ')+byK[k].s:'').filter(Boolean).join('\n')}
+function b1Copy(b,t){const o=b.textContent;const ok=()=>{b.textContent='✅ انسخت';setTimeout(()=>b.textContent=o,1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{exCopy2(t);ok()});else{exCopy2(t);ok()}}
+function nxH(){if(me!=LEAD||as)return '';swExl();const d=b1Next();
+ if(d<0)return '<div class="cd lead"><h2>🎙️ الإذاعة الجاية</h2><p class="fx">ما فيه إذاعة باقية هالأسبوع 😌</p></div>';
+ const a=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);const st=z=>swExc(z[0],d);
+ const ok=a.filter(z=>st(z)=='جاهز').length,ex=a.filter(z=>st(z)=='أعتذر').length,no=a.length-ok-ex;
+ const bd=z=>{const s=st(z);return s=='جاهز'?'<span style="color:var(--gr,#1a8f4a)">✅</span>':s=='أعتذر'?'<span style="color:var(--rd)">🙏</span>':'<span>⏳</span>'};
+ return '<div class="cd lead" id="b1nx"><h2>🎙️ الإذاعة الجاية · '+esc(swDay(d))+'</h2>'+
+  '<div class="st"><div><b>'+ok+'</b><span>✅ أكدوا</span></div><div><b>'+no+'</b><span>⏳ ما ردّوا</span></div><div><b>'+ex+'</b><span>🙏 اعتذروا</span></div></div>'+
+  a.map(z=>'<div class="sl"><span class="wkp">'+PE(d,z[1])+' '+esc(b1PN(d,z[1]))+'</span><span class="wkn">'+esc(byK[z[0]].s)+' '+bd(z)+'</span></div>').join('')+
+  '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:center"><button class="b p" type="button" data-b1c="'+d+'">📋 انسخ ترتيب الإذاعة للقروب</button>'+(no?'<button class="b" type="button" onclick="qkGo(\'#اللي ما أكدوا\')">⏰ ذكّر اللي ما ردّوا</button>':'')+(ex?'<button class="b" type="button" onclick="qkGo(\'#المعتذرين\')">🔄 بدّل المعتذرين</button>':'')+'</div></div>'}
+function wkMsgH(){if(me!=LEAD||as)return '';return '<div class="cd lead"><h2>📋 رسائل جاهزة للقروب</h2><p class="fx">انسخ وأرسلها بنفسك، ما توصل لأحد من هنا.</p><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><button class="b p" type="button" data-b1c="'+tab+'">📋 ترتيب '+esc(DN[tab])+'</button><button class="b" type="button" data-b1c="all">🗓️ جدول الأسبوع كامل</button></div></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-b1c]');if(!b)return;const v=b.dataset.b1c;
+ const t=v=='all'?[0,1,2,3,4].filter(d=>(D.a[d]||[]).some(Boolean)).map(b1Line).join('\n\n'):b1Line(+v);b1Copy(b,t)});
+/* الزر العائم */
+const B1A=[['#الإذاعة الجاية','🎙️','الإذاعة الجاية'],['#المعتذرين','🙏','المعتذرين'],['#اللي ما أكدوا','⏰','اللي ما أكدوا'],['#تبديل طالب','🔄','تبديل طالب'],['week','🗓️','الجدول'],['repo','✨','المستودع'],['stu','👥','الطلاب'],['rate','⭐','التقييم']];
+function b1Go(x){ovr('');if(x.startsWith('#')){const f=()=>[...document.querySelectorAll('#app h2')].find(e=>e.textContent.includes(x.slice(1)));if(f()){qkGo(x);return}const b=document.querySelector('[data-sec="lead"]');if(b)b.click();setTimeout(()=>qkGo(x),250);return}qkGo(x)}
+function b1Sheet(){ovr('<h2>⚡ وين تبي تروح؟</h2><div class="b1g">'+B1A.map(a=>'<button class="b" type="button" onclick="b1Go(\''+a[0]+'\')"><i>'+a[1]+'</i>'+a[2]+'</button>').join('')+'<button class="b" type="button" onclick="ovr(\'\');window.scrollTo({top:0,behavior:\'smooth\'})"><i>⬆️</i>فوق</button></div><div class="row"><button class="b" id="no">سكّر</button></div>')}
+(function(){function sync(){let f=document.getElementById('b1fab');const on=me==LEAD&&!as;if(!on){if(f)f.remove();return}if(!f){f=document.createElement('button');f.id='b1fab';f.type='button';f.setAttribute('aria-label','اختصارات');f.textContent='⚡';f.onclick=b1Sheet;document.body.appendChild(f)}}
+ try{const a=document.getElementById('app');if(a)new MutationObserver(sync).observe(a,{childList:true});sync()}catch(e){}})();
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
@@ -632,13 +660,13 @@ function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموق
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
- if(c=='lead')return leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
+ if(c=='lead')return nxH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
  if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
  if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
  if(c=='play')return secHd('🎮','العب واجمع نقاط')+'<div id="game"></div>';
- if(c=='week')return week()+tips()+rules();
+ if(c=='week')return week()+wkMsgH()+tips()+rules();
  return reminder()+(as?'':ntf())+notes();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const n=b.dataset.sec;if(n==SEC&&$('app').firstChild)return;
