@@ -260,7 +260,7 @@ function notes(){const n=D.nt[cur()]||[];return '<div class="cd"><h2>📝 ملا
 function week(){
  const a=D.a[tab]||[];
  return '<div class="cd"><h2>🗓️ إذاعة الأسبوع</h2><div class="tabs" id="tabs">'+DN.map((t,i)=>'<button class="'+(i==tab?'on':'')+'" data-t="'+i+'">'+t+' '+fmt(addD(D.wk,i))+'</button>').join('')+'</div>'+(tab==4?'<p class="fx">الخميس بالإنجليزي 🇬🇧</p>':'')+
- a.map((k,j)=>k?'<div class="sl'+(k==cur()?' me':'')+'"><span>'+esc(PE(tab,j)+' '+PN(tab,j))+'</span><span>'+esc(byK[k]?byK[k].s:'')+(k==cur()?' ⭐':'')+'</span></div>':'').join('')+'</div>';
+ a.map((k,j)=>k?'<div class="sl'+(k==cur()?' me':'')+'"><span>'+esc(PE(tab,j)+' '+PN(tab,j))+'</span><span>'+esc(byK[k]?byK[k].s:'')+(k==cur()?' ⭐':'')+wkBadge(tab,j,k)+'</span></div>':'').join('')+'</div>';
 }
 function tips(){const M=mine();const j=M.length?M[0].j:-1;return '<div class="cd"><h2>💡 نصايح سريعة</h2>'+(j>-1?'<p><b>لفقرتك ('+esc(PN(M[0].d,j))+'):</b> '+esc(TIPS[j])+'</p>':'')+'<ul><li>نام بدري ليلة الإذاعة 😴</li><li>تعال قبل الطابور بشوي ⏰</li><li>تدرّب بصوت عالي قدام أهلك مرة وحدة على الأقل 🗣️</li></ul></div>'}
 function rules(){return '<details class="cd"><summary style="cursor:pointer;font-weight:900;color:var(--pr)">⚖️ قوانين الإذاعة</summary><ul>'+RULES.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></details>'}
@@ -599,6 +599,20 @@ function sgSup(){if(me!=SUP||as)return '';sgLoad();swExl();const l=(SWX||[]).fil
   const used=new Set(D.a[dd]||[]),C=D.p.filter(p=>!used.has(p.k)).sort((a,b)=>(a.s||a.n).localeCompare(b.s||b.n,'ar')),id='sg'+dd+'_'+j;
   return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)">'+head+'<select id="'+id+'" onchange="window.SGS[this.id]=this.value" style="width:100%;margin-top:6px;padding:8px;border-radius:12px;border:1px solid var(--ln);font:inherit"><option value="">اختر البديل…</option>'+C.map(p=>'<option value="'+esc(p.k)+'"'+(window.SGS[id]==p.k?' selected':'')+'>'+esc(p.s||p.n)+'</option>').join('')+'</select><button class="b p" type="button" style="margin-top:6px" onclick="(function(b){const v=document.getElementById(\''+id+'\').value;if(!v){b.textContent=\'اختر البديل أول\';return}sgDo(\'/h/sgp\',{dd:'+dd+',j:'+j+',f:\''+esc(k)+'\',to:v},b)})(this)">📨 اقترحه على سيف</button></div>'}).join('');
  return '<div class="cd lead"><h2>💡 اقترح بديل</h2><p class="fx">إذا طالب اعتذر، اختر له بديل ويوصل لسيف يوافق عليه بضغطة.</p>'+(SWX?(body||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+'</div>'}
+
+/* -- شارة التأكيد جنب كل اسم في الجدول (سيف وعلي) -- */
+function wkBadge(d,j,k){if((me!=LEAD&&me!=SUP)||as||!byK[k])return '';if(addD(D.wk,d)<today())return '';swExl();
+ if(!HUB.stu)setTimeout(()=>hubMe().then(x=>x.r>=1&&!HUB.stu?hubDec('./s.bin',x.k):null).then(o=>{if(o&&!HUB.stu){HUB.stu=o}}).catch(()=>{}),0);
+ const s=swExc(k,d),B='display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-inline-start:6px;';
+ if(s=='جاهز')return '<span style="'+B+'background:#d8f5e3;color:#1b7a3e">✅ جاهز ومأكّد</span>';
+ if(s=='أعتذر')return '<span style="'+B+'background:#fde2e0;color:#b3261e">🙏 معتذر</span>';
+ return '<span style="'+B+'background:#fff1cc;color:#8a5a00">⏳ ما أكّد</span> <button class="b gh" type="button" data-rmk="'+esc(k)+'" data-rmd="'+d+'" data-rmj="'+j+'" style="padding:2px 8px;font-size:12px">🔔 ذكّره</button>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rmk]');if(!b||b.dataset.busy)return;const k=b.dataset.rmk,d=+b.dataset.rmd,j=+b.dataset.rmj;b.dataset.busy=1;b.textContent='⏳';
+ hubPost('/h/rem',{to:k,dd:d,j}).then(x=>{if(x._s==200&&x.n>0){b.textContent='✅ وصله تنبيه';return}
+  if(x._s==429){b.textContent='🕐 ذكّرته قبل شوي';return}
+  const ph=waNum(stuPhone(k));if(ph){const m='السلام عليكم '+byK[k].s+'\nتذكير: عندك إذاعة '+DN[d]+' '+fmt(addD(D.wk,d))+'، وفقرتك: '+PN(d,j)+'.\nأكّد إنك جاهز من موقع الإذاعة: https://saad-radio.github.io';
+   const a=document.createElement('a');a.className='b a';a.target='_blank';a.rel='noopener';a.style.cssText='padding:2px 8px;font-size:12px;text-decoration:none';a.href='https://wa.me/'+ph+'?text='+encodeURIComponent(m);a.textContent='💬 تنبيهاته مقفلة، ذكّره بالواتساب';b.replaceWith(a)}
+  else b.textContent='⚠️ تنبيهاته مقفلة وما عنده رقم'}).catch(()=>{b.textContent='⚠️ جرّب بعد شوي';delete b.dataset.busy})});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
