@@ -619,6 +619,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 function wkPN(d,j){const p=PN(d,j),i=p.indexOf(' من ملف');return esc(PE(d,j)+' ')+(i>0?esc(p.slice(0,i))+'<span class="pnx">'+esc(p.slice(i))+'</span>':esc(p))}
 
+/* -- خلّ اليوم/الفقرة المختارة ظاهرة في شريط التبويبات على الجوال -- */
+(function(){function fix(){document.querySelectorAll('#app .tabs').forEach(t=>{if(t.scrollWidth<=t.clientWidth+2)return;const b=t.querySelector('.on');if(!b)return;const tr=t.getBoundingClientRect(),br=b.getBoundingClientRect();if(br.left<tr.left||br.right>tr.right)t.scrollLeft+=(br.left+br.width/2)-(tr.left+tr.width/2)})}
+ try{const a=document.getElementById('app');if(a)new MutationObserver(()=>requestAnimationFrame(fix)).observe(a,{childList:true,subtree:true})}catch(e){}})();
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
