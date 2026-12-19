@@ -247,7 +247,7 @@ function pick(){
  const w=q.trim().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').split(/\s+/).filter(Boolean);
  const nz=s=>s.replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
  const L=P.filter(p=>!nTaken(p.k)&&w.every(x=>nz(p.n).includes(x)));
- return '<div class="cd"><h2>👇 مين أنت؟</h2><p class="fx">اختر اسمك أول مرة بس، بعدها الصفحة تتذكرك 🔒<br>الأسماء اللي انختارت ما تطلع هنا.</p><input id="q" type="search" placeholder="اكتب جزء من اسمك…" value="'+esc(q)+'" autocomplete="off"><div class="nl" id="nl">'+(L.length?L.map(p=>'<button data-k="'+esc(p.k)+'">'+esc(p.n)+'</button>').join(''):'<p class="fx">ما لقيت الاسم 🤔 إذا اخترته قبل من متصفح ثاني اضغط الزر تحت، وإذا مو موجود كلّم المشرف 🙂</p>')+'</div><button type="button" class="b" id="ckOpen" style="width:100%;margin-top:10px">🔑 اخترت اسمي قبل؟ ادخل برمزك</button></div>';
+ return '<div class="cd"><h2>👇 مين أنت؟</h2><p class="fx">اختر اسمك أول مرة بس، بعدها الصفحة تتذكرك 🔒<br>الأسماء اللي انختارت ما تطلع هنا.</p><input id="q" type="search" placeholder="اكتب جزء من اسمك…" value="'+esc(q)+'" autocomplete="off"><div class="nl" id="nl">'+(L.length?L.map(p=>'<button data-k="'+esc(p.k)+'">'+esc(p.n)+'</button>').join(''):'<p class="fx">ما لقيت الاسم 🤔 إذا اسمك مو موجود أو أحد اختاره، كلّم المشرف 🙂</p>')+'</div></div>';
 }
 const MO={};document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('mtd'))MO[t.dataset.id]=t.open},true);
 function mates(x){const a=(D.a[x.d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);if(!a.some(z=>z[0]!=cur()))return '';const id=x.dt+'|'+x.j;return '<details class="mtd" data-id="'+esc(id)+'"'+(MO[id]?' open':'')+'><summary>👥 مين معك في إذاعة '+esc(DN[x.d])+'؟ اضغط وشوف 👀</summary><div class="mtl">'+a.map(z=>'<div class="'+(z[0]==cur()?'me':'')+'">'+esc(PE(x.d,z[1]))+' <b>'+esc(PN(x.d,z[1]))+'</b>: '+esc(byK[z[0]].n)+(z[0]==cur()?' ⭐ (أنت)':'')+'</div>').join('')+'</div></details>'}
@@ -469,16 +469,16 @@ const nTaken=k=>k==LEAD||!!(TK&&TK.has(k));
 function devId(){let d=ls('radioDev');if(!d||!/^[a-z0-9]{12,40}$/.test(d)){const a=new Uint8Array(12);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<12;i++)a[i]=Math.random()*256|0}d=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');ls('radioDev',d)}return d}
 function nHash(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('').slice(0,24))}
 function tkLoad(){if(!PUSH)return Promise.resolve();return fetch(PUSH+'/names?nc='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const H=new Set(j.h||[]);return Promise.all(P.map(p=>nHash(p.k).then(h=>H.has(h)?p.k:null))).then(a=>{TK=new Set(a.filter(Boolean));if(!me&&!as){const i=document.getElementById('q'),f=i&&document.activeElement==i,pos=i?i.selectionStart:0;draw();if(f){const n=document.getElementById('q');n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}}})}).catch(()=>{})}
-function nClaim(k,s,c){return fetch(PUSH+'/claim',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k,d:devId(),s:s?1:0,c:c||''})}).then(r=>r.json().catch(()=>({})).then(j=>{if(r.status==200&&j&&j.c)ls('radioCode_'+k,j.c);return {st:r.status,j}}))}
+function nClaim(k,s){return fetch(PUSH+'/claim',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k,d:devId(),s:s?1:0})}).then(r=>r.json().catch(()=>({})).then(j=>({st:r.status,j})))}
 const nOk='<div class="row"><button class="b a" id="no">تمام</button></div>';
 function nClaimPick(btn,k){if(btn.dataset.busy)return;btn.dataset.busy='1';btn.textContent='⏳ لحظة…';
  nClaim(k,0).then(x=>{if(x.st==200&&x.j&&x.j.ok){me=k;ls('radioMe2',me);ovr('');draw();if(ntfState()=='granted')pushSync(true);return}
-  if(x.st==409){TK=TK||new Set();TK.add(k);ckAsk(k,'');draw();tkLoad();return}
+  if(x.st==409){TK=TK||new Set();TK.add(k);ovr('<h2>😅 هالاسم محجوز</h2><p class="fx">أحد اختار هالاسم قبلك.<br>إذا هذا اسمك فعلاً كلّم المشرف ويحلها لك 🙂</p>'+nOk);draw();tkLoad();return}
   ovr('<h2>⚠️ ما قدرت أثبّت اسمك</h2><p class="fx">'+(x.st==429?'جرب بعد شوي 🙏':'تأكد إن النت شغّال وجرب مرة ثانية.')+'</p>'+nOk)}).catch(()=>ovr('<h2>⚠️ ما قدرت أثبّت اسمك</h2><p class="fx">تأكد إن النت شغّال وجرب مرة ثانية.</p>'+nOk))}
-function meSync(){if(!PUSH||!me||me==LEAD)return;const k=me,had=ls('radioCode_'+k);nClaim(k,1).then(x=>{if(me==k&&x.st==200&&!had&&ls('radioCode_'+k)){try{draw()}catch(e){}return}if(me!=k||(x.st!=409&&x.st!=410))return;me='';ls('radioMe2',null);tabSet=false;draw();tkLoad();
+function meSync(){if(!PUSH||!me||me==LEAD)return;const k=me;nClaim(k,1).then(x=>{if(me!=k||(x.st!=409&&x.st!=410))return;me='';ls('radioMe2',null);tabSet=false;draw();tkLoad();
  ovr(x.st==410?'<h2>🔓 المشرف فك اسمك</h2><p class="fx">اختر اسمك الصحيح من القائمة 👇</p>'+nOk:'<h2>😅 هالاسم محجوز لجهاز ثاني</h2><p class="fx">إذا هذا اسمك فعلاً كلّم المشرف ويحلها لك 🙂</p>'+nOk)}).catch(()=>{})}
 function nlH(){if(!NLL)return '<p class="fx">⏳ أجيب الأسماء…</p>';if(NLL.e=='ntf')return '<p class="fx">🔔 فعّل التنبيهات من بطاقة 🔔 فوق، وبعدها تطلع لك هنا الأسماء اللي انحجزت.</p>';if(NLL.e)return '<p class="fx">⚠️ ما قدرت أجيب الأسماء الحين، أحاول بعد شوي.</p>';
- const all=(NLL.l||[]).filter(x=>byK[x.k]).sort((a,b)=>nz(byK[a.k].n).localeCompare(nz(byK[b.k].n),'ar'));const w=NLQ.trim()?nz(NLQ).split(/\s+/):[];const L=all.filter(x=>w.every(t=>nz(byK[x.k].n).includes(t)));return '<input id="nlq" type="search" placeholder="🔎 دوّر على اسم…" value="'+esc(NLQ)+'" autocomplete="off" style="margin-bottom:6px">'+ '<p class="fx">🔒 '+all.length+' من '+P.length+' طالب ثبّتوا أسماءهم. إذا طالب اختار اسم غلط، '+(cur()==LEAD?'اضغط «حرّر» ويرجع الاسم للقائمة.':'كلّم سيف يحرّره.')+'</p>'+(L.length?'<div class="nlr">'+L.map(x=>'<div class="sl"><span>🔒 '+esc(byK[x.k].n)+(x.c?' <small class="fx">🔑 '+esc(x.c)+'</small>':'')+'</span>'+(cur()==LEAD?'<button type="button" class="b sm" data-rel="'+esc(x.k)+'">🔓 حرّر</button>':'')+'</div>').join('')+'</div>':(w.length?'<p class="fx">ما لقيت اسم بهالبحث</p>':''))}
+ const all=(NLL.l||[]).filter(x=>byK[x.k]).sort((a,b)=>nz(byK[a.k].n).localeCompare(nz(byK[b.k].n),'ar'));const w=NLQ.trim()?nz(NLQ).split(/\s+/):[];const L=all.filter(x=>w.every(t=>nz(byK[x.k].n).includes(t)));return '<input id="nlq" type="search" placeholder="🔎 دوّر على اسم…" value="'+esc(NLQ)+'" autocomplete="off" style="margin-bottom:6px">'+ '<p class="fx">🔒 '+all.length+' من '+P.length+' طالب ثبّتوا أسماءهم. إذا طالب اختار اسم غلط، '+(cur()==LEAD?'اضغط «حرّر» ويرجع الاسم للقائمة.':'كلّم سيف يحرّره.')+'</p>'+(L.length?'<div class="nlr">'+L.map(x=>'<div class="sl"><span>🔒 '+esc(byK[x.k].n)+'</span>'+(cur()==LEAD?'<button type="button" class="b sm" data-rel="'+esc(x.k)+'">🔓 حرّر</button>':'')+'</div>').join('')+'</div>':(w.length?'<p class="fx">ما لقيت اسم بهالبحث</p>':''))}
 function nlPaint(){const el=document.getElementById('nlb');if(el)el.innerHTML=nlH()}
 function nlEp(){if(!PUSH||!isL()||!SWR||!SWR.pushManager||ntfState()!='granted')return Promise.resolve(null);return SWR.pushManager.getSubscription().then(sb=>sb?sb.endpoint:null)}
 function nlLoad(){if(!PUSH||!isL())return;nlEp().then(ep=>{if(!ep){NLL={e:'ntf'};return}return fetch(PUSH+'/nl',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({endpoint:ep})}).then(r=>r.json()).then(j=>{if(!j||!j.l)throw 0;NLL={l:j.l}})}).catch(()=>{NLL={e:1}}).then(nlPaint)}
@@ -657,20 +657,8 @@ function b1Sheet(){ovr('<h2>⚡ وين تبي تروح؟</h2><div class="b1g">'+
 (function(){function sync(){let f=document.getElementById('b1fab');const on=me==LEAD&&!as&&!!window.B1ON;if(!on){if(f)f.remove();return}if(!f){f=document.createElement('button');f.id='b1fab';f.type='button';f.setAttribute('aria-label','اختصارات');f.textContent='⚡';f.onclick=b1Sheet;document.body.appendChild(f)}}
  try{const a=document.getElementById('app');if(a)new MutationObserver(sync).observe(a,{childList:true});sync()}catch(e){}})();
 
-/* -- رمز الطالب: يفتح اسمه من متصفح ثاني أو من التطبيق -- */
-document.addEventListener('input',e=>{if(e.target.id=='nlq'){NLQ=e.target.value;const el=document.getElementById('nlb');if(!el)return;const p=e.target.selectionStart;el.innerHTML=nlH();const n=document.getElementById('nlq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}
- if(e.target.id=='ckq'){const l=document.getElementById('ckl');if(l)l.innerHTML=ckList(e.target.value)}});
-function ckList(v){const w=String(v||'').trim()?nz(String(v)).split(/\s+/):[];if(!w.length)return '<p class="fx">اكتب جزء من اسمك 👆</p>';const L=P.filter(p=>p.k!=LEAD&&(!TK||TK.has(p.k))&&w.every(x=>nz(p.n).includes(x))).slice(0,12);
- return L.length?L.map(p=>'<button type="button" class="b" style="margin:3px" data-ck="'+esc(p.k)+'">'+esc(p.n)+'</button>').join(''):'<p class="fx">ما لقيته بين الأسماء المحجوزة. اختره من القائمة فوق، أو كلّم المشرف 🙂</p>'}
-function ckOpen(){ovr('<h2>🔑 ادخل برمزك</h2><p class="fx">إذا اخترت اسمك قبل من جوالك في متصفح ثاني أو من التطبيق، دوّر على اسمك واكتب الرمز اللي طلع لك في «إذاعتي».</p><input id="ckq" type="search" placeholder="اكتب جزء من اسمك…" autocomplete="off"><div id="ckl" style="margin-top:6px">'+ckList('')+'</div><div class="row"><button class="b" id="no">سكّر</button></div>')}
-function ckAsk(k,err){const p=byK[k];if(!p)return;ovr('<h2>🔒 '+esc(p.n)+'</h2><p class="fx">هالاسم محجوز. إذا هذا اسمك واخترته قبل من متصفح ثاني أو من التطبيق، اكتب رمزك (٤ أرقام). تلقاه في «إذاعتي» على الجهاز اللي اخترت منه اسمك، أو اسأل المشرف.</p>'+(err?'<p style="color:var(--rd);font-weight:800">'+err+'</p>':'')+'<input id="ckc" type="tel" inputmode="numeric" maxlength="4" placeholder="الرمز" autocomplete="off" style="text-align:center;font-size:22px;letter-spacing:8px"><div class="row"><button class="b a" id="ckgo" data-k="'+esc(k)+'">✅ دخول</button><button class="b" id="no">لا</button></div>');setTimeout(()=>{const i=document.getElementById('ckc');if(i)i.focus()},50)}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#ckOpen,[data-ck],#ckgo');if(!t)return;
- if(t.id=='ckOpen'){ckOpen();if(!TK)tkLoad();return}
- if(t.dataset.ck){ckAsk(t.dataset.ck,'');return}
- if(t.id=='ckgo'){const k=t.dataset.k,c=String((document.getElementById('ckc')||{}).value||'').replace(/\D/g,'');if(c.length!=4){ckAsk(k,'اكتب الرمز ٤ أرقام');return}if(t.dataset.busy)return;t.dataset.busy='1';t.textContent='⏳ لحظة…';
-  nClaim(k,0,c).then(x=>{if(x.st==200&&x.j&&x.j.ok){me=k;ls('radioMe2',me);ovr('');draw();if(typeof toast=='function')toast('✅ أهلاً '+esc(byK[k].s)+'، دخلت باسمك',2600);if(ntfState()=='granted')pushSync(true);return}
-   ckAsk(k,x.st==429?'حاولت كثير، جرّب بعد ساعة أو كلّم المشرف':'الرمز غلط، تأكد منه وجرّب مرة ثانية')}).catch(()=>ckAsk(k,'تأكد إن النت شغّال وجرّب مرة ثانية'))}});
-function codeH(){if(!me||me==LEAD||as)return '';const c=ls('radioCode_'+me);if(!c)return '';return '<div class="cd"><h2>🔑 رمزك</h2><p style="text-align:center;font-size:30px;font-weight:900;letter-spacing:8px;margin:4px 0">'+esc(c)+'</p><p class="fx">احفظه عندك. إذا فتحت الإذاعة من متصفح ثاني أو من التطبيق، اضغط «اخترت اسمي قبل؟ ادخل برمزك» واكتبه، ويفتح لك اسمك. لا تعطيه أحد 🤫</p></div>'}
+/* -- بحث الأسماء المحجوزة -- */
+document.addEventListener('input',e=>{if(e.target.id=='nlq'){NLQ=e.target.value;const el=document.getElementById('nlb');if(!el)return;const p=e.target.selectionStart;el.innerHTML=nlH();const n=document.getElementById('nlq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
@@ -688,7 +676,7 @@ function secBody(c,L){
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
  if(c=='play')return secHd('🎮','العب واجمع نقاط')+'<div id="game"></div>';
  if(c=='week')return week()+wkMsgH()+tips()+rules();
- return reminder()+(as?'':ntf())+notes()+codeH();
+ return reminder()+(as?'':ntf())+notes();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const n=b.dataset.sec;if(n==SEC&&$('app').firstChild)return;
  try{if(n!='mic'&&typeof ST!='undefined'&&ST.m=='rec')stStop()}catch(x){}
