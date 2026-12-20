@@ -721,7 +721,7 @@ function statsH(){if(me!=LEAD||as)return '';swExl();const t=today();let tot=0,ok
    if(!ab.length)return '';return '<h3>🚫 غابوا هالأسبوع ('+ab.length+')</h3>'+ab.map(z=>'<div class="sl"><span>'+esc(byK[z[2]].n)+' <small class="fx">· '+esc(swDay(z[0]))+' · '+esc(b1PN(z[0],z[1]))+'</small></span><span><button class="b" type="button" style="padding:4px 10px;min-height:0" data-b8f="'+esc(z[2])+'">🔎</button></span></div>').join('')})():'')+
   '<h3>👥 التسجيل</h3><div class="sl"><span>طلاب مسجّلين</span><span>'+P.length+'</span></div><div class="sl"><span>ما عندهم إذاعة هالأسبوع</span><span>'+(P.length-uniq.size)+'</span></div>'+(window.B3ON?(sbkLoad(),SBK?'<div class="sl"><span>🔔 مفعّلين التنبيهات</span><span>'+P.filter(p=>SBK.has(p.k)).length+' من '+P.length+'</span></div>':''):'')+
   (top.length?'<h3>🌟 أكثر مشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+['🥇','🥈','🥉'][i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+'</span></div>').join(''):'')+
-  (window.B3ON?'<div class="row" style="margin-top:10px"><button class="b p" type="button" id="xlCp">📤 انسخ الجدول لإكسل</button></div><p class="fx">الصقه في إكسل أو شيت قوقل، وكل شي ينزل في عموده.</p>':'')+'</div>'}
+  (window.B3ON?'<div class="row" style="margin-top:10px"><button class="b p" type="button" id="xlCp">📤 انسخ الجدول لإكسل</button> <button class="b" type="button" id="prJd">🖨️ اطبع الجدول</button></div><p class="fx">الصقه في إكسل أو شيت قوقل، وكل شي ينزل في عموده.</p>':'')+'</div>'}
 function xlText(){const N=!!(window.B3ON&&SBK);const R=[['اليوم','الفقرة','الطالب','الحالة'].concat(N?['التنبيهات']:[]).join('\t')];for(let d=0;d<5;d++)(D.a[d]||[]).forEach((k,j)=>{if(!k||!byK[k])return;const e=swExc(k,d);R.push([swDay(d),b1PN(d,j),byK[k].n,e=='جاهز'?'أكّد':e=='أعتذر'?'معتذر':'ما ردّ'].concat(N?[SBK.has(k)?'مفعّلة':'مقفلة']:[]).join('\t'))});return R.join('\n')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xlCp');if(b)b1Copy(b,xlText())});
 /* ===== تقرير الأسبوع للأستاذ (سيف بس) ===== */
@@ -788,6 +788,12 @@ function sbkOff(){if(!SBK)return [];const o=[];const t=today(),h8=new Date(Date.
 function b8Get(k){try{return (JSON.parse(localStorage.getItem('b8n')||'{}'))[k]||''}catch(e){return ''}}
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.b8n;if(!k)return;try{const o=JSON.parse(localStorage.getItem('b8n')||'{}');const v=e.target.value.trim();if(v)o[k]=e.target.value;else delete o[k];localStorage.setItem('b8n',JSON.stringify(o))}catch(x){}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-b8f]');if(!b||!byK[b.dataset.b8f])return;FQ=byK[b.dataset.b8f].n;b4Sec('find')});
+
+/* ===== 🖨️ طباعة جدول الأسبوع (سيف بس) ===== */
+function prJd(){const days=[0,1,2,3,4].filter(d=>(D.a[d]||[]).some(k=>k&&byK[k]));let h='<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>جدول الإذاعة</title><style>body{font-family:Tahoma,Arial,sans-serif;margin:24px;color:#111}h1{font-size:20px;text-align:center;margin:0 0 4px}p{text-align:center;color:#555;margin:0 0 16px;font-size:13px}h2{font-size:16px;margin:18px 0 6px;border-bottom:2px solid #0a8a7a;padding-bottom:3px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid #bbb;padding:6px 8px;text-align:right}th{background:#eef7f5}<\/style></head><body><h1>🎙️ جدول الإذاعة المدرسية</h1><p>مدرسة سعد ابن الحارث</p>';
+ days.forEach(d=>{h+='<h2>'+esc(swDay(d))+'</h2><table><tr><th>الفقرة</th><th>الطالب</th></tr>'+(D.a[d]||[]).map((k,j)=>k&&byK[k]?'<tr><td>'+esc(b1PN(d,j))+'</td><td>'+esc(byK[k].n)+'</td></tr>':'').join('')+'</table>'});
+ h+='</body></html>';const w=window.open('','_blank');if(!w){alert('افتح النوافذ المنبثقة عشان تطبع');return}w.document.write(h);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#prJd'))prJd()});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
