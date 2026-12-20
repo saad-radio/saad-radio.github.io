@@ -776,7 +776,7 @@ function b4Find(t){const h=[...document.querySelectorAll('#app h2,#app h3')].fin
 /* ===== 🔕 اللي التنبيهات مقفلة عندهم ===== */
 let SBK=null,SBKt=0;
 function sbkLoad(){if(Date.now()-SBKt<60000)return;SBKt=Date.now();hubPost('/h/subk').then(j=>{if(j._s==200&&j.k){SBK=new Set(j.k);try{draw()}catch(e){}}}).catch(()=>{})}
-function sbkOff(){if(!SBK)return [];const o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<today())continue;(D.a[d]||[]).forEach((k,j)=>{if(k&&byK[k]&&!SBK.has(k))o.push([d,j,k])})}return o}
+function sbkOff(){if(!SBK)return [];const o=[];const t=today(),h8=new Date(Date.now()+3*36e5).getUTCHours()>=8;for(let d=0;d<5;d++){const dt=addD(D.wk,d);if(dt<t||(dt==t&&h8))continue;(D.a[d]||[]).forEach((k,j)=>{if(k&&byK[k]&&!SBK.has(k))o.push([d,j,k])})}return o}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
