@@ -769,7 +769,7 @@ function todoH(){if(me!=LEAD||as||!window.B3ON)return '';swExl();npLoad();const 
  if(NPR){const n=P.filter(p=>p.k!=LEAD&&!NPR.has(p.k)&&npSlot(p.k)).length;if(n)It.push(['🙋',n+' عندهم إذاعة وما اختاروا اسمهم',"b4Sec('np')"])}
  {const ad=attDay();if(ad>=0){const dt=addD(D.wk,ad);const hh=new Date(Date.now()+3*36e5).getUTCHours();if(dt==t&&hh>=7&&hh<13){attLoad(dt);const M=ATT[dt];if(M){const n=(D.a[ad]||[]).filter(k=>k&&byK[k]&&!(M[k]&&(M[k].v===0||M[k].v===1))).length;if(n)It.push(['✅',n+' لسه ما تحضّروا اليوم',"b4Find('تحضير الصبح')"])}}}}
  sbkLoad();const off=sbkOff();if(off.length)It.push(['🔕',off.length+' عندهم إذاعة والتنبيهات مقفلة عندهم',"b4Sec('np')"]);
- return '<div class="cd lead"><h2>📌 المطلوب منك</h2>'+(It.length?It.map(x=>'<div class="sl"><span>'+x[0]+' '+esc(x[1])+'</span><span><button class="b" type="button" style="padding:4px 10px;min-height:0" onclick="'+x[2]+'">روح ←</button></span></div>').join(''):'<p class="fx">✅ كل شي تمام، ما فيه شي ينتظرك</p>')+'</div>'}
+ return '<div class="cd lead"><h2>📌 المطلوب منك</h2>'+(It.length?It.map(x=>'<div class="sl"><span>'+x[0]+' '+esc(x[1])+'</span><span style="flex-shrink:0"><button class="b" type="button" style="padding:4px 10px;min-height:0;white-space:nowrap" onclick="'+x[2]+'">روح ←</button></span></div>').join(''):'<p class="fx">✅ كل شي تمام، ما فيه شي ينتظرك</p>')+'</div>'}
 function b4Sec(s){const b=document.querySelector('nav.sbar button[data-sec="'+s+'"]');if(b){b.click();window.scrollTo(0,0)}}
 /* ===== 🔎 كل شي عن أي طالب ===== */
 let FQ='';
@@ -828,7 +828,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function b18K(h){return (h.textContent||'').split('·')[0].replace(/[0-9٠-٩()%]/g,'').trim()}
 function b18Get(){try{return JSON.parse(localStorage.getItem('b18')||'{}')}catch(e){return {}}}
 function b18Apply(){if(me!=LEAD||as||!window.B3ON){document.body.classList.remove('b18');return}document.body.classList.add('b18');const o=b18Get();document.querySelectorAll('#app .cd.lead>h2').forEach(h=>{const c=h.parentNode;const on=!!o[b18K(h)];if(c.classList.contains('b18c')!=on)c.classList.toggle('b18c',on)})}
-(function(){const st=document.createElement('style');st.textContent='.b18 #app .cd.lead>h2{cursor:pointer;user-select:none}.b18 #app .cd.lead>h2::after{content:" ▾";opacity:.45;font-size:.75em}.b18 #app .cd.lead.b18c>h2::after{content:" ◂"}.b18 #app .cd.lead.b18c>:not(h2){display:none!important}.b18 #app .cd.lead.b18c>h2{margin-bottom:0}';document.head.appendChild(st);
+(function(){const st=document.createElement('style');st.textContent='.b18 #app .cd.lead>h2{cursor:pointer;user-select:none}.b18 #app .cd.lead>h2::after{content:" ▾";opacity:.45;font-size:.75em}.b18 #app .cd.lead.b18c>h2::after{content:" ◂"}.b18 #app .cd.lead.b18c>:not(h2){display:none!important}.b18 #app .cd.lead.b18c>h2{margin-bottom:0}.b18 #app .sl>span:last-child{flex-shrink:0}.b18 #app .sl .b{white-space:nowrap}';document.head.appendChild(st);
  const go=()=>{const a=document.getElementById('app');if(!a){setTimeout(go,500);return}new MutationObserver(()=>{try{b18Apply()}catch(e){}}).observe(a,{childList:true});try{b18Apply()}catch(e){}};go()})();
 document.addEventListener('click',e=>{if(!document.body.classList.contains('b18'))return;const h=e.target.closest&&e.target.closest('#app .cd.lead>h2');if(!h||e.target.closest('button,a,input,select,textarea'))return;const o=b18Get(),k=b18K(h);if(o[k])delete o[k];else o[k]=1;try{localStorage.setItem('b18',JSON.stringify(o))}catch(x){}b18Apply()});
 
