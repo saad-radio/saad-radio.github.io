@@ -228,7 +228,7 @@ body.hsb .w{padding-bottom:96px}
 <p class="ft" id="ft"></p>
 </div>
 <div id="ovh"></div><div id="sbn"></div><div id="inap"></div>
-<script>window.B1ON=1;window.B2ON=1</script><script src="d.js"></script>
+<script>window.B1ON=1;window.B2ON=1;window.B3ON=1</script><script src="d.js"></script>
 <script>
 {
 const D=self.RDdec();const PN=(d,j)=>(D.ovw==D.wk&&((D.ov||{})[d]||{})[j])||D.sg[j];const PE=(d,j)=>(D.ovw==D.wk&&((D.ov||{})[d]||{})[j])?(((D.ove||{})[d]||[])[j]||'🎙️'):D.em[j];
@@ -650,7 +650,7 @@ function wkPN(d,j){const p=PN(d,j),i=p.indexOf(' من ملف');return esc(PE(d,j
  try{const a=document.getElementById('app');if(a)new MutationObserver(()=>requestAnimationFrame(fix)).observe(a,{childList:true,subtree:true})}catch(e){}})();
 /* ===== الدفعة ١: الإذاعة الجاية + رسالة الأسبوع + زر ⚡ العائم (لسيف بس) ===== */
 const b1PN=(d,j)=>String(PN(d,j)).replace(/ من ملف.*$/,'');
-function b1Next(){const t=today();for(let d=0;d<5;d++)if(addD(D.wk,d)>=t&&(D.a[d]||[]).some(Boolean))return d;return -1}
+function b1Next(){const t=window.B3ON&&new Date(Date.now()+3*36e5).getUTCHours()>=8?addD(today(),1):today();for(let d=0;d<5;d++)if(addD(D.wk,d)>=t&&(D.a[d]||[]).some(Boolean))return d;return -1}
 function b1Line(d){return 'إذاعة '+swDay(d)+'\n'+(D.a[d]||[]).map((k,j)=>k&&byK[k]?(j+1)+'. '+(/^الطالب/.test(b1PN(d,j))?'':b1PN(d,j)+': ')+byK[k].s:'').filter(Boolean).join('\n')}
 function b1Copy(b,t){const o=b.textContent;const ok=()=>{b.textContent='✅ انسخت';setTimeout(()=>b.textContent=o,1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{exCopy2(t);ok()});else{exCopy2(t);ok()}}
 function nxH(){if(me!=LEAD||as||!window.B1ON)return '';swExl();const d=b1Next();
@@ -715,11 +715,23 @@ function statsH(){if(me!=LEAD||as)return '';swExl();const t=today();let tot=0,ok
   '<h3>🗓️ كل يوم</h3>'+rows.join('')+
   '<h3>👥 التسجيل</h3><div class="sl"><span>طلاب مسجّلين</span><span>'+P.length+'</span></div><div class="sl"><span>ما عندهم إذاعة هالأسبوع</span><span>'+(P.length-uniq.size)+'</span></div>'+
   (top.length?'<h3>🌟 أكثر مشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+['🥇','🥈','🥉'][i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+'</span></div>').join(''):'')+'</div>'}
+/* ===== تقرير الأسبوع للأستاذ (سيف بس) ===== */
+function repLoad(){for(let d=0;d<5;d++){const dt=addD(D.wk,d);if(dt<=today())attLoad(dt)}}
+function repText(){const L=[],t=today();let tot=0,ok=0,pr=0,ab=0;const uniq=new Set();
+ L.push('تقرير الإذاعة المدرسية - مدرسة سعد ابن الحارث');L.push('الأسبوع من '+fmt(addD(D.wk,0))+' إلى '+fmt(addD(D.wk,4)));L.push('');
+ for(let d=0;d<5;d++){const f=(D.a[d]||[]).filter(k=>k&&byK[k]);if(!f.length)continue;f.forEach(k=>uniq.add(k));tot+=f.length;const o=f.filter(k=>swExc(k,d)=='جاهز').length;ok+=o;
+  const dt=addD(D.wk,d),A=ATT[dt]||{},p=f.filter(k=>A[k]&&A[k].v===1).length,a=f.filter(k=>A[k]&&A[k].v===0).length;pr+=p;ab+=a;
+  L.push(swDay(d)+': '+f.length+' طلاب'+(dt>t?' (ما صارت للحين)':(p||a?'، حضر '+p+' وغاب '+a:'، ما انسجل التحضير')))}
+ const sw=(SWL||[]).length;L.push('');L.push('المجموع: '+tot+' فقرة، '+uniq.size+' طالب مشارك'+(sw?'، '+sw+' تبديل':'')+(pr||ab?'، حضر '+pr+' وغاب '+ab:''));
+ return L.join('\n')}
+function repH(){if(me!=LEAD||as)return '';swExl();repLoad();const m=repText();window.__rep=m;
+ return '<div class="cd lead"><p class="fx">تقرير جاهز عن إذاعات هالأسبوع: كل يوم وعدد الطلاب والحضور. انسخه وأرسله للأستاذ بنفسك.</p><div style="white-space:pre-line;line-height:1.9;background:var(--ch);border-radius:12px;padding:10px;font-size:14px">'+esc(m)+'</div><div class="row" style="margin-top:8px"><button class="b p" type="button" id="repCp">📋 انسخ التقرير</button></div></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#repCp');if(b)b1Copy(b,window.__rep||'')});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات'])}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON)a.push(['rep','📝','التقرير'])}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
 function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
@@ -729,6 +741,7 @@ function secBody(c,L){
  if(c=='repo')return hubRepo();
  if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
  if(c=='stats')return secHd('📊','إحصائيات الأسبوع')+statsH();
+ if(c=='rep')return secHd('📝','تقرير الأسبوع للأستاذ')+repH();
  if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
  if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
