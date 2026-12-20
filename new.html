@@ -739,9 +739,11 @@ function repText(){const L=[],t=today();let tot=0,ok=0,pr=0,ab=0;const uniq=new 
   const dt=addD(D.wk,d),A=ATT[dt]||{},p=f.filter(k=>A[k]&&A[k].v===1).length,a=f.filter(k=>A[k]&&A[k].v===0).length;pr+=p;ab+=a;
   L.push(swDay(d)+': '+f.length+' طلاب'+(dt>t?' (ما صارت للحين)':(p||a?'، حضر '+p+' وغاب '+a:'، ما انسجل التحضير')))}
  const sw=(SWL||[]).length;L.push('');L.push('المجموع: '+tot+' فقرة، '+uniq.size+' طالب مشارك'+(sw?'، '+sw+' تبديل':'')+(pr||ab?'، حضر '+pr+' وغاب '+ab:''));
+ if(window.B3ON&&tot)L.push('نسبة اللي أكدوا جاهزيتهم: '+Math.round(ok/tot*100)+'%');
+ if(window.B3ON&&window.REPN){const ab2=[];for(let d=0;d<5;d++){const dt=addD(D.wk,d);if(dt>t)continue;const A=ATT[dt]||{};(D.a[d]||[]).forEach(k=>{if(k&&byK[k]&&A[k]&&A[k].v===0)ab2.push(byK[k].n+' ('+swDay(d)+')')})}if(ab2.length){L.push('');L.push('الغياب:');ab2.forEach(x=>L.push('- '+x))}}
  return L.join('\n')}
 function repH(){if(me!=LEAD||as)return '';swExl();repLoad();const m=repText();window.__rep=m;
- return '<div class="cd lead"><p class="fx">تقرير جاهز عن إذاعات هالأسبوع: كل يوم وعدد الطلاب والحضور. انسخه وأرسله للأستاذ بنفسك.</p><div style="white-space:pre-line;line-height:1.9;background:var(--ch);border-radius:12px;padding:10px;font-size:14px">'+esc(m)+'</div><div class="row" style="margin-top:8px"><button class="b p" type="button" id="repCp">📋 انسخ التقرير</button>'+(window.B3ON?' <a class="b a" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m)+'">💬 واتساب</a>':'')+'</div></div>'}
+ return '<div class="cd lead"><p class="fx">تقرير جاهز عن إذاعات هالأسبوع: كل يوم وعدد الطلاب والحضور. انسخه وأرسله للأستاذ بنفسك.</p><div style="white-space:pre-line;line-height:1.9;background:var(--ch);border-radius:12px;padding:10px;font-size:14px">'+esc(m)+'</div><div class="row" style="margin-top:8px"><button class="b p" type="button" id="repCp">📋 انسخ التقرير</button>'+(window.B3ON?' <button class="b'+(window.REPN?' p':'')+'" type="button" data-repn="1">'+(window.REPN?'✅':'⬜')+' أسماء الغايبين</button>':'')+(window.B3ON?' <a class="b a" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m)+'">💬 واتساب</a>':'')+'</div></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#repCp');if(b)b1Copy(b,window.__rep||'')});
 /* ===== اللي لسه ما اختاروا اسمهم في الموقع (سيف بس) ===== */
 let NPR=null,NPt=0,NPQ='';
@@ -844,6 +846,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ===== اختصار «/» يفتح بحث الطالب (لابتوب سيف) ===== */
 document.addEventListener('keydown',e=>{if(e.key!='/'||me!=LEAD||as||!window.B3ON)return;const t=e.target;if(t&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA'||t.isContentEditable))return;e.preventDefault();b4Sec('find');setTimeout(()=>{const i=document.getElementById('fq');if(i)i.focus()},150)});
+
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-repn]');if(!b)return;window.REPN=!window.REPN;try{draw()}catch(x){}});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
