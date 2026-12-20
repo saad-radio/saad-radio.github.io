@@ -701,6 +701,8 @@ function msgsH(){if(me!=LEAD||as)return '';swExl();const days=[0,1,2,3,4].filter
  if(days.length>1)M.push(['📅 جدول الأسبوع كامل',days.map(b1Line).join('\n\n')]);
  const d=b1Next();if(d>=0){const no=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]&&!swExc(z[0],d));if(no.length)M.push(['⏰ تذكير اللي ما أكدوا ('+no.length+')','تذكير لإذاعة '+swDay(d)+':\n'+no.map(z=>'- '+byK[z[0]].s+' ('+b1PN(d,z[1])+')').join('\n')+'\nأكدوا من موقع الإذاعة: https://saad-radio.github.io'])}
  (SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]).forEach(s=>M.push(['🔄 تبديل '+swDay(s[0]),'تم تبديل الطالب '+exName(s[2])+' بالطالب '+exName(s[3])+' في فقرة '+PN(s[0],s[1])+' يوم '+swDay(s[0])]));
+ if(window.B3ON){repLoad();const st=[];for(let d=0;d<5;d++){const dt=addD(D.wk,d);if(dt>today())continue;const A=ATT[dt]||{};(D.a[d]||[]).forEach(k=>{if(k&&byK[k]&&A[k]&&A[k].v===1)st.push(byK[k].s)})}
+  if(st.length)M.push(['⭐ شكر أبطال الأسبوع','شكراً لأبطال إذاعة هالأسبوع اللي حضروا وقدّموا فقراتهم:\n'+st.map(n=>'🌟 '+n).join('\n')+'\nالله يعطيكم العافية، ونشوفكم في الإذاعات الجاية 🎙️'])}
  window.__b2m=M.map(x=>x[1]);
  return '<p class="fx" style="text-align:center">انسخ أي رسالة وأرسلها بنفسك، ما يطلع شي من هنا لأحد.</p>'+(M.length?M.map((x,i)=>card(x[0],x[1],i)).join(''):'<div class="cd"><p class="fx">ما فيه رسائل الحين 😌</p></div>')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-b2c]');if(!b)return;b1Copy(b,(window.__b2m||[])[+b.dataset.b2c]||'')});
@@ -714,7 +716,10 @@ function statsH(){if(me!=LEAD||as)return '';swExl();const t=today();let tot=0,ok
   '<div class="st" style="margin-top:6px"><div><b>'+no+'</b><span>⏳ ما ردّوا</span></div><div><b>'+ex+'</b><span>🙏 اعتذروا</span></div><div><b>'+emp+'</b><span>🕳️ خانة فاضية</span></div></div>'+
   '<h3>🗓️ كل يوم</h3>'+rows.join('')+
   '<h3>👥 التسجيل</h3><div class="sl"><span>طلاب مسجّلين</span><span>'+P.length+'</span></div><div class="sl"><span>ما عندهم إذاعة هالأسبوع</span><span>'+(P.length-uniq.size)+'</span></div>'+
-  (top.length?'<h3>🌟 أكثر مشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+['🥇','🥈','🥉'][i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+'</span></div>').join(''):'')+'</div>'}
+  (top.length?'<h3>🌟 أكثر مشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+['🥇','🥈','🥉'][i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+'</span></div>').join(''):'')+
+  (window.B3ON?'<div class="row" style="margin-top:10px"><button class="b p" type="button" id="xlCp">📤 انسخ الجدول لإكسل</button></div><p class="fx">الصقه في إكسل أو شيت قوقل، وكل شي ينزل في عموده.</p>':'')+'</div>'}
+function xlText(){const R=[['اليوم','الفقرة','الطالب','الحالة'].join('\t')];for(let d=0;d<5;d++)(D.a[d]||[]).forEach((k,j)=>{if(!k||!byK[k])return;const e=swExc(k,d);R.push([swDay(d),b1PN(d,j),byK[k].n,e=='جاهز'?'أكّد':e=='أعتذر'?'معتذر':'ما ردّ'].join('\t'))});return R.join('\n')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xlCp');if(b)b1Copy(b,xlText())});
 /* ===== تقرير الأسبوع للأستاذ (سيف بس) ===== */
 function repLoad(){for(let d=0;d<5;d++){const dt=addD(D.wk,d);if(dt<=today())attLoad(dt)}}
 function repText(){const L=[],t=today();let tot=0,ok=0,pr=0,ab=0;const uniq=new Set();
@@ -739,6 +744,7 @@ function npH(){if(me!=LEAD||as)return '';npLoad();if(!HUB.stu)setTimeout(()=>hub
  const one=x=>'السلام عليكم '+x.p.s+'\nادخل موقع الإذاعة واختر اسمك عشان يوصلك موعد إذاعتك'+(x.s?' (عندك إذاعة '+swDay(x.s[0])+')':'')+': https://saad-radio.github.io';
  return '<div class="cd lead"><div class="st"><div><b>'+NPR.size+'</b><span>ثبّتوا أسماءهم</span></div><div><b>'+all.length+'</b><span>لسه ما ثبّتوا</span></div><div><b>'+soon+'</b><span>منهم عندهم إذاعة هالأسبوع</span></div></div>'+
   '<div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap;justify-content:center"><button class="b p" type="button" id="npCp">📋 انسخ رسالة للقروب بأسمائهم</button></div>'+
+  (function(){sbkLoad();const off=sbkOff().filter(z=>NPR.has(z[2]));if(!off.length)return '';return '<h3>🔕 اختاروا أسماءهم بس التنبيهات مقفلة ('+off.length+')</h3><p class="fx">ما يوصلهم تذكير الإذاعة، ذكّرهم بنفسك.</p>'+off.map(z=>{const ph=HUB.stu?waNum(stuPhone(z[2])):'';return '<div class="sl"><span>'+esc(byK[z[2]].n)+' <small class="fx">· '+esc(swDay(z[0]))+'</small></span><span>'+(ph?'<a class="b a" style="padding:4px 10px" target="_blank" rel="noopener" href="https://wa.me/'+ph+'?text='+encodeURIComponent('السلام عليكم '+byK[z[2]].s+'\nعندك إذاعة '+swDay(z[0])+' وفقرتك: '+b1PN(z[0],z[1])+'.\nفعّل التنبيهات من موقع الإذاعة عشان يوصلك التذكير: https://saad-radio.github.io')+'">💬 واتساب</a>':'')+'</span></div>'}).join('')+'<h3>🙋 لسه ما اختاروا اسمهم</h3>'})()+
   '<input id="npq" type="search" placeholder="🔎 دوّر على اسم…" value="'+esc(NPQ)+'" autocomplete="off">'+
   L.map(x=>{const ph=HUB.stu?waNum(stuPhone(x.p.k)):'';return '<div class="sl"><span>'+(x.s?'⚠️ ':'')+esc(x.p.n)+(x.s?' <small class="fx">· إذاعة '+esc(swDay(x.s[0]))+'</small>':'')+'</span><span>'+(ph?'<a class="b a" style="padding:4px 10px" target="_blank" rel="noopener" href="https://wa.me/'+ph+'?text='+encodeURIComponent(one(x))+'">💬 واتساب</a>':(HUB.stu?'<small class="fx">ما عنده رقم</small>':''))+'</span></div>'}).join('')+
   '<p class="fx" style="margin-top:8px">⚠️ يعني عنده إذاعة هالأسبوع وما راح يوصله التذكير لين يختار اسمه. واللي في القروب وما سجّل في الفورم ما يطلع هنا.</p></div>'}
@@ -750,6 +756,7 @@ function todoH(){if(me!=LEAD||as||!window.B3ON)return '';swExl();npLoad();const 
  let ex=0,emp=0;for(let dd=0;dd<5;dd++){if(addD(D.wk,dd)<t)continue;(D.a[dd]||[]).forEach((k,j)=>{if(k&&byK[k]&&swExc(k,dd)=='أعتذر')ex++;if(!k&&!(D.ovw==D.wk&&((D.keep||{})[dd]||[]).includes(j)))emp++})}
  if(ex)It.push(['🙏',ex+' معتذر لسه ما انبدل',"qkGo('#المعتذرين')"]);if(emp)It.push(['🕳️',emp+' خانة فاضية',"b4Find('خانات فاضية')"]);
  if(NPR){const n=P.filter(p=>p.k!=LEAD&&!NPR.has(p.k)&&npSlot(p.k)).length;if(n)It.push(['🙋',n+' عندهم إذاعة وما اختاروا اسمهم',"b4Sec('np')"])}
+ sbkLoad();const off=sbkOff();if(off.length)It.push(['🔕',off.length+' عندهم إذاعة والتنبيهات مقفلة عندهم',"b4Sec('np')"]);
  return '<div class="cd lead"><h2>📌 المطلوب منك</h2>'+(It.length?It.map(x=>'<div class="sl"><span>'+x[0]+' '+esc(x[1])+'</span><span><button class="b" type="button" style="padding:4px 10px;min-height:0" onclick="'+x[2]+'">روح ←</button></span></div>').join(''):'<p class="fx">✅ كل شي تمام، ما فيه شي ينتظرك</p>')+'</div>'}
 function b4Sec(s){const b=document.querySelector('nav.sbar button[data-sec="'+s+'"]');if(b){b.click();window.scrollTo(0,0)}}
 /* ===== 🔎 كل شي عن أي طالب ===== */
@@ -765,6 +772,11 @@ function b4Swap(d,j){SWS=d+'|'+j;SWQ='';b4Sec('lead');setTimeout(()=>qkGo('#تب
 document.addEventListener('input',e=>{if(e.target.id!='fq')return;FQ=e.target.value;const p=e.target.selectionStart;try{draw()}catch(x){}const n=document.getElementById('fq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}});
 
 function b4Find(t){const h=[...document.querySelectorAll('#app h2,#app h3')].find(e=>e.textContent.includes(t));if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ===== 🔕 اللي التنبيهات مقفلة عندهم ===== */
+let SBK=null,SBKt=0;
+function sbkLoad(){if(Date.now()-SBKt<60000)return;SBKt=Date.now();hubPost('/h/subk').then(j=>{if(j._s==200&&j.k){SBK=new Set(j.k);try{draw()}catch(e){}}}).catch(()=>{})}
+function sbkOff(){if(!SBK)return [];const o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<today())continue;(D.a[d]||[]).forEach((k,j)=>{if(k&&byK[k]&&!SBK.has(k))o.push([d,j,k])})}return o}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
