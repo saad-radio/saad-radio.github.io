@@ -657,8 +657,10 @@ function nxH(){if(me!=LEAD||as||!window.B1ON)return '';swExl();const d=b1Next();
  if(d<0)return '<div class="cd lead"><h2>🎙️ الإذاعة الجاية</h2><p class="fx">ما فيه إذاعة باقية هالأسبوع 😌</p></div>';
  const a=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);const st=z=>swExc(z[0],d);
  const ok=a.filter(z=>st(z)=='جاهز').length,ex=a.filter(z=>st(z)=='أعتذر').length,no=a.length-ok-ex;
- const bd=z=>{const s=st(z);return s=='جاهز'?'<span style="color:var(--gr,#1a8f4a)">✅</span>':s=='أعتذر'?'<span style="color:var(--rd)">🙏</span>':'<span>⏳</span>'};
- return '<div class="cd lead" id="b1nx"><h2>🎙️ الإذاعة الجاية · '+esc(swDay(d))+'</h2>'+
+ const nf=z=>(window.B3ON&&(sbkLoad(),SBK)&&!SBK.has(z[0]))?'<span title="التنبيهات مقفلة عنده">🔕</span>':'';
+ const bd=z=>{const s=st(z);return nf(z)+(s=='جاهز'?'<span style="color:var(--gr,#1a8f4a)">✅</span>':s=='أعتذر'?'<span style="color:var(--rd)">🙏</span>':'<span>⏳</span>')};
+ const cdn=(function(){if(!window.B3ON)return '';const n=Math.round((new Date(addD(D.wk,d))-new Date(today()))/864e5);const w=n<=0?'اليوم':n==1?'بكرة':n==2?'بعد بكرة':'بعد '+n+' أيام';return '<p class="fx" style="text-align:center;margin:-4px 0 6px">⏱️ '+w+'</p>'})();
+ return '<div class="cd lead" id="b1nx"><h2>🎙️ الإذاعة الجاية · '+esc(swDay(d))+'</h2>'+cdn+
   '<div class="st"><div><b>'+ok+'</b><span>✅ أكدوا</span></div><div><b>'+no+'</b><span>⏳ ما ردّوا</span></div><div><b>'+ex+'</b><span>🙏 اعتذروا</span></div></div>'+
   a.map(z=>'<div class="sl"><span class="wkp">'+PE(d,z[1])+' '+esc(b1PN(d,z[1]))+'</span><span class="wkn">'+esc(byK[z[0]].s)+' '+bd(z)+'</span></div>').join('')+
   '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:center"><button class="b p" type="button" data-b1c="'+d+'">📋 انسخ ترتيب الإذاعة للقروب</button>'+(no?'<button class="b" type="button" onclick="qkGo(\'#اللي ما أكدوا\')">⏰ ذكّر اللي ما ردّوا</button>':'')+(ex?'<button class="b" type="button" onclick="qkGo(\'#المعتذرين\')">🔄 بدّل المعتذرين</button>':'')+'</div></div>'}
