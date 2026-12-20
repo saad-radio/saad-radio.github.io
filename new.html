@@ -632,10 +632,10 @@ function sgSup(){if(me!=SUP||as)return '';sgLoad();swExl();const l=(SWX||[]).fil
 /* -- شارة التأكيد جنب كل اسم في الجدول (سيف وعلي) -- */
 function wkBadge(d,j,k){if((me!=LEAD&&me!=SUP)||as||!byK[k])return '';if(addD(D.wk,d)<today())return '';swExl();
  if(!HUB.stu)setTimeout(()=>hubMe().then(x=>x.r>=1&&!HUB.stu?hubDec('./s.bin',x.k):null).then(o=>{if(o&&!HUB.stu){HUB.stu=o}}).catch(()=>{}),0);
- const s=swExc(k,d),B='display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-inline-start:6px;';
- if(s=='جاهز')return '<span class="wkb"><span style="'+B+'background:#d8f5e3;color:#1b7a3e">✅ جاهز ومأكّد</span></span>';
- if(s=='أعتذر')return '<span class="wkb"><span style="'+B+'background:#fde2e0;color:#b3261e">🙏 معتذر</span></span>';
- return '<span class="wkb"><span style="'+B+'background:#fff1cc;color:#8a5a00">⏳ ما أكّد</span> <button class="b gh" type="button" data-rmk="'+esc(k)+'" data-rmd="'+d+'" data-rmj="'+j+'" style="padding:2px 10px;font-size:12px;min-height:0;background:#ffd166;color:#5a3a00;border:0;border-radius:999px;white-space:nowrap">🔔 ذكّره</button></span>'}
+ const s=swExc(k,d),B='display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-inline-start:6px;';const nf=(me==LEAD&&window.B3ON&&(sbkLoad(),SBK)&&!SBK.has(k))?'<span title="التنبيهات مقفلة عنده" style="'+B+'background:#eee;color:#555">🔕</span>':'';
+ if(s=='جاهز')return '<span class="wkb">'+nf+'<span style="'+B+'background:#d8f5e3;color:#1b7a3e">✅ جاهز ومأكّد</span></span>';
+ if(s=='أعتذر')return '<span class="wkb">'+nf+'<span style="'+B+'background:#fde2e0;color:#b3261e">🙏 معتذر</span></span>';
+ return '<span class="wkb">'+nf+'<span style="'+B+'background:#fff1cc;color:#8a5a00">⏳ ما أكّد</span> <button class="b gh" type="button" data-rmk="'+esc(k)+'" data-rmd="'+d+'" data-rmj="'+j+'" style="padding:2px 10px;font-size:12px;min-height:0;background:#ffd166;color:#5a3a00;border:0;border-radius:999px;white-space:nowrap">🔔 ذكّره</button></span>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rmk]');if(!b||b.dataset.busy)return;const k=b.dataset.rmk,d=+b.dataset.rmd,j=+b.dataset.rmj;b.dataset.busy=1;b.textContent='⏳';
  hubPost('/h/rem',{to:k,dd:d,j}).then(x=>{if(x._s==200&&x.n>0){b.textContent='✅ وصله تنبيه';return}
   if(x._s==429){b.textContent='🕐 ذكّرته قبل شوي';return}
