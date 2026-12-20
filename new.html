@@ -744,22 +744,44 @@ function npH(){if(me!=LEAD||as)return '';npLoad();if(!HUB.stu)setTimeout(()=>hub
   '<p class="fx" style="margin-top:8px">⚠️ يعني عنده إذاعة هالأسبوع وما راح يوصله التذكير لين يختار اسمه. واللي في القروب وما سجّل في الفورم ما يطلع هنا.</p></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#npCp');if(b)b1Copy(b,window.__npm||'')});
 document.addEventListener('input',e=>{if(e.target.id!='npq')return;NPQ=e.target.value;const p=e.target.selectionStart;try{draw()}catch(x){}const n=document.getElementById('npq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}});
+/* ===== 📌 المطلوب منك (فوق لوحتي) ===== */
+function todoH(){if(me!=LEAD||as||!window.B3ON)return '';swExl();npLoad();const It=[];const t=today();
+ const d=b1Next();if(d>=0){const a=(D.a[d]||[]).filter(k=>k&&byK[k]);const no=a.filter(k=>!swExc(k,d)).length;if(no)It.push(['⏰',no+' ما أكدوا لإذاعة '+swDay(d),"qkGo('#اللي ما أكدوا')"])}
+ let ex=0,emp=0;for(let dd=0;dd<5;dd++){if(addD(D.wk,dd)<t)continue;(D.a[dd]||[]).forEach((k,j)=>{if(k&&byK[k]&&swExc(k,dd)=='أعتذر')ex++;if(!k&&!(D.ovw==D.wk&&((D.keep||{})[dd]||[]).includes(j)))emp++})}
+ if(ex)It.push(['🙏',ex+' معتذر لسه ما انبدل',"qkGo('#المعتذرين')"]);if(emp)It.push(['🕳️',emp+' خانة فاضية',"b4Find('خانات فاضية')"]);
+ if(NPR){const n=P.filter(p=>p.k!=LEAD&&!NPR.has(p.k)&&npSlot(p.k)).length;if(n)It.push(['🙋',n+' عندهم إذاعة وما اختاروا اسمهم',"b4Sec('np')"])}
+ return '<div class="cd lead"><h2>📌 المطلوب منك</h2>'+(It.length?It.map(x=>'<div class="sl"><span>'+x[0]+' '+esc(x[1])+'</span><span><button class="b" type="button" style="padding:4px 10px;min-height:0" onclick="'+x[2]+'">روح ←</button></span></div>').join(''):'<p class="fx">✅ كل شي تمام، ما فيه شي ينتظرك</p>')+'</div>'}
+function b4Sec(s){const b=document.querySelector('nav.sbar button[data-sec="'+s+'"]');if(b){b.click();window.scrollTo(0,0)}}
+/* ===== 🔎 كل شي عن أي طالب ===== */
+let FQ='';
+function findH(){if(me!=LEAD||as)return '';swExl();npLoad();if(!HUB.stu)setTimeout(()=>hubMe().then(j=>j.r>=1?hubDec('./s.bin',j.k):null).then(o=>{if(o&&!HUB.stu){HUB.stu=o;try{draw()}catch(e){}}}).catch(()=>{}),0);
+ const w=FQ.trim()?nz(FQ).split(/\s+/):[];const L=w.length?P.filter(p=>w.every(x=>nz(p.n).includes(x))).slice(0,8):[];
+ const card=p=>{const sl=[];for(let d=0;d<5;d++)(D.a[d]||[]).forEach((k,j)=>{if(k==p.k)sl.push([d,j])});const ph=HUB.stu?waNum(stuPhone(p.k)):'';
+  return '<div class="cd lead"><h2>👤 '+esc(p.n)+'</h2><div class="sl"><span>🔒 اختار اسمه بالموقع</span><span>'+(NPR?(NPR.has(p.k)?'✅ إيه':'❌ لا'):'⏳')+'</span></div><div class="sl"><span>🌟 مشاركاته</span><span>'+((D.hc||{})[p.k]||0)+'</span></div>'+
+   (sl.length?sl.map(([d,j])=>{const e=swExc(p.k,d);return '<div class="sl"><span>🎙️ '+esc(swDay(d))+' · '+PE(d,j)+' '+esc(b1PN(d,j))+'</span><span style="white-space:nowrap">'+(e=='جاهز'?'✅ أكّد':e=='أعتذر'?'🙏 معتذر':'⏳ ما ردّ')+(addD(D.wk,d)>=today()?' <button class="b" type="button" style="padding:4px 10px;min-height:0" onclick="b4Swap('+d+','+j+')">🔄 بدّله</button>':'')+'</span></div>'}).join(''):'<p class="fx">ما عنده إذاعة هالأسبوع</p>')+
+   (ph?'<div class="row" style="margin-top:6px"><a class="b a" target="_blank" rel="noopener" href="https://wa.me/'+ph+'">💬 كلّمه واتساب</a></div>':'')+'</div>'};
+ return '<input id="fq" type="search" placeholder="🔎 اكتب اسم الطالب…" value="'+esc(FQ)+'" autocomplete="off" style="margin-bottom:8px">'+(w.length?(L.length?L.map(card).join(''):'<div class="cd"><p class="fx">ما لقيت أحد بهالاسم</p></div>'):'<div class="cd"><p class="fx">اكتب أي جزء من اسم الطالب، ويطلع لك: هل اختار اسمه، مشاركاته، إذاعاته هالأسبوع وحالتها، وزر تبديل وواتساب.</p></div>')}
+function b4Swap(d,j){SWS=d+'|'+j;SWQ='';b4Sec('lead');setTimeout(()=>qkGo('#تبديل طالب'),300)}
+document.addEventListener('input',e=>{if(e.target.id!='fq')return;FQ=e.target.value;const p=e.target.selectionStart;try{draw()}catch(x){}const n=document.getElementById('fq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}});
+
+function b4Find(t){const h=[...document.querySelectorAll('#app h2,#app h3')].find(e=>e.textContent.includes(t));if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
 function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
- if(c=='lead')return nxH()+attH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
+ if(c=='lead')return todoH()+nxH()+attH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
  if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
  if(c=='stats')return secHd('📊','إحصائيات الأسبوع')+statsH();
  if(c=='rep')return secHd('📝','تقرير الأسبوع للأستاذ')+repH();
  if(c=='np')return secHd('🙋','اللي لسه ما اختاروا اسمهم')+npH();
+ if(c=='find')return secHd('🔎','كل شي عن أي طالب')+findH();
  if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
  if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
