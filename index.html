@@ -241,7 +241,7 @@ const RULES=['📵 الجوال ممنوع، ويُسحب ويُسلَّم لل�
 const P=D.p.slice().sort((a,b)=>a.n.localeCompare(b.n,'ar'));
 const byK={};P.forEach(p=>byK[p.k]=p);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
-const addD=(s,n)=>{const a=s.split('-');return new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n)).toISOString().slice(0,10)};
+const addD0=(s,n)=>{const a=s.split('-');return new Date(Date.UTC(+a[0],+a[1]-1,+a[2]+n)).toISOString().slice(0,10)};const sdAdd=(s,n)=>{let d=s;for(let i=0;i<n;){d=addD0(d,1);const w=new Date(d+'T12:00:00Z').getUTCDay();if(w!=5&&w!=6)i++}return d};const addD=(s,n)=>(window.PZ&&!PZ.p&&PZ.s&&s===D.wk&&n>=0&&n<=4)?sdAdd(PZ.s,n):addD0(s,n);
 const fmt=s=>{const a=s.split('-');return (+a[2])+'/'+(+a[1])};
 const today=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
 const dayLabel=d=>DN[d]+(d==4?' (إنجليزي)':'')+' '+fmt(addD(D.wk,d));
@@ -288,7 +288,7 @@ function reminder(){
 function notes(){const n=D.nt[cur()]||[];return '<div class="cd"><h2>📝 ملاحظاتك</h2>'+(n.length?'<ul>'+n.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'<div class="big" style="font-size:19px">لا يوجد 😌✨</div><p class="fx">ما عليك أي ملاحظة، كمّل على كذا 🌟</p>')+'</div>'}
 function week(){
  const a=D.a[tab]||[];
- return '<div class="cd"><h2>🗓️ إذاعة الأسبوع</h2><div class="tabs" id="tabs">'+DN.map((t,i)=>'<button class="'+(i==tab?'on':'')+'" data-t="'+i+'">'+t+' '+fmt(addD(D.wk,i))+'</button>').join('')+'</div>'+(tab==4?'<p class="fx">الخميس بالإنجليزي 🇬🇧</p>':'')+
+ return '<div class="cd"><h2>🗓️ إذاعة الأسبوع</h2><div class="tabs" id="tabs">'+DN.map((t,i)=>'<button class="'+(i==tab?'on':'')+'" data-t="'+i+'">'+t+' '+fmt(addD(D.wk,i))+'</button>').join('')+'</div>'+(tab==4?'<p class="fx">'+(window.PZ&&!PZ.p&&PZ.s?'هالإذاعة':'الخميس')+' بالإنجليزي 🇬🇧</p>':'')+
  a.map((k,j)=>k?'<div class="sl'+(k==cur()?' me':'')+'"><span class="wkp">'+wkPN(tab,j)+'</span><span class="wkn">'+esc(byK[k]?byK[k].s:'')+(k==cur()?' ⭐':'')+wkBadge(tab,j,k)+'</span></div>':'').join('')+'</div>';
 }
 function tips(){const M=mine();const j=M.length?M[0].j:-1;return '<div class="cd"><h2>💡 نصايح سريعة</h2>'+(j>-1?'<p><b>لفقرتك ('+esc(PN(M[0].d,j))+'):</b> '+esc(TIPS[j])+'</p>':'')+'<ul><li>نام بدري ليلة الإذاعة 😴</li><li>تعال قبل الطابور بشوي ⏰</li><li>تدرّب بصوت عالي قدام أهلك مرة وحدة على الأقل 🗣️</li></ul></div>'}
@@ -715,6 +715,24 @@ function statsH(){if(me!=LEAD||as)return '';swExl();const t=today();let tot=0,ok
   '<h3>🗓️ كل يوم</h3>'+rows.join('')+
   '<h3>👥 التسجيل</h3><div class="sl"><span>طلاب مسجّلين</span><span>'+P.length+'</span></div><div class="sl"><span>ما عندهم إذاعة هالأسبوع</span><span>'+(P.length-uniq.size)+'</span></div>'+
   (top.length?'<h3>🌟 أكثر مشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+['🥇','🥈','🥉'][i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+'</span></div>').join(''):'')+'</div>'}
+/* ===== إيقاف الإذاعة واستئنافها بالترتيب (لوحة سيف بس) ===== */
+const WDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DN0=DN.slice();
+function pzApply(z){window.PZ=z;for(let i=0;i<5;i++)DN[i]=(z&&!z.p&&z.s)?WDN[new Date(addD(D.wk,i)+'T12:00:00Z').getUTCDay()]:DN0[i]}
+try{const c=JSON.parse(ls('radioPZ')||'null');if(c)pzApply(c)}catch(e){}
+function pzLoad(){if(!PUSH)return;fetch(PUSH+'/pz?nc='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(z=>{const o=JSON.stringify(window.PZ||null);pzApply(z);ls('radioPZ',JSON.stringify(z));if(JSON.stringify(z)!=o){try{draw()}catch(e){}}}).catch(()=>{})}
+setTimeout(pzLoad,0);
+function nextSchool(){let d=today();for(let i=0;i<8;i++){const w=new Date(d+'T12:00:00Z').getUTCDay();if(w!=5&&w!=6&&(i>0||new Date(Date.now()+3*36e5).getUTCHours()<7))return d;d=addD0(d,1)}return d}
+function pzQueue(st){return [0,1,2,3,4].filter(d=>(D.a[d]||[]).some(Boolean)).map(d=>{const n=(D.a[d]||[]).filter(k=>k&&byK[k]).length;const dt=st?sdAdd(st,d):'';return '<div class="sl"><span><b>إذاعة '+(d+1)+'</b> · مجموعة '+esc(DN0[d])+'</span><span>'+n+' طلاب'+(dt?' · '+WDN[new Date(dt+'T12:00:00Z').getUTCDay()]+' '+fmt(dt):'')+'</span></div>'}).join('')}
+function pzLead(){if(me!=LEAD||as)return '';const z=window.PZ;if(!z)return '';
+ if(z.p){const st=nextSchool();return '<div class="cd lead" id="pz"><h2>⏸️ الإذاعة متوقفة</h2><p class="fx">التذكيرات واقفة، والطلاب ما يجيهم شي لين تضغط «استئناف». فقرات الكل محفوظة.</p><h3>📋 الترتيب لما ترجع</h3>'+pzQueue('')+
+  '<label class="fx" style="display:block;margin-top:10px">أول إذاعة ترجع يوم:</label><input id="pzd" type="date" value="'+st+'" min="'+today()+'" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ln);font:inherit"><div class="row" style="margin-top:8px"><button class="b p" type="button" id="pzGo">▶ استئناف</button></div></div>'}
+ return '<div class="cd lead" id="pz"><h2>▶ الإذاعة شغالة بالترتيب</h2><p class="fx">بدأت من '+esc(WDN[new Date(z.s+'T12:00:00Z').getUTCDay()]+' '+fmt(z.s))+'، والتذكيرات شغالة على هالمواعيد.</p>'+pzQueue(z.s)+'<div class="row" style="margin-top:8px"><button class="b" type="button" id="pzStop">⏸️ أوقف الإذاعة</button></div></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#pzGo,#pzOk,#pzStop,#pzStopOk');if(!b||me!=LEAD||as)return;
+ if(b.id=='pzGo'){const st=(document.getElementById('pzd')||{}).value||'';if(!st)return;const w=new Date(st+'T12:00:00Z').getUTCDay();if(w==5||w==6){ovr('<h2>📅 اختر يوم دوام</h2><p class="fx">الجمعة والسبت ما فيها إذاعة.</p><div class="row"><button class="b" id="no">تمام</button></div>');return}
+  ovr('<h2>▶ نرجّع الإذاعة؟</h2><p class="fx">كل إذاعة تاخذ دورها من هاليوم، وكل طالب يطلع له موعده الجديد في الموقع، وترجع التذكيرات (٧ الليل و٦ الصبح).</p>'+pzQueue(st)+'<div class="row"><button class="b a" id="pzOk" data-s="'+st+'">✅ استئناف</button><button class="b" id="no">لا</button></div>');return}
+ if(b.id=='pzStop'){ovr('<h2>⏸️ نوقف الإذاعة؟</h2><p class="fx">تقف التذكيرات، والطلاب ما يجيهم شي لين ترجعها.</p><div class="row"><button class="b a" id="pzStopOk">إيه أوقفها</button><button class="b" id="no">لا</button></div>');return}
+ if(b.dataset.busy)return;b.dataset.busy='1';b.textContent='⏳ لحظة…';
+ hubPost('/h/pzset',b.id=='pzOk'?{s:b.dataset.s}:{on:1}).then(j=>{if(j._s!=200||!j.z)throw 0;pzApply(j.z);ls('radioPZ',JSON.stringify(j.z));ovr('');try{draw()}catch(x){}if(typeof toast=='function')toast(j.z.p?'⏸️ وقفت الإذاعة':'▶ رجعت الإذاعة بالترتيب',2600)}).catch(()=>ovr('<h2>⚠️ ما زبط</h2><p class="fx">جرّب مرة ثانية بعد شوي.</p><div class="row"><button class="b" id="no">تمام</button></div>'))});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
@@ -725,7 +743,7 @@ function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموق
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
- if(c=='lead')return nxH()+attH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
+ if(c=='lead')return pzLead()+nxH()+attH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
  if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
  if(c=='stats')return secHd('📊','إحصائيات الأسبوع')+statsH();
