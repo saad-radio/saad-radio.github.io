@@ -203,6 +203,10 @@ html.mnav body{padding-bottom:80px}
 .lsb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 12px}
 .lsb button{border:1px solid var(--ln);background:var(--cd);color:var(--ink);border-radius:20px;padding:8px 14px;font:800 14px Cairo,Tahoma,sans-serif;cursor:pointer;white-space:nowrap}
 .lsb button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.lsb.l2{gap:5px;margin:-4px 0 12px;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding:2px 2px 6px;scrollbar-width:none}
+.lsb.l2::-webkit-scrollbar{display:none}
+.lsb.l2 button{padding:6px 11px;font-size:13px;background:transparent;flex:0 0 auto}
+.lsb.l2 button.on{background:var(--ac,var(--pr));border-color:var(--ac,var(--pr));color:#fff}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -254,7 +258,8 @@ let q='',pend='',apo=null,tab=0,tm=0,as='',lq='';
 const LEAD='سيفمحمدالسيف';const cur=()=>as||me;const SUP='عليالعبود';const isL=()=>me==LEAD||me==SUP;
 
 function mine(){const t=today();return (D.sc[cur()]||[]).map(x=>({d:x[0],j:x[1],dt:addD(D.wk,x[0])})).filter(x=>x.dt>=t).sort((a,b)=>a.dt<b.dt?-1:1)}
-function sug(x){const L=(D.sug||{})[x.d+'-'+x.j]||[];const z=L.find(a=>a[0]!=cur());return z?z[1]:''}
+function sugL(d,j){return ((D.sug||{})[d+'-'+j]||[]).filter(a=>a&&byK[a[0]]&&!wk(a[0]))}
+function sug(x){const L=sugL(x.d,x.j);const z=L.find(a=>a[0]!=cur());return z?z[1]:''}
 function wping(x,ans,why,tst){try{if(typeof PUSH=='undefined'||!PUSH||!x)return;fetch(PUSH+'/exc',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:cur(),a:ans,d:DN[x.d]+' '+fmt(x.dt),p:PE(x.d,x.j)+' '+PN(x.d,x.j),w:why||'',x:ans=='جاهز'?'':((byK[sug(x)]||{}).s||sug(x)||''),t:tst?1:0,src:me})}).catch(()=>{})}catch(e){}}
 let INB=null;function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'الحين':m<60?'قبل '+m+' د':m<1440?'قبل '+Math.round(m/60)+' س':'قبل '+Math.round(m/1440)+' يوم'}
 function inbH(){if(!INB)return '<p class="fx">⏳ أجيب آخر الردود…</p>';if(INB.e=='ntf')return '<p class="fx">🔔 فعّل التنبيهات من بطاقة 🔔 فوق، وبعدها توصلك الاعتذارات على جوالك وتطلع هنا.</p>';if(INB.e)return '<p class="fx">⚠️ ما قدرت أجيب الردود الحين، أحاول بعد شوي.</p>';const L=INB.l||[];if(!L.length)return '<p class="fx">📭 ما وصل رد من الطلاب للحين. أول ما أحد يعتذر يجيك تنبيه على جوالك ويطلع هنا.</p>';const R=L.filter(x=>!x.t),na=R.filter(x=>x.a!='جاهز').length;return '<p class="fx">🙏 اعتذارات: '+na+' · ✅ جاهزين: '+(R.length-na)+'</p>'+L.slice(0,15).map(x=>'<div class="ib'+(x.a!='جاهز'?' ex':'')+'"><div><b>'+(x.t?'🧪 ':'')+(x.a=='جاهز'?'✅ ':'🙏 ')+esc(x.s||x.n)+'</b> <small>'+esc(x.p)+' · '+esc(x.d)+'</small>'+(x.w?'<div class="ibw">📝 '+esc(x.w)+'</div>':'')+(x.x?'<div class="ibw">💡 بديل: '+esc(x.x)+'</div>':'')+'</div><small class="ago">'+ago(x.at)+(x.t?'<br>تجربة':'')+'</small></div>').join('')}
@@ -310,7 +315,7 @@ function leader(){
  '<h3>📬 ردود الطلاب</h3><div id="inb">'+inbH()+'</div>'+(typeof nlH=='function'?'<h3>🔐 الأسماء المحجوزة</h3><div id="nlb">'+nlH()+'</div>':'')+
  '<h3>👀 شوف كأنك طالب</h3><p class="fx">اختر أي طالب وتشوف صفحته مثل ما يشوفها، بدون ما ينقفل اسمه أو ينحسب له رد.</p><input id="lq" type="search" placeholder="دوّر على طالب…" value="'+esc(lq)+'" autocomplete="off"><div class="nl ll">'+L.map(p=>{const n=wk(p.k),h=(D.hc||{})[p.k]||0;return '<button data-as="'+esc(p.k)+'"><span>'+esc(p.n)+'</span><small>'+(n?'🎙️ '+n+' هالأسبوع':'😴 ما عنده')+' · ⭐ '+h+' مشاركة'+((D.nt[p.k]||[]).length?' · 📝':'')+'</small></button>'}).join('')+'</div>'+
  (top.length?'<h3>🌟 نجوم المشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+md[i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+' مشاركة</span></div>').join(''):'')+
- (empty.length?'<h3>🕳️ خانات فاضية هالأسبوع</h3>'+empty.map(([d,j])=>{const s=((D.sug||{})[d+'-'+j]||[])[0];return '<div class="sl"><span>'+esc(DN[d]+' · '+PE(d,j)+' '+PN(d,j))+'</span><span>'+(s?'💡 '+esc((byK[s[0]]||{s:s[1]}).s):'—')+'</span></div>'}).join(''):'')+
+ (empty.length?'<h3>🕳️ خانات فاضية هالأسبوع</h3>'+empty.map(([d,j])=>{const s=sugL(d,j)[0];return '<div class="sl"><span>'+esc(DN[d]+' · '+PE(d,j)+' '+PN(d,j))+'</span><span>'+(s?'💡 '+esc((byK[s[0]]||{s:s[1]}).s):'—')+'</span></div>'}).join(''):'')+
  '<details><summary>😴 ما عندهم إذاعة هالأسبوع ('+free.length+')</summary><p class="fx">'+free.map(p=>esc(p.s)).join('، ')+'</p></details>'+
  '<p class="fx" style="margin-top:10px">📬 اعتذار أي طالب يوصلك تنبيه على جوالك ويطلع هنا وفي موقع إدارة الإذاعة. وتبي تعدّل ملاحظة طالب؟ قلّي وأعدّلها لك.</p></div>';
 }
@@ -574,14 +579,14 @@ function swExc(k,d){const l=SWX||(INB&&INB.l)||[];const x=l.find(z=>z.k==k&&z.d=
 function swSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)continue;(D.a[d]||[]).forEach((k,j)=>{if(k)o.push([d,j,k])})}return o}
 function swAuto(d,busy,sg){if(me!=LEAD||!window.B3ON)return '';sbkLoad();const ex=new Set(sg);const L=P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&!ex.has(p.k)&&!wk(p.k)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).slice(0,6);if(!L.length)return '';
  return '<p class="fx" style="margin-top:6px">🤖 ما عندهم إذاعة هالأسبوع'+(SBK?'، واللي تنبيهاتهم شغالة أول':'')+':</p>'+L.map(p=>'<button class="b gh" data-swt="'+esc(p.k)+'" style="margin:3px">'+esc(p.s)+(SBK&&SBK.has(p.k)?' 🔔':'')+' · '+((D.hc||{})[p.k]||0)+' مشاركة</button>').join('')}
-function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=((D.sug||{})[d+'-'+j]||[]).map(z=>z[0]).filter(k=>byK[k]&&!busy.has(k));
+function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=sugL(d,j).map(z=>z[0]).filter(k=>!busy.has(k));
  const w=SWQ.trim()?nz(SWQ).split(/\s+/):[];const L=w.length?P.filter(p=>!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).map(p=>p.k).slice(0,12):sg;
  return (w.length?'':'<p class="fx">💡 مقترحين لهالفقرة (أو دوّر على أي طالب):</p>')+(L.length?L.map(k=>'<button class="b gh" data-swt="'+esc(k)+'" style="margin:3px">'+esc(byK[k].s)+(wk(k)?' · عنده '+wk(k):'')+'</button>').join(''):(w.length?'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>':''))+(w.length?'':swAuto(d,busy,sg))}
 function swH(){if((me!=LEAD&&me!=SUP)||as)return '';const S=swSlots();const mine=SWL.filter(s=>byK[s[3]]);
  return '<div class="cd lead"><h2>🔄 تبديل طالب</h2><p class="fx">اختر الفقرة، وبعدها البديل، ويوصله تنبيه على طول ويطلع له في صفحته.</p>'+
  '<select id="swS" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ln);font:inherit"><option value="">اختر الفقرة…</option>'+S.map(([d,j,k])=>{const e=swExc(k,d);return '<option value="'+d+'|'+j+'"'+(SWS==d+'|'+j?' selected':'')+'>'+(e=='أعتذر'?'🙏 ':'')+esc(swDay(d)+' · '+PN(d,j)+' · '+byK[k].s)+'</option>'}).join('')+'</select>'+
  (SWS?'<input id="swQ" type="search" placeholder="🔎 دوّر على البديل…" value="'+esc(SWQ)+'" autocomplete="off" style="margin-top:8px"><div id="swC" style="margin-top:6px">'+swCand()+'</div>':'')+
- (mine.length?'<h3>✅ التبديلات هالأسبوع</h3>'+mine.map(s=>'<div class="sl"><span>'+esc(swDay(s[0])+' · '+PN(s[0],s[1]))+'</span><span>'+esc((byK[s[2]]||{s:'—'}).s+' ← '+byK[s[3]].s)+' <button class="b gh" data-swu="'+s[0]+'|'+s[1]+'" style="padding:2px 8px">↩️ تراجع</button></span></div>').join(''):'')+'</div>'+remH()}
+ (mine.length?'<h3>✅ التبديلات هالأسبوع</h3>'+mine.map(s=>'<div class="sl"><span>'+esc(swDay(s[0])+' · '+PN(s[0],s[1]))+'</span><span>'+esc((byK[s[2]]||{s:'—'}).s+' ← '+byK[s[3]].s)+' <button class="b gh" data-swu="'+s[0]+'|'+s[1]+'" style="padding:2px 8px">↩️ تراجع</button></span></div>').join(''):'')+'</div>'+(window.NOREM?'':remH())}
 function waNum(p){let n=String(p||'').replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.startsWith('05'))n='966'+n.slice(1);else if(/^5\d{8}$/.test(n))n='966'+n;return n}
 function stuPhone(k){const o=HUB.stu;if(!o)return '';const p=o.l.find(x=>nz(String(x.n||'')).replace(/\s+/g,'')==nz(byK[k].n).replace(/\s+/g,''));return p?p.p:''}
 function remH(){swExl();const t=today();let d=-1;for(let i=0;i<5;i++)if(addD(D.wk,i)>t){d=i;break}
@@ -898,6 +903,22 @@ function ldBody(){if(LSUB=='s')return excH()+swH()+feH()+sgLead()+sgSup();if(LSU
 const LDMAP={'اللي ما أكدوا':'s','المعتذرين':'s','تبديل طالب':'s','عبّي الخانات':'s','اقتراحات':'s','تحضير الصبح':'t','الإذاعة الجاية':'t','المطلوب منك':'t','مهامي':'t','لوحة القائد':'x','اختصارات':'x','ردود الطلاب':'x','الأسماء المحجوزة':'x','شوف كأنك طالب':'x'};
 function ldGo(t){if(!ldSubOn()||!document.querySelector('[data-lsub]'))return false;for(const k in LDMAP)if(t.includes(k)){if(LDMAP[k]==LSUB)return false;LSUB=LDMAP[k];ls('radioLsub',LSUB);draw();setTimeout(()=>{const h=[...document.querySelectorAll('#app h2,#app h3')].find(e=>e.textContent.includes(t));if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},80);return true}return false}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lsub]');if(!b)return;LSUB=b.dataset.lsub;ls('radioLsub',LSUB);try{draw()}catch(x){}});
+
+/* -- تقسيم لوحتي أكثر: كل بطاقة في خانة لحالها (B4، لسيف بس) -- */
+function ldLead(){const h=leader(),o={},i=h.indexOf('<details><summary>😴');let body=h.replace(/^<div class="cd lead">/,'').replace(/<\/div>$/,''),tail='';if(i>=0){const j=body.indexOf('<details><summary>😴');tail=body.slice(j);body=body.slice(0,j)}const P=body.split('<h3>');o.ld=P[0];for(const x of P.slice(1)){const t='<h3>'+x;if(x.includes('ردود الطلاب'))o.inb=t;else if(x.includes('الأسماء المحجوزة'))o.nl=t;else if(x.includes('كأنك طالب'))o.as=t;else o.ld+=t}o.ld+=tail;for(const k in o)o[k]='<div class="cd lead">'+o[k]+'</div>';return o}
+function ldRem(){window.NOREM=1;try{return swH()}finally{window.NOREM=0}}
+const LDC={t:[['todo','📌','المطلوب منك',()=>todoH()],['nx','🎙️','الإذاعة الجاية',()=>nxH()],['att','✅','تحضير الصبح',()=>attH()],['mt','📝','مهامي',()=>mtH()]],
+ s:[['exc','🙏','المعتذرين',()=>excH()],['rem','⏰','ما أكدوا',()=>remH()],['sw','🔄','تبديل طالب',ldRem],['fe','🕳️','الخانات الفاضية',()=>feH()],['sg','💡','الاقتراحات',()=>sgLead()+sgSup()]],
+ x:[['ld','👑','الملخص',()=>(LDL||(LDL=ldLead())).ld+hubPend()],['inb','📬','ردود الطلاب',()=>(LDL||(LDL=ldLead())).inb||''],['nl','🔐','الأسماء المحجوزة',()=>(LDL||(LDL=ldLead())).nl||''],['as','👀','كأنك طالب',()=>(LDL||(LDL=ldLead())).as||''],['qk','⚡','اختصارات',()=>qkH()]]};
+const LDK={'اللي ما أكدوا':'rem','المعتذرين':'exc','تبديل طالب':'sw','عبّي الخانات':'fe','اقتراحات':'sg','تحضير الصبح':'att','الإذاعة الجاية':'nx','المطلوب منك':'todo','مهامي':'mt','لوحة القائد':'ld','اختصارات':'qk','ردود الطلاب':'inb','الأسماء المحجوزة':'nl','شوف كأنك طالب':'as'};
+let LDL=null;
+function ldsGet(g){const L=LDC[g]||[],v=ls('radioLds_'+g);return L.some(c=>c[0]==v)?v:(L[0]||[])[0]}
+const _ldBody=ldBody;
+ldBody=function(){if(!window.B4ON)return _ldBody();LDL=null;const g=LDC[LSUB]?LSUB:'t',L=LDC[g],R=[];for(const c of L){let h='';try{h=c[3]()}catch(e){h=''}if(h&&h.trim())R.push([c,h])}if(!R.length)return _ldBody();let v=ldsGet(g);let cur=R.find(r=>r[0][0]==v)||R[0];
+ return '<div class="lsb l2">'+R.map(r=>'<button type="button" class="'+(r==cur?'on':'')+'" data-lds="'+g+'|'+r[0][0]+'">'+r[0][1]+' '+r[0][2]+'</button>').join('')+'</div>'+cur[1]};
+const _ldGo=ldGo;
+ldGo=function(t){if(!window.B4ON)return _ldGo(t);if(!ldSubOn()||!document.querySelector('[data-lsub]'))return false;for(const k in LDK)if(t.includes(k)){const g=LDMAP[k],c=LDK[k];if(g==LSUB&&ldsGet(g)==c)return false;LSUB=g;ls('radioLsub',g);ls('radioLds_'+g,c);draw();setTimeout(()=>{const a=document.getElementById('app');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},80);return true}return false};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lds]');if(!b)return;const[g,c]=b.dataset.lds.split('|');ls('radioLds_'+g,c);try{draw()}catch(x){}});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
