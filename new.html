@@ -627,7 +627,7 @@ function excH(){if((me!=LEAD&&me!=SUP)||as)return '';excLoad();const isS=me==SUP
  return '<div class="cd lead" id="exc"><h2>🙏 المعتذرين</h2>'+(EXR?(rows||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+(isS?'<p class="fx" style="margin-top:8px">أي تبديل تسويه يوصل سيف تنبيه 🔔</p></div>':
   '<h3 style="margin-top:12px">📣 رسائل التبديل للقروب</h3><p class="fx" style="margin:0">التبديل يطلع في الجدول والمستودع أول ما ينضغط. انسخ الرسالة، أرسلها، واضغط «أرسلتها».</p>'+(msgs||'<p class="fx">ما فيه تبديلات هالأسبوع</p>')+'</div>')}
 /* -- أزرار الاختصار تحت لوحة سيف -- */
-function qkGo(x){if(x.startsWith('#')&&typeof ldGo=='function'&&ldGo(x.slice(1)))return;if(x.startsWith('#')){const h=[...document.querySelectorAll('#app h2')].find(e=>e.textContent.includes(x.slice(1)));if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}const b=document.querySelector('[data-sec="'+x+'"]');if(b){b.click();window.scrollTo(0,0)}}
+function qkGo(x){if(x.startsWith('#')&&typeof ldGo=='function'&&ldGo(x.slice(1)))return;if(x.startsWith('#')){const h=[...document.querySelectorAll('#app h2')].find(e=>e.textContent.includes(x.slice(1)));if(h)h.scrollIntoView({behavior:'smooth',block:'start'});return}const b=document.querySelector('[data-sec="'+x+'"]');if(!b&&typeof secGrp=='function'&&secGrp(x)){b4Sec(x);return}if(b){b.click();window.scrollTo(0,0)}}
 function qkH(){if(me!=LEAD||as)return '';const B=[['#تبديل طالب','🔄 تبديل'],['#المعتذرين','🙏 المعتذرين'],['#اللي ما أكدوا','⏰ ما أكدوا'],['week','📅 الجدول'],['repo','✨ المستودع'],['stu','👥 الطلاب'],['rate','⭐ التقييم']];
  return '<div class="cd lead"><h2>⚡ اختصارات</h2><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center">'+B.map(b=>'<button class="b" type="button" onclick="qkGo(\''+b[0]+'\')">'+b[1]+'</button>').join('')+'<button class="b" type="button" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">⬆️ فوق</button></div></div>'}
 
@@ -791,7 +791,7 @@ function todoH(){if(me!=LEAD||as||!window.B3ON)return '';swExl();npLoad();const 
  {const m=mtGet().filter(x=>!x.d).length;if(m)It.push(['🗒️',m+' من مهامك ما خلصت',"b4Find('مهامي')"])}
  sbkLoad();const off=sbkOff();if(off.length)It.push(['🔕',off.length+' عندهم إذاعة والتنبيهات مقفلة عندهم',"b4Sec('np')"]);
  return '<div class="cd lead"><h2>📌 المطلوب منك</h2>'+(It.length?It.map(x=>'<div class="sl"><span>'+x[0]+' '+esc(x[1])+'</span><span style="flex-shrink:0"><button class="b" type="button" style="padding:4px 10px;min-height:0;white-space:nowrap" onclick="'+x[2]+'">روح ←</button></span></div>').join(''):'<p class="fx">✅ كل شي تمام، ما فيه شي ينتظرك</p>')+'</div>'}
-function b4Sec(s){const b=document.querySelector('nav.sbar button[data-sec="'+s+'"]');if(b){b.click();window.scrollTo(0,0)}}
+function b4Sec(s){const b=document.querySelector('nav.sbar button[data-sec="'+s+'"]');if(!b&&typeof secGrp=='function'&&secGrp(s)){SEC=s;ls('radioSec',s);draw();window.scrollTo(0,0);return}if(b){b.click();window.scrollTo(0,0)}}
 /* ===== 🔎 كل شي عن أي طالب ===== */
 let FQ='';
 function findH(){if(me!=LEAD||as)return '';swExl();npLoad();if(!HUB.stu)setTimeout(()=>hubMe().then(j=>j.r>=1?hubDec('./s.bin',j.k):null).then(o=>{if(o&&!HUB.stu){HUB.stu=o;try{draw()}catch(e){}}}).catch(()=>{}),0);
@@ -895,9 +895,13 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return a}
+function grpOn(){return me==LEAD&&!as&&!!window.B3ON}
+const SGRP={find:'stu',np:'stu',rate:'stats',rep:'stats'};
+function secGrp(c){return grpOn()?SGRP[c]||'':''}
+function grpBar(c){const g=secGrp(c)||c;const S=g=='stu'?[['stu','👥','كل الطلاب'],['find','🔎','طالب'],['np','🙋','بدون اسم']]:[['stats','📊','الأرقام'],['rate','⭐','التقييم'],['rep','📝','التقرير']];return '<div class="lsb">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'">'+s[1]+' '+s[2]+'</button>').join('')+'</div>'}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return grpOn()?a.filter(x=>!SGRP[x[0]]):a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
-function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
+function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c||secGrp(c)==s[0]?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c||secGrp(c)==s[0]?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
@@ -905,12 +909,12 @@ function secBody(c,L){
  if(c=='lead')return todoH()+mtH()+nxH()+attH()+leader()+swH()+feH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
  if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
- if(c=='stats')return secHd('📊','إحصائيات الأسبوع')+statsH();
- if(c=='rep')return secHd('📝','تقرير الأسبوع للأستاذ')+repH();
- if(c=='np')return secHd('🙋','اللي لسه ما اختاروا اسمهم')+npH();
- if(c=='find')return secHd('🔎','كل شي عن أي طالب')+findH();
- if(c=='stu')return secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
- if(c=='rate')return secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
+ if(c=='stats')return (grpOn()?grpBar('stats'):'')+secHd('📊','إحصائيات الأسبوع')+statsH();
+ if(c=='rep')return (grpOn()?grpBar('rep'):'')+secHd('📝','تقرير الأسبوع للأستاذ')+repH();
+ if(c=='np')return (grpOn()?grpBar('np'):'')+secHd('🙋','اللي لسه ما اختاروا اسمهم')+npH();
+ if(c=='find')return (grpOn()?grpBar('find'):'')+secHd('🔎','كل شي عن أي طالب')+findH();
+ if(c=='stu')return (grpOn()?grpBar('stu'):'')+secHd('👥','الطلاب ومعلومات تسجيلهم')+hubStu();
+ if(c=='rate')return (grpOn()?grpBar('rate'):'')+secHd('⭐','تقييم المشاركين هالأسبوع')+hubRate();
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
  if(c=='play')return secHd('🎮','العب واجمع نقاط')+'<div id="game"></div>';
  if(c=='week')return week()+wkMsgH()+tips()+rules();
@@ -929,7 +933,7 @@ function draw(){
  $('hi').textContent=L?(cur()==SUP?'حيّ الله مشرف الإذاعة ⭐':'حيّ الله قائد الإذاعة 👑'):p?'أهلاً يا '+p.s+'! 👋':'أهلاً بك في إذاعتنا! 👋';
  $('hs').textContent=L?'نوّرت يا '+p.s+'، الإذاعة كلها بين يديك ✨':p?'منوّر الإذاعة 🌟 هذا كل اللي يخصك':'اختر اسمك عشان نعرف إذاعتك';
  $('asb').innerHTML=as?'<div class="asb"><span>👀 تشوف الصفحة كأنك <b>'+esc(p.s)+'</b></span><button class="b" id="asx">↩️ رجوع للوحة</button></div>':'';
- $('bnr').innerHTML=p?banner():'';if(p){const S=secs(L);const c=S.some(s=>s[0]==SEC)?SEC:S[0][0];$('app').innerHTML=secBody(c,L);$('sbn').innerHTML=secBar(S,c);document.body.classList.add('hsb')}else{$('app').innerHTML=pick();$('sbn').innerHTML='';document.body.classList.remove('hsb')}
+ $('bnr').innerHTML=p?banner():'';if(p){const S=secs(L);const c=S.some(s=>s[0]==SEC)||(secGrp(SEC)&&S.some(s=>s[0]==secGrp(SEC)))?SEC:S[0][0];$('app').innerHTML=secBody(c,L);$('sbn').innerHTML=secBar(S,c);document.body.classList.add('hsb')}else{$('app').innerHTML=pick();$('sbn').innerHTML='';document.body.classList.remove('hsb')}
  window.G&&G.render();stPaint();
  $('ft').textContent=(p&&!L&&!as?'🔒 اسمك محجوز لك، محد غيرك يقدر يختاره. تبي تغيّره؟ كلّم المشرف 🙂  ·  ':'')+'آخر تحديث للجدول: '+fmt(D.upd)+' · صُنع بكل حب 💚 لطلاب الإذاعة';
  const M=p?mine():[];
