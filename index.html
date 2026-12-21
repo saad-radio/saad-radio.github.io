@@ -550,6 +550,14 @@ const SW0={a:JSON.parse(JSON.stringify(D.a)),sc:JSON.parse(JSON.stringify(D.sc))
 function swApply(){D.a=JSON.parse(JSON.stringify(SW0.a));D.sc=JSON.parse(JSON.stringify(SW0.sc));for(const s of SWL){const[dd,j,f,t]=s,a=D.a[dd];if(!a||a[j]!=f)continue;a[j]=t;D.sc[f]=(D.sc[f]||[]).filter(x=>!(x[0]==dd&&x[1]==j));if(!D.sc[f].length)delete D.sc[f];(D.sc[t]=D.sc[t]||[]).push([dd,j])}}
 function swLoad(){if(typeof PUSH=='undefined'||!PUSH)return Promise.resolve();return fetch(PUSH+'/sw',{cache:'no-store'}).then(r=>r.json()).then(j=>{const k='radio-saad-1448',b=atob(j.x||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);const L=JSON.parse(new TextDecoder().decode(u)||'[]');const ch=JSON.stringify(L)!=JSON.stringify(SWL);SWL=Array.isArray(L)?L:[];swApply();if(ch)try{draw()}catch(e){}}).catch(()=>{})}
 setTimeout(swLoad,300);
+/* -- «تدرّب»: نص الفقرة من ملف الإذاعة الحقيقي، مو نص عشوائي -- */
+const FTDN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+function ftGet(j){const F=D.ft;if(!F||F.wk!=D.wk||!F.d)return null;let M=[];try{M=mine().filter(x=>x.j==j)}catch(e){}for(const x of M){const f=F.d[x.d];if(f&&f.s&&f.s[j])return{f,d:x.d,t:f.s[j],ins:(j==1||j==6)}}return null}
+const stText0=stText;
+stText=function(j){const g=ftGet(j);if(g&&!g.ins&&!ST.bi){const v=ls(stTxtK(j)),B=SB[j]||[];if(v==null||v==''||B.includes(v)||v==g.t)return g.t;return v}return stText0(j)};
+const stPaint0=stPaint;
+stPaint=function(){stPaint0();try{const g=ftGet(stSeg()),b=$('stu');if(!g||!b)return;const lb=b.querySelector('label[for="stx"]');if(!lb)return;const p=document.createElement('p');p.className='fx';p.style.margin='8px 0 4px';const tt='«'+String(g.f.n).split(':')[0]+'»';p.textContent=g.ins?('📎 ملف إذاعة '+FTDN[g.d]+' '+tt+': '+g.t):(ST.bi?'🔀 هذا نص تدريب إضافي، ونص فقرتك الأصلي من ملف إذاعة '+FTDN[g.d]+' '+tt:'📎 هذا نص فقرتك من ملف إذاعة '+FTDN[g.d]+' '+tt);lb.parentNode.insertBefore(p,lb)}catch(e){}};
+
 /* -- الجدول من المستودع: أي تغيير في المستودع يطلع هنا -- */
 function schSet(x){if(!x||!x.a||typeof x.a!='object')return false;if(x.wk&&x.wk!=D.wk){if(x.wk<D.wk)return false;D.wk=x.wk}let ch=false;for(let d=0;d<5;d++){const r=x.a[d];if(!Array.isArray(r))continue;const v=r.map(k=>k&&byK[k]?k:'');if(JSON.stringify(v)!=JSON.stringify(SW0.a[d]))ch=true;SW0.a[d]=v}if(!ch)return false;const sc={};for(const d in SW0.a)(SW0.a[d]||[]).forEach((k,j)=>{if(k)(sc[k]=sc[k]||[]).push([+d,j])});SW0.sc=sc;swApply();return true}
 function schLoad(){if(typeof PUSH=='undefined'||!PUSH)return Promise.resolve();return fetch(PUSH+'/sch',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.x)return;const k='radio-saad-1448',b=atob(j.x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);const x=JSON.parse(new TextDecoder().decode(u));try{localStorage.setItem('radioSch',JSON.stringify(x))}catch(e){}if(schSet(x))try{draw()}catch(e){}}).catch(()=>{})}
