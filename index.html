@@ -450,7 +450,7 @@ let INBT=0;function inbLoad(retry){if(!PUSH||typeof isL!='function'||!isL())retu
   let seen=null;try{seen=JSON.parse(localStorage.getItem('rdInb')||'null')}catch(e){}const ids=j.l.map(x=>x.at+'|'+x.k);
   if(seen){const nw=j.l.filter((x,i)=>x.a!='جاهز'&&seen.indexOf(ids[i])<0);if(nw.length&&typeof toast=='function')toast((nw[0].t?'🧪 ':'🙏 ')+'وصلك اعتذار من '+(nw[0].s||nw[0].n),3500)}
   try{localStorage.setItem('rdInb',JSON.stringify(ids.slice(0,60)))}catch(e){}INB={l:j.l}})}).catch(e=>{if(e!=='again')INB={e:1}}).then(()=>{if(INB)inbPaint()})}
-function inbStart(){if(INBT||typeof isL!='function'||!isL())return;nlLoad();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')nlLoad()});INBT=setInterval(()=>{if(document.visibilityState=='visible')inbLoad()},60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')inbLoad()});inbLoad()}
+function inbStart(){if(INBT||typeof isL!='function'||!isL())return;nlLoad();document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')nlLoad()});INBT=setInterval(()=>{if(document.visibilityState=='visible')inbLoad()},300000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')inbLoad()});inbLoad()}
 function ntfTest(){if(!SWR)return;if(PUSH&&me){pushSync(true).then(j=>j?fetch(PUSH+'/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:j.endpoint})}).then(r=>{if(!r.ok)throw 0;if(typeof toast=='function')toast('📡 أرسلت لك تنبيه من السيرفر، بيوصلك بعد ثواني 🔔',3200)}):Promise.reject()).catch(()=>ntfLocal());return}ntfLocal()}
 function ntfLocal(){if(!SWR)return;const M=mine(),x=M[0];SWR.showNotification(x?'📣 عندك إذاعة '+(rel(x.dt)||'يوم '+DN[x.d])+'!':'🎉 تمام! التنبيهات شغّالة',{body:x?'فقرتك: '+PN(x.d,x.j)+'، تدرّب عليها من صفحة الإذاعة 💪':'إذا صار عندك إذاعة بنبهك قبلها 🎙️',icon:'icon-v2-192.png',badge:'icon-v2-192.png',lang:'ar',dir:'rtl',tag:'radio-test'}).catch(()=>{})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bn],[data-nt],[data-ntt],[data-ins],#ntyes,#inx');if(!t)return;
@@ -550,9 +550,15 @@ const SW0={a:JSON.parse(JSON.stringify(D.a)),sc:JSON.parse(JSON.stringify(D.sc))
 function swApply(){D.a=JSON.parse(JSON.stringify(SW0.a));D.sc=JSON.parse(JSON.stringify(SW0.sc));for(const s of SWL){const[dd,j,f,t]=s,a=D.a[dd];if(!a||a[j]!=f)continue;a[j]=t;D.sc[f]=(D.sc[f]||[]).filter(x=>!(x[0]==dd&&x[1]==j));if(!D.sc[f].length)delete D.sc[f];(D.sc[t]=D.sc[t]||[]).push([dd,j])}}
 function swLoad(){if(typeof PUSH=='undefined'||!PUSH)return Promise.resolve();return fetch(PUSH+'/sw',{cache:'no-store'}).then(r=>r.json()).then(j=>{const k='radio-saad-1448',b=atob(j.x||''),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);const L=JSON.parse(new TextDecoder().decode(u)||'[]');const ch=JSON.stringify(L)!=JSON.stringify(SWL);SWL=Array.isArray(L)?L:[];swApply();if(ch)try{draw()}catch(e){}}).catch(()=>{})}
 setTimeout(swLoad,300);
+/* -- الجدول من المستودع: أي تغيير في المستودع يطلع هنا -- */
+function schSet(x){if(!x||!x.a||typeof x.a!='object')return false;if(x.wk&&x.wk!=D.wk){if(x.wk<D.wk)return false;D.wk=x.wk}let ch=false;for(let d=0;d<5;d++){const r=x.a[d];if(!Array.isArray(r))continue;const v=r.map(k=>k&&byK[k]?k:'');if(JSON.stringify(v)!=JSON.stringify(SW0.a[d]))ch=true;SW0.a[d]=v}if(!ch)return false;const sc={};for(const d in SW0.a)(SW0.a[d]||[]).forEach((k,j)=>{if(k)(sc[k]=sc[k]||[]).push([+d,j])});SW0.sc=sc;swApply();return true}
+function schLoad(){if(typeof PUSH=='undefined'||!PUSH)return Promise.resolve();return fetch(PUSH+'/sch',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.x)return;const k='radio-saad-1448',b=atob(j.x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^k.charCodeAt(i%k.length);const x=JSON.parse(new TextDecoder().decode(u));try{localStorage.setItem('radioSch',JSON.stringify(x))}catch(e){}if(schSet(x))try{draw()}catch(e){}}).catch(()=>{})}
+try{if(schSet(JSON.parse(localStorage.getItem('radioSch')||'null')))setTimeout(()=>{try{draw()}catch(e){}},0)}catch(e){}
+setTimeout(schLoad,150);setInterval(()=>{if(!document.hidden)schLoad()},300000);
+
 let SWS='',SWQ='';
 const swDay=d=>DN[d]+' '+fmt(addD(D.wk,d));
-let SWX=null,SWXt=0;function swExl(){if(Date.now()-SWXt<60000)return;SWXt=Date.now();hubPost('/h/exl').then(j=>{if(j._s==200&&j.l){SWX=j.l;try{draw()}catch(e){}}}).catch(()=>{})}
+let SWX=null,SWXt=0;function swExl(){if(Date.now()-SWXt<300000)return;SWXt=Date.now();hubPost('/h/exl').then(j=>{if(j._s==200&&j.l){SWX=j.l;try{draw()}catch(e){}}}).catch(()=>{})}
 function swExc(k,d){const l=SWX||(INB&&INB.l)||[];const x=l.find(z=>z.k==k&&z.d==swDay(d)&&!z.t);return x?x.a:''}
 function swSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)continue;(D.a[d]||[]).forEach((k,j)=>{if(k)o.push([d,j,k])})}return o}
 function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=((D.sug||{})[d+'-'+j]||[]).map(z=>z[0]).filter(k=>byK[k]&&!busy.has(k));
@@ -585,7 +591,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* -- المعتذرين ورسائل التبديل (لسيف بس) -- */
 let EXR=null,EXRt=0,EXB=false;
-function excLoad(){if(Date.now()-EXRt<60000)return;EXRt=Date.now();hubPost('/h/sheet',{s:'resp'}).then(j=>{if(j._s==200&&j.values){EXR=j.values;try{draw()}catch(e){}}}).catch(()=>{})}
+function excLoad(){if(Date.now()-EXRt<300000)return;EXRt=Date.now();hubPost('/h/sheet',{s:'resp'}).then(j=>{if(j._s==200&&j.values){EXR=j.values;try{draw()}catch(e){}}}).catch(()=>{})}
 function exCopy(b){const t=b.getAttribute('data-t');const ok=()=>{b.textContent='✅ انسخت';setTimeout(()=>b.textContent='📋 انسخ الرسالة',1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{exCopy2(t);ok()});else{exCopy2(t);ok()}}
 function exCopy2(t){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 function exKey(n){return String(n||'').replace(/\s+/g,'').replace(/ى/g,'ي').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه')}
@@ -614,7 +620,7 @@ function qkH(){if(me!=LEAD||as)return '';const B=[['#تبديل طالب','🔄 
 
 /* -- اقتراح بديل: علي يقترح وسيف يوافق -- */
 let SG=[],SGt=0,SGB=false;window.SGS=window.SGS||{};
-function sgLoad(){if(Date.now()-SGt<60000)return;SGt=Date.now();hubPost('/h/sgl').then(j=>{if(j._s==200&&j.l){const ch=JSON.stringify(j.l)!=JSON.stringify(SG);SG=j.l;if(ch)try{draw()}catch(e){}}}).catch(()=>{})}
+function sgLoad(){if(Date.now()-SGt<300000)return;SGt=Date.now();hubPost('/h/sgl').then(j=>{if(j._s==200&&j.l){const ch=JSON.stringify(j.l)!=JSON.stringify(SG);SG=j.l;if(ch)try{draw()}catch(e){}}}).catch(()=>{})}
 function sgDo(p,x,b){if(SGB)return;SGB=true;if(b)b.textContent='⏳';hubPost(p,x).then(r=>{SGB=false;if(r._s==200&&r.ok!==undefined){SGt=0;sgLoad();return true}if(b)b.textContent='⚠️ ما قدرت، جرّب بعد شوي';return false}).catch(()=>{SGB=false;if(b)b.textContent='⚠️ ما قدرت، جرّب بعد شوي'})}
 function sgOk(b){if(SGB)return;const dd=+b.dataset.d,j=+b.dataset.j,to=b.dataset.sk;SGB=true;b.textContent='⏳ أبدّله…';hubPost('/h/swp',{dd,j,to}).then(x=>{if(!(x._s==200&&x.ok)){SGB=false;b.textContent='⚠️ ما انبدل، جرّب من «تبديل طالب»';return}return hubPost('/h/sgd',{dd,j}).then(()=>{SGB=false;SGt=0;SWXt=0;sgLoad();return swLoad()})}).catch(()=>{SGB=false;b.textContent='⚠️ ما قدرت، جرّب بعد شوي'})}
 function sgName(k){const p=byK[k];return p?(p.s||p.n):k}
