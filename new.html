@@ -768,7 +768,7 @@ function todoH(){if(me!=LEAD||as||!window.B3ON)return '';swExl();npLoad();const 
  const d=b1Next();if(d>=0){const a=(D.a[d]||[]).filter(k=>k&&byK[k]);const no=a.filter(k=>!swExc(k,d)).length;if(no)It.push(['⏰',no+' ما أكدوا لإذاعة '+swDay(d),"qkGo('#اللي ما أكدوا')"])}
  let ex=0,emp=0;for(let dd=0;dd<5;dd++){if(addD(D.wk,dd)<t)continue;(D.a[dd]||[]).forEach((k,j)=>{if(k&&byK[k]&&swExc(k,dd)=='أعتذر')ex++;if(!k&&!(D.ovw==D.wk&&((D.keep||{})[dd]||[]).includes(j)))emp++})}
  if(ex)It.push(['🙏',ex+' معتذر لسه ما انبدل',"qkGo('#المعتذرين')"]);
- if(d>=0){const A=(D.a[d]||[]);const pj=A.map((k,j)=>j).filter(j=>b1PN(d,j).includes('مقدم'));if(pj.length&&pj.every(j=>!A[j]||!byK[A[j]]||swExc(A[j],d)=='أعتذر'))It.push(['🎤','إذاعة '+swDay(d)+' ما فيها مقدّم جاهز',"qkGo('#تبديل طالب')"])}if(emp)It.push(['🕳️',emp+' خانة فاضية',"b4Find('خانات فاضية')"]);
+ if(d>=0){const A=(D.a[d]||[]);const pj=A.map((k,j)=>j).filter(j=>b1PN(d,j).includes('مقدم'));if(pj.length&&pj.every(j=>!A[j]||!byK[A[j]]||swExc(A[j],d)=='أعتذر'))It.push(['🎤','إذاعة '+swDay(d)+' ما فيها مقدّم جاهز',"qkGo('#تبديل طالب')"])}if(emp)It.push(['🕳️',emp+' خانة فاضية',"b4Find('عبّي الخانات')"]);
  if(NPR){const n=P.filter(p=>p.k!=LEAD&&!NPR.has(p.k)&&npSlot(p.k)).length;if(n)It.push(['🙋',n+' عندهم إذاعة وما اختاروا اسمهم',"b4Sec('np')"])}
  {const ad=attDay();if(ad>=0){const dt=addD(D.wk,ad);const hh=new Date(Date.now()+3*36e5).getUTCHours();if(dt==t&&hh>=7&&hh<13){attLoad(dt);const M=ATT[dt];if(M){const n=(D.a[ad]||[]).filter(k=>k&&byK[k]&&!(M[k]&&(M[k].v===0||M[k].v===1))).length;if(n)It.push(['✅',n+' لسه ما تحضّروا اليوم',"b4Find('تحضير الصبح')"])}}}}
  {const m=mtGet().filter(x=>!x.d).length;if(m)It.push(['🗒️',m+' من مهامك ما خلصت',"b4Find('مهامي')"])}
@@ -849,6 +849,21 @@ document.addEventListener('keydown',e=>{if(e.key!='/'||me!=LEAD||as||!window.B3O
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-repn]');if(!b)return;window.REPN=!window.REPN;try{draw()}catch(x){}});
 
+/* -- عبّي الخانات الفاضية (لسيف بس) -- */
+let FES='',FEQ='',FEB=false;
+function feSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)continue;(D.a[d]||[]).forEach((k,j)=>{if(!k&&!(D.ovw==D.wk&&((D.keep||{})[d]||[]).includes(j)))o.push([d,j])})}return o}
+function feCand(){if(!FES)return '';const[d,j]=FES.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const w=FEQ.trim()?nz(FEQ).split(/\s+/):[];
+ const L=w.length?P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).slice(0,12):P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&!wk(p.k)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).slice(0,8);
+ return (w.length?'':'<p class="fx">🤖 ما عندهم إذاعة هالأسبوع'+(SBK?'، واللي تنبيهاتهم شغالة أول':'')+' (أو دوّر على أي طالب):</p>')+(L.length?L.map(p=>'<button type="button" class="b gh" data-fet="'+esc(p.k)+'" style="margin:3px">'+esc(p.s)+(SBK&&SBK.has(p.k)?' 🔔':'')+(wk(p.k)?' · عنده '+wk(p.k):'')+'</button>').join(''):'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>')}
+function feH(){if(me!=LEAD||as||!window.B3ON)return '';sbkLoad();const S=feSlots();let h='<div class="cd lead"><h2>🕳️ عبّي الخانات الفاضية</h2>';
+ if(!S.length)return h+'<p class="fx">✅ ما فيه خانات فاضية في اللي باقي من هالأسبوع.</p></div>';
+ return h+'<p class="fx">اضغط «عبّها» واختر الطالب، ويوصله تنبيه «صار عندك إذاعة» إذا تنبيهاته شغالة.</p>'+S.map(([d,j])=>{const v=d+'|'+j,on=FES==v;return '<div class="sl"><span>'+esc(swDay(d)+' · '+PE(d,j)+' '+PN(d,j))+'</span><button type="button" class="b '+(on?'':'a ')+'sm" data-fes="'+v+'" style="white-space:nowrap">'+(on?'✖️ سكّر':'➕ عبّها')+'</button></div>'+(on?'<input id="feQ" type="search" placeholder="🔎 دوّر على طالب…" value="'+esc(FEQ)+'" autocomplete="off" style="margin-top:6px"><div id="feC" style="margin:6px 0 8px">'+feCand()+'</div>':'')}).join('')+'</div>'}
+document.addEventListener('input',e=>{if(e.target.id=='feQ'){FEQ=e.target.value;const c=document.getElementById('feC');if(c)c.innerHTML=feCand()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fes],[data-fet],#feGo');if(!b||me!=LEAD||as)return;
+ if(b.dataset.fes){FES=FES==b.dataset.fes?'':b.dataset.fes;FEQ='';try{draw()}catch(x){}return}
+ if(b.dataset.fet){if(!FES)return;const[d,j]=FES.split('|').map(Number),t=b.dataset.fet;if(!byK[t])return;ovr('<h2>🕳️ نحطّه؟</h2><p><b>'+esc(byK[t].s)+'</b><br>'+esc(swDay(d)+' · '+PE(d,j)+' '+PN(d,j))+'</p><p class="fx">بيوصله تنبيه على جواله (إذا مفعّل التنبيهات)، وتقدر تتراجع من «تبديل طالب».</p><div class="row"><button type="button" class="b a" id="feGo" data-x="'+esc(t)+'" data-s="'+FES+'">✅ حطّه</button><button type="button" class="b" id="no">لا</button></div>');return}
+ if(b.id=='feGo'){if(FEB)return;const[d,j]=b.dataset.s.split('|').map(Number),t=b.dataset.x;FEB=true;b.disabled=true;b.textContent='⏳ أحطّه…';hubPost('/h/swp',{dd:d,j,to:t}).then(x=>{FEB=false;if(x._s!=200||!x.ok)throw 0;FES='';FEQ='';SWXt=0;ovr('<h2>✅ انعبّت الخانة'+(x.n?'، ووصله التنبيه 🔔':'')+'</h2>'+(x.n?'':'<p class="fx">ما عنده تنبيهات مفعّلة، كلّمه واتساب.</p>')+'<div class="row"><button type="button" class="b a" id="no">تمام</button></div>');return swLoad()}).catch(()=>{FEB=false;ovr('<h2>⚠️ ما انعبّت الخانة</h2><p>جرّب مرة ثانية بعد شوي.</p><div class="row"><button type="button" class="b" id="no">تمام</button></div>')}).then(()=>{try{draw()}catch(x){}})}});
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
@@ -858,7 +873,7 @@ function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموق
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
 function secBody(c,L){
  if(c!='repo')hubHide();
- if(c=='lead')return todoH()+mtH()+nxH()+attH()+leader()+swH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
+ if(c=='lead')return todoH()+mtH()+nxH()+attH()+leader()+swH()+feH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
  if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
  if(c=='stats')return secHd('📊','إحصائيات الأسبوع')+statsH();
