@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رادار الأجهزة القريبة</title>
-<meta name="claude:search" content="صفحة عربية تشبه الرادار تكشف أجهزة البلوتوث القريبة من الجوال عبر كروم. تضغط زر البحث فيفتح كروم قائمة الأجهزة القريبة، وتختار جهازا فيظهر اسمه وقوة إشارته وبطاريته إن توفرت. تصميم ليلي بلون تركوازي مع دائرة رادار متحركة.">
+<meta name="claude:search" content="صفحة عربية تشبه الرادار تمسح أجهزة البلوتوث القريبة باستمرار وتعرضها في قائمة حية مقسمة: جوالات، ساعات وأساور، سماعات، وغيرها. كل جهاز يظهر باسمه وشركته وقوة إشارته وتتحدث القائمة لحظة بلحظة. تصميم ليلي بلون تركوازي مع دائرة رادار متحركة.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -12,44 +12,54 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
 main{max-width:720px;margin:auto;padding:16px 16px 48px}
-h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:4px 0 4px;font-weight:800}
-.sub{color:var(--mut);margin:0 0 14px}
-.radar{position:relative;width:min(58vw,230px,34vh);aspect-ratio:1;margin:6px auto 16px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:4px 0;font-weight:800}
+.sub{color:var(--mut);margin:0 0 10px}
+.top{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.radar{position:relative;width:min(36vw,170px);aspect-ratio:1}
 .radar svg{width:100%;height:100%;display:block}
-.sweep{transform-origin:50% 50%;animation:spin 3s linear infinite;opacity:.25}
+.sweep{transform-origin:50% 50%;animation:spin 2.5s linear infinite;opacity:.2}
 .radar.on .sweep{opacity:1}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.sweep{animation:none}}
-.dot{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--hot);box-shadow:0 0 12px var(--hot)}
-.dot b{position:absolute;top:14px;right:50%;transform:translateX(50%);font-size:12px;white-space:nowrap;color:var(--ink);font-weight:600}
-.btns{display:grid;gap:10px}
-button{font:inherit;font-weight:800;font-size:18px;min-height:56px;border:0;border-radius:14px;background:var(--ac);color:#04221f;cursor:pointer;padding:10px 16px}
-button.two{background:transparent;color:var(--ac);border:2px solid var(--ac);font-size:16px;min-height:48px}
+.count{font-size:15px;color:var(--mut)}
+.count b{display:block;font-size:44px;line-height:1;color:var(--ac)}
+button{font:inherit;font-weight:800;font-size:18px;min-height:56px;width:100%;border:0;border-radius:14px;background:var(--ac);color:#04221f;cursor:pointer;padding:10px 16px;margin-top:14px}
+button.stop{background:var(--hot)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.45}
 .msg{background:var(--pan);border-radius:14px;padding:12px 14px;margin:14px 0;border-inline-start:4px solid var(--ac)}
 .msg.warn{border-color:var(--hot)}.msg.err{border-color:var(--bad)}
-h2{font-size:20px;margin:26px 0 8px}
-ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-li{background:var(--pan);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.setup{background:#2a1d08;border:2px solid var(--hot);border-radius:14px;padding:14px;margin:14px 0}
+.setup h2{margin:0 0 6px;font-size:19px}
+.setup ol{margin:0;padding-inline-start:22px}
+.setup code{background:#000;padding:2px 8px;border-radius:6px;direction:ltr;display:inline-block;font-size:15px}
+.cpy{min-height:44px;font-size:15px;margin-top:10px;background:var(--hot)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 6px;padding-bottom:4px}
+.tabs a{flex:none;background:var(--pan);color:var(--ink);text-decoration:none;border-radius:99px;padding:6px 14px;font-weight:600;font-size:15px}
+.tabs a b{color:var(--ac)}
+section h2{font-size:20px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}
+section h2 span{color:var(--mut);font-size:15px;font-weight:600}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+li{background:var(--pan);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;transition:opacity .4s}
+li.old{opacity:.45}
 li .n{font-weight:800;font-size:17px;overflow-wrap:anywhere}
-li .m{grid-column:1/-1;color:var(--mut);font-size:14px}
-.bars{display:flex;gap:3px;align-items:flex-end;height:22px}
+li .m{color:var(--mut);font-size:14px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:22px;grid-row:span 2}
 .bars i{width:6px;background:#2a4b57;border-radius:2px}.bars i.f{background:var(--ac)}
-.empty{color:var(--mut);text-align:center;padding:14px}
+.empty{color:var(--mut);font-size:14px;padding:4px 2px}
+.phones h2{color:var(--hot)}
 details{background:var(--pan);border-radius:14px;padding:12px 14px;margin-top:22px}
 summary{cursor:pointer;font-weight:800}
-details li{background:none;display:list-item;padding:2px 0}
 details ul{list-style:disc;padding-inline-start:20px;gap:4px}
-small{color:var(--mut)}
+details li{background:none;display:list-item;padding:0}
 </style>
 </head>
 <body>
 <main>
 <h1>رادار الأجهزة القريبة</h1>
-<p class="sub">اضغط الزر، وكروم يفتح لك قائمة أجهزة البلوتوث اللي لها اسم حولك. اختر جهاز ويطلع لك اسمه هنا.</p>
-<div id="block" class="msg err" hidden>البلوتوث ما يشتغل داخل صفحات Claude. افتح رابط الصفحة الخارجي في كروم عشان يشتغل البحث.</div>
+<p class="sub">مسح حي لأجهزة البلوتوث اللي حولك، مقسمة حسب نوعها، والجوالات أول.</p>
 
+<div class="top">
 <div class="radar" id="radar">
 <svg viewBox="0 0 200 200" aria-hidden="true">
 <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2fd6c6" stop-opacity=".18"/><stop offset="1" stop-color="#2fd6c6" stop-opacity=".02"/></radialGradient>
@@ -62,31 +72,36 @@ small{color:var(--mut)}
 <circle cx="100" cy="100" r="5" fill="#2fd6c6"/>
 </svg>
 </div>
+<div class="count"><b id="total">0</b>جهاز قريب<br><span id="ph">0 جوال</span></div>
+</div>
 
-<div class="btns">
-<button id="pick">📡 ابحث عن أجهزة قريبة</button>
-<button id="all" class="two">اعرض كل الأجهزة حتى اللي بدون اسم</button>
-<button id="scan" class="two">مسح مستمر بقوة الإشارة (تجريبي)</button>
+<button id="go">📡 ابدأ المسح</button>
+
+<div id="setup" class="setup" hidden>
+<h2>خطوة وحدة قبل أول مرة</h2>
+<ol>
+<li>انسخ هذا العنوان والصقه في خانة العنوان في كروم:<br><code>chrome://flags/#enable-experimental-web-platform-features</code></li>
+<li>غيّر الخيار من Default إلى <b>Enabled</b>.</li>
+<li>اضغط <b>Relaunch</b> تحت، وارجع لهذي الصفحة.</li>
+</ol>
+<button class="cpy" id="cpy">انسخ العنوان</button>
 </div>
 
 <div id="note" class="msg">جاري فحص جوالك…</div>
 
-<h2>الأجهزة اللي لقيتها</h2>
-<ul id="list"><li class="empty" style="display:block">ما فيه أجهزة للحين. اضغط زر البحث.</li></ul>
+<nav class="tabs" id="tabs"></nav>
+<div id="groups"></div>
 
 <details>
 <summary>وش تقدر الصفحة تسويه ووش ما تقدر</summary>
 <ul>
-<li>تشتغل على كروم في الأندرويد أو الكمبيوتر. الآيفون ما يدعم البلوتوث في المتصفح.</li>
-<li>لازم البلوتوث والموقع (Location) يكونون شغالين في الجوال.</li>
-<li>كروم يعرض القائمة بنفسه، وأنت تختار الجهاز. الصفحة ما تقدر تشوف الأجهزة بدون ما تختارها، وهذا لحماية الخصوصية.</li>
-<li>ما تقدر أي صفحة إنترنت تكشف أجهزة شبكة الواي فاي أو أي شيء غير البلوتوث.</li>
-<li>الأجهزة اللي تطلع هي اللي البلوتوث حقها شغال ومفتوح للاقتران، مثل السماعات والساعات والسيارات.</li>
-<li>الاسم يطلع إذا الجهاز نفسه يعلن اسمه. كثير من الجوالات (خصوصا الآيفون) تخفي اسمها، فيطلع بس نوع الشركة مثل «جهاز أبل». والموديل يطلع بس لو الجهاز يسمح بقراءته.</li>
-<li>المسح المستمر يحتاج تفعيل خيار في كروم: افتح chrome://flags وابحث عن Experimental Web Platform features وفعّله.</li>
+<li>كثير من الجوالات ما تعلن نفسها بالبلوتوث إلا إذا صفحة البلوتوث مفتوحة فيها، فعدد الجوالات يطلع أقل من الحقيقي.</li>
+<li>الآيفون يخفي اسمه، فيطلع «جهاز أبل» بدون اسم.</li>
+<li>النوع (جوال، ساعة، سماعة) يتعرف عليه من اسم الجهاز وشركته، فممكن يغلط أحيانا.</li>
+<li>تشتغل على كروم في الأندرويد، ولازم البلوتوث والموقع شغالين. ما تقدر تكشف أجهزة الواي فاي.</li>
+<li>كل شيء يبقى في جوالك، والصفحة ما ترسل شيء لأي مكان.</li>
 </ul>
 </details>
-<p><small>الأسماء وقوة الإشارة تبقى في جوالك فقط، والصفحة ما ترسل شيء لأي مكان.</small></p>
 </main>
 
 <script>
@@ -97,110 +112,87 @@ const seen=new Map();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const note=(t,k='')=>{$('note').className='msg '+k;$('note').textContent=t};
 
-function bars(r){
-  if(r==null)return '';
-  const n=r>-55?4:r>-67?3:r>-80?2:1;
-  return '<div class="bars" title="'+r+' dBm">'+[8,13,18,22].map((h,i)=>'<i class="'+(i<n?'f':'')+'" style="height:'+h+'px"></i>').join('')+'</div>';
+const MAKERS={76:'أبل',117:'سامسونج',911:'شاومي',2449:'شاومي',637:'هواوي',1576:'هواوي',6:'مايكروسوفت',224:'جوجل',301:'سوني',135:'جارمن',343:'أمازفت',1447:'أوبو',1452:'فيفو',1279:'ون بلس',2470:'ريلمي',741:'أنكر',87:'JBL',158:'بوز',1180:'لينوفو',196:'إل جي',1363:'Tile',1928:'هونر'};
+const CATS=[
+ {k:'phone',t:'📱 جوالات',re:/iphone|galaxy (s|a|z|note|m)|\bsm-[asgmnf]\d|redmi|poco|xiaomi \d|\bmi \d|huawei (p|mate|nova|y)\d|\bnova ?\d|honor (x|magic)?\d|oppo|reno ?\d|\bvivo\b|realme|pixel ?\d|oneplus|infinix|tecno|nokia|motorola|moto [gex]|\bphone\b|جوال/i,ap:[64,65]},
+ {k:'watch',t:'⌚ ساعات وأساور',re:/watch|band|fit ?\d|gt ?\d|amazfit|mi smart|fitbit|garmin|ساعة/i,ap:[192,193,194,195,196,197,1152,1153]},
+ {k:'audio',t:'🎧 سماعات',re:/buds|airpods|pods|earbud|headphone|headset|\bjbl\b|speaker|sound|beats|freebuds|freelace|\bwh-|\bwf-|soundcore|سماع/i,ap:[2369,2370,2371,2372,2373,2374,2375,2376,2377,2378,2379,2380,2381,2382,2383,2384,2385,2386,2387]},
+ {k:'pc',t:'💻 كمبيوترات وشاشات',re:/laptop|macbook|\bpc\b|desktop|\btv\b|bravia|chromecast|ipad|tab ?s?\d|matepad|pad ?\d/i,ap:[128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150]},
+ {k:'car',t:'🚗 سيارات',re:/\bcar\b|toyota|hyundai|kia|nissan|lexus|ford|chevrolet|gmc|mazda|honda|bmw|mercedes|audi|\bvw\b/i,ap:[2112,2113,2114]},
+ {k:'other',t:'📦 أجهزة ثانية'},
+];
+function catOf(d){
+  const n=d.name||'';
+  for(const c of CATS){if(!c.re)continue;if(d.ap!=null&&c.ap&&c.ap.includes(d.ap))return c.k;}
+  for(const c of CATS){if(c.re&&c.re.test(n))return c.k}
+  if(!n&&d.maker==='أبل')return 'phone';
+  return 'other';
 }
-function near(r){
-  if(r==null)return '';
-  return r>-55?'قريب جدا':r>-67?'قريب':r>-80?'متوسط':'بعيد';
-}
-function draw(){
-  const items=[...seen.values()].sort((a,b)=>(b.rssi??-999)-(a.rssi??-999));
-  $('list').innerHTML=items.length?items.map(d=>
-    '<li><span class="n">'+esc(label(d))+'</span>'+bars(d.rssi)+
-    '<span class="m">'+[d.name&&d.maker?d.maker+(d.model?' '+d.model:''):'',d.rssi!=null?near(d.rssi):'',d.battery!=null?'🔋 '+d.battery+'%':''].filter(Boolean).map(esc).join(' · ')+'</span></li>'
-  ).join(''):'<li class="empty" style="display:block">ما فيه أجهزة للحين. اضغط زر البحث.</li>';
-  const r=$('radar');r.querySelectorAll('.dot').forEach(e=>e.remove());
-  items.slice(0,8).forEach((d,i)=>{
-    const dist=d.rssi==null?.6:Math.min(.92,Math.max(.18,(-d.rssi-40)/60));
-    const a=(i*137+30)*Math.PI/180;
-    const e=document.createElement('span');e.className='dot';
-    e.style.left=(50+Math.cos(a)*dist*46)+'%';e.style.top=(50+Math.sin(a)*dist*46)+'%';
-    const b=document.createElement('b');b.textContent=label(d);e.appendChild(b);r.appendChild(e);
-  });
-}
-function add(id,o){seen.set(id,Object.assign(seen.get(id)||{},o));draw()}
-
-async function check(){
-  const inFrame=window.self!==window.top;
-  if(inFrame){$('block').hidden=false;note('هنا تقدر تشوف شكل الصفحة بس، والبحث يشتغل من الرابط الخارجي.','warn');$('pick').disabled=true;$('all').disabled=true;$('scan').disabled=true;return}
-  if(!bt){
-    note(inFrame?'المتصفح قافل البلوتوث داخل هذي الصفحة. افتح الرابط مباشرة في كروم.':
-      'متصفحك ما يدعم البلوتوث. افتح الصفحة في كروم على الأندرويد أو الكمبيوتر.','err');
-    $('pick').disabled=true;$('all').disabled=true;$('scan').disabled=true;return;
-  }
-  try{
-    const ok=await bt.getAvailability();
-    note(ok?'جاهز. شغّل البلوتوث والموقع في جوالك، واضغط زر البحث.':'البلوتوث مطفي أو مو موجود في هذا الجهاز. شغّله وارجع.',ok?'':'warn');
-  }catch(e){note('جاهز. اضغط زر البحث.')}
-  if(!bt.requestLEScan)$('scan').textContent='مسح مستمر (يحتاج تفعيل خيار في كروم)';
-}
-
-const MAKERS={76:'أبل',117:'سامسونج',911:'شاومي',637:'هواوي',6:'مايكروسوفت',224:'جوجل',301:'سوني',135:'جارمن',343:'Huami (أمازفت)',2449:'شاومي',1447:'أوبو',1452:'فيفو',1279:'ون بلس',89:'Nordic',741:'Anker',87:'هارمان (JBL)',158:'Bose',2470:'Realme',1180:'لينوفو',196:'إل جي',85:'Plantronics',1363:'Tile'};
-const OPT_SVC=['battery_service','device_information','generic_access'];
-const nameFilters=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789ابتثجحخدذرسشصضطظعغفقكلمنهويأإآ[(_-'].map(c=>({namePrefix:c}));
-const dec=new TextDecoder();
-async function readStr(svc,ch){try{const v=await (await svc.getCharacteristic(ch)).readValue();return dec.decode(v).replace(/\0/g,'').trim()}catch(e){return ''}}
 function makerOf(md){if(!md)return '';for(const k of md.keys())if(MAKERS[k])return MAKERS[k];return ''}
-function label(d){
-  if(d.name)return d.name;
-  if(d.model)return (d.maker?d.maker+' ':'')+d.model;
-  if(d.maker)return 'جهاز '+d.maker;
-  return 'جهاز بدون اسم';
+function label(d){return d.name||(d.maker?'جهاز '+d.maker:'جهاز بدون اسم')}
+function near(r){return r>-55?'قريب جدا':r>-67?'قريب':r>-80?'متوسط':'بعيد'}
+function bars(r){const n=r>-55?4:r>-67?3:r>-80?2:1;return '<div class="bars">'+[8,13,18,22].map((h,i)=>'<i class="'+(i<n?'f':'')+'" style="height:'+h+'px"></i>').join('')+'</div>'}
+
+let showNoName=true;
+function draw(){
+  const now=Date.now();
+  for(const [id,d] of seen)if(now-d.t>60000)seen.delete(id);
+  const items=[...seen.values()];
+  const by={};CATS.forEach(c=>by[c.k]=[]);
+  items.forEach(d=>by[catOf(d)].push(d));
+  $('total').textContent=items.length;
+  $('ph').textContent=by.phone.length+' جوال';
+  $('tabs').innerHTML=CATS.map(c=>'<a href="#g-'+c.k+'">'+c.t+' <b>'+by[c.k].length+'</b></a>').join('');
+  $('groups').innerHTML=CATS.map(c=>{
+    const l=by[c.k].sort((a,b)=>b.rssi-a.rssi);
+    return '<section id="g-'+c.k+'" class="'+(c.k==='phone'?'phones':'')+'"><h2>'+c.t+' <span>'+l.length+'</span></h2>'+
+      (l.length?'<ul>'+l.map(d=>'<li class="'+(now-d.t>15000?'old':'')+'"><span class="n">'+esc(label(d))+'</span>'+bars(d.rssi)+
+      '<span class="m">'+esc([d.name&&d.maker?d.maker:'',near(d.rssi),now-d.t>15000?'اختفى قبل شوي':''].filter(Boolean).join(' · '))+'</span></li>').join('')+'</ul>'
+      :'<p class="empty">'+(c.k==='phone'?'ما لقيت جوالات للحين. الجوال يطلع غالبا إذا صفحة البلوتوث مفتوحة فيه.':'ما فيه شيء هنا للحين.')+'</p>')+'</section>';
+  }).join('');
 }
 
-async function pick(all){
-  $('radar').classList.add('on');
-  try{
-    const opts=all?{acceptAllDevices:true}:{filters:nameFilters};
-    opts.optionalServices=OPT_SVC;opts.optionalManufacturerData=Object.keys(MAKERS).map(Number);
-    const dev=await bt.requestDevice(opts);
-    add(dev.id,{name:(dev.name||'').trim()});
-    note('لقيته: '+label(seen.get(dev.id))+'. اضغط الزر مرة ثانية عشان تضيف جهاز ثاني.');
-    if(dev.watchAdvertisements){
-      dev.addEventListener('advertisementreceived',ev=>{
-        const o={rssi:ev.rssi};const n=(dev.name||ev.name||'').trim();if(n)o.name=n;
-        const m=makerOf(ev.manufacturerData);if(m)o.maker=m;add(dev.id,o);
-      });
-      dev.watchAdvertisements().catch(()=>{});
-    }
-    if(dev.gatt){
-      note('أحاول أعرف اسم الجهاز وموديله…');
-      try{
-        const g=await dev.gatt.connect();
-        try{const s=await g.getPrimaryService('generic_access');const n=await readStr(s,'gap.device_name');if(n)add(dev.id,{name:n})}catch(e){}
-        try{const s=await g.getPrimaryService('device_information');
-          const mk=await readStr(s,'manufacturer_name_string'),md=await readStr(s,'model_number_string');
-          const o={};if(mk)o.maker=mk;if(md)o.model=md;add(dev.id,o)}catch(e){}
-        try{const c=await (await g.getPrimaryService('battery_service')).getCharacteristic('battery_level');
-          add(dev.id,{battery:(await c.readValue()).getUint8(0)})}catch(e){}
-      }catch(e){}finally{try{dev.gatt.connected&&dev.gatt.disconnect()}catch(e){}}
-      note('لقيته: '+label(seen.get(dev.id))+'. اضغط الزر مرة ثانية عشان تضيف جهاز ثاني.');
-    }
-  }catch(e){
-    if(e.name==='NotFoundError')note('سكّرت القائمة بدون ما تختار جهاز. إذا القائمة كانت فاضية، تأكد إن البلوتوث والموقع شغالين.','warn');
-    else if(e.name==='SecurityError')note('المتصفح منع البلوتوث هنا. افتح الرابط مباشرة في كروم مو من داخل تطبيق.','err');
-    else note('صار خطأ: '+e.message,'err');
-  }finally{$('radar').classList.remove('on')}
+let pending=false;
+function onAdv(ev){
+  const id=ev.device.id;const d=seen.get(id)||{};
+  const n=(ev.device.name||ev.name||'').trim();if(n)d.name=n;
+  const m=makerOf(ev.manufacturerData);if(m)d.maker=m;
+  if(ev.appearance!=null)d.ap=ev.appearance;
+  if(ev.rssi!=null)d.rssi=ev.rssi;else if(d.rssi==null)d.rssi=-90;
+  d.t=Date.now();seen.set(id,d);
+  if(!pending){pending=true;setTimeout(()=>{pending=false;draw()},700)}
 }
-$('pick').addEventListener('click',()=>pick(false));
-$('all').addEventListener('click',()=>pick(true));
 
-let scan=null;
-$('scan').addEventListener('click',async()=>{
-  if(!bt.requestLEScan){note('المسح المستمر مقفل في كروم. افتح chrome://flags وفعّل Experimental Web Platform features وأعد تشغيل كروم.','warn');return}
-  if(scan){scan.stop();scan=null;$('radar').classList.remove('on');$('scan').textContent='مسح مستمر بقوة الإشارة (تجريبي)';note('وقّفت المسح.');return}
+let scan=null,tick=null;
+async function start(){
   try{
-    bt.addEventListener('advertisementreceived',ev=>{const o={rssi:ev.rssi};const n=(ev.device.name||ev.name||'').trim();if(n)o.name=n;const m=makerOf(ev.manufacturerData);if(m)o.maker=m;add(ev.device.id,o)});
+    bt.addEventListener('advertisementreceived',onAdv);
     scan=await bt.requestLEScan({acceptAllAdvertisements:true,keepRepeatedDevices:true});
-    $('radar').classList.add('on');$('scan').textContent='⏹ وقّف المسح';
-    note('أمسح الحين. كل ما قرّبت من جهاز تزيد خطوط الإشارة.');
-  }catch(e){note('ما قدرت أبدأ المسح: '+e.message,'err')}
+    $('radar').classList.add('on');$('go').textContent='⏹ وقّف المسح';$('go').className='stop';
+    note('أمسح الحين. القائمة تتحدث لحالها، وكل ما قرّبت من جهاز تزيد خطوطه.');
+    tick=setInterval(draw,3000);
+  }catch(e){
+    bt.removeEventListener('advertisementreceived',onAdv);
+    if(e.name==='NotAllowedError')note('رفضت إذن البلوتوث. اضغط القفل جنب العنوان فوق وسمح بالأجهزة القريبة، وجرب مرة ثانية.','warn');
+    else note('ما قدرت أبدأ المسح: تأكد إن البلوتوث والموقع شغالين في جوالك. ('+e.message+')','err');
+  }
+}
+function stop(){
+  if(scan)scan.stop();scan=null;clearInterval(tick);bt.removeEventListener('advertisementreceived',onAdv);
+  $('radar').classList.remove('on');$('go').textContent='📡 ابدأ المسح';$('go').className='';
+  note('وقّفت المسح. الأجهزة اللي لقيتها باقية تحت.');
+}
+$('go').addEventListener('click',()=>scan?stop():start());
+$('cpy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText('chrome://flags/#enable-experimental-web-platform-features');$('cpy').textContent='✓ نسخته، الصقه في خانة العنوان'}
+  catch(e){$('cpy').textContent='انسخه بيدك من فوق'}
 });
 
-check();
+if(window.self!==window.top){note('افتح الصفحة من رابطها مباشرة في كروم عشان يشتغل المسح.','err');$('go').disabled=true}
+else if(!bt){note('متصفحك ما يدعم البلوتوث. افتح الصفحة في كروم على الأندرويد.','err');$('go').disabled=true}
+else if(!bt.requestLEScan){$('setup').hidden=false;$('go').disabled=true;note('المسح الحي مقفل في كروم. سوّ الخطوة اللي فوق مرة وحدة بس.','warn')}
+else note('جاهز. شغّل البلوتوث والموقع، واضغط «ابدأ المسح».');
+draw();
 }
 </script>
 </body>
