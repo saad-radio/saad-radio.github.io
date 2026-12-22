@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رادار الأجهزة القريبة</title>
+<meta name="claude:search" content="صفحة عربية تشبه الرادار تكشف أجهزة البلوتوث القريبة من الجوال عبر كروم. تضغط زر البحث فيفتح كروم قائمة الأجهزة القريبة، وتختار جهازا فيظهر اسمه وقوة إشارته وبطاريته إن توفرت. تصميم ليلي بلون تركوازي مع دائرة رادار متحركة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071a24;--pan:#0d2734;--ink:#e8f7f8;--mut:#8fb3bd;--ac:#2fd6c6;--hot:#ffb03b;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:16px 16px 48px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:4px 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0 0 14px}
+.radar{position:relative;width:min(58vw,230px,34vh);aspect-ratio:1;margin:6px auto 16px}
+.radar svg{width:100%;height:100%;display:block}
+.sweep{transform-origin:50% 50%;animation:spin 3s linear infinite;opacity:.25}
+.radar.on .sweep{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.sweep{animation:none}}
+.dot{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--hot);box-shadow:0 0 12px var(--hot)}
+.dot b{position:absolute;top:14px;right:50%;transform:translateX(50%);font-size:12px;white-space:nowrap;color:var(--ink);font-weight:600}
+.btns{display:grid;gap:10px}
+button{font:inherit;font-weight:800;font-size:18px;min-height:56px;border:0;border-radius:14px;background:var(--ac);color:#04221f;cursor:pointer;padding:10px 16px}
+button.two{background:transparent;color:var(--ac);border:2px solid var(--ac);font-size:16px;min-height:48px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45}
+.msg{background:var(--pan);border-radius:14px;padding:12px 14px;margin:14px 0;border-inline-start:4px solid var(--ac)}
+.msg.warn{border-color:var(--hot)}.msg.err{border-color:var(--bad)}
+h2{font-size:20px;margin:26px 0 8px}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+li{background:var(--pan);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+li .n{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+li .m{grid-column:1/-1;color:var(--mut);font-size:14px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:22px}
+.bars i{width:6px;background:#2a4b57;border-radius:2px}.bars i.f{background:var(--ac)}
+.empty{color:var(--mut);text-align:center;padding:14px}
+details{background:var(--pan);border-radius:14px;padding:12px 14px;margin-top:22px}
+summary{cursor:pointer;font-weight:800}
+details li{background:none;display:list-item;padding:2px 0}
+details ul{list-style:disc;padding-inline-start:20px;gap:4px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>رادار الأجهزة القريبة</h1>
+<p class="sub">اضغط الزر، وكروم يفتح لك قائمة أجهزة البلوتوث اللي حولك. اختر جهاز ويطلع لك هنا.</p>
+<div id="block" class="msg err" hidden>البلوتوث ما يشتغل داخل صفحات Claude. افتح رابط الصفحة الخارجي في كروم عشان يشتغل البحث.</div>
+
+<div class="radar" id="radar">
+<svg viewBox="0 0 200 200" aria-hidden="true">
+<defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#2fd6c6" stop-opacity=".18"/><stop offset="1" stop-color="#2fd6c6" stop-opacity=".02"/></radialGradient>
+<linearGradient id="s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2fd6c6" stop-opacity="0"/><stop offset="1" stop-color="#2fd6c6" stop-opacity=".55"/></linearGradient></defs>
+<circle cx="100" cy="100" r="98" fill="url(#g)" stroke="#2fd6c6" stroke-opacity=".5"/>
+<circle cx="100" cy="100" r="66" fill="none" stroke="#2fd6c6" stroke-opacity=".3"/>
+<circle cx="100" cy="100" r="33" fill="none" stroke="#2fd6c6" stroke-opacity=".3"/>
+<path d="M100 2V198M2 100H198" stroke="#2fd6c6" stroke-opacity=".2"/>
+<path class="sweep" d="M100 100 L198 100 A98 98 0 0 0 169 31 Z" fill="url(#s)"/>
+<circle cx="100" cy="100" r="5" fill="#2fd6c6"/>
+</svg>
+</div>
+
+<div class="btns">
+<button id="pick">📡 ابحث عن أجهزة قريبة</button>
+<button id="scan" class="two">مسح مستمر بقوة الإشارة (تجريبي)</button>
+</div>
+
+<div id="note" class="msg">جاري فحص جوالك…</div>
+
+<h2>الأجهزة اللي لقيتها</h2>
+<ul id="list"><li class="empty" style="display:block">ما فيه أجهزة للحين. اضغط زر البحث.</li></ul>
+
+<details>
+<summary>وش تقدر الصفحة تسويه ووش ما تقدر</summary>
+<ul>
+<li>تشتغل على كروم في الأندرويد أو الكمبيوتر. الآيفون ما يدعم البلوتوث في المتصفح.</li>
+<li>لازم البلوتوث والموقع (Location) يكونون شغالين في الجوال.</li>
+<li>كروم يعرض القائمة بنفسه، وأنت تختار الجهاز. الصفحة ما تقدر تشوف الأجهزة بدون ما تختارها، وهذا لحماية الخصوصية.</li>
+<li>ما تقدر أي صفحة إنترنت تكشف أجهزة شبكة الواي فاي أو أي شيء غير البلوتوث.</li>
+<li>الأجهزة اللي تطلع هي اللي البلوتوث حقها شغال ومفتوح للاقتران، مثل السماعات والساعات والسيارات.</li>
+<li>المسح المستمر يحتاج تفعيل خيار في كروم: افتح chrome://flags وابحث عن Experimental Web Platform features وفعّله.</li>
+</ul>
+</details>
+<p><small>الأسماء وقوة الإشارة تبقى في جوالك فقط، والصفحة ما ترسل شيء لأي مكان.</small></p>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const bt=navigator.bluetooth;
+const seen=new Map();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const note=(t,k='')=>{$('note').className='msg '+k;$('note').textContent=t};
+
+function bars(r){
+  if(r==null)return '';
+  const n=r>-55?4:r>-67?3:r>-80?2:1;
+  return '<div class="bars" title="'+r+' dBm">'+[8,13,18,22].map((h,i)=>'<i class="'+(i<n?'f':'')+'" style="height:'+h+'px"></i>').join('')+'</div>';
+}
+function near(r){
+  if(r==null)return '';
+  return r>-55?'قريب جدا':r>-67?'قريب':r>-80?'متوسط':'بعيد';
+}
+function draw(){
+  const items=[...seen.values()].sort((a,b)=>(b.rssi??-999)-(a.rssi??-999));
+  $('list').innerHTML=items.length?items.map(d=>
+    '<li><span class="n">'+esc(d.name||'جهاز بدون اسم')+'</span>'+bars(d.rssi)+
+    '<span class="m">'+[d.rssi!=null?near(d.rssi)+' ('+d.rssi+' dBm)':'',d.battery!=null?'🔋 '+d.battery+'%':'',d.info||''].filter(Boolean).map(esc).join(' · ')+'</span></li>'
+  ).join(''):'<li class="empty" style="display:block">ما فيه أجهزة للحين. اضغط زر البحث.</li>';
+  const r=$('radar');r.querySelectorAll('.dot').forEach(e=>e.remove());
+  items.slice(0,8).forEach((d,i)=>{
+    const dist=d.rssi==null?.6:Math.min(.92,Math.max(.18,(-d.rssi-40)/60));
+    const a=(i*137+30)*Math.PI/180;
+    const e=document.createElement('span');e.className='dot';
+    e.style.left=(50+Math.cos(a)*dist*46)+'%';e.style.top=(50+Math.sin(a)*dist*46)+'%';
+    const b=document.createElement('b');b.textContent=d.name||'بدون اسم';e.appendChild(b);r.appendChild(e);
+  });
+}
+function add(id,o){seen.set(id,Object.assign(seen.get(id)||{},o));draw()}
+
+async function check(){
+  const inFrame=window.self!==window.top;
+  if(inFrame){$('block').hidden=false;note('هنا تقدر تشوف شكل الصفحة بس، والبحث يشتغل من الرابط الخارجي.','warn');$('pick').disabled=true;$('scan').disabled=true;return}
+  if(!bt){
+    note(inFrame?'المتصفح قافل البلوتوث داخل هذي الصفحة. افتح الرابط مباشرة في كروم.':
+      'متصفحك ما يدعم البلوتوث. افتح الصفحة في كروم على الأندرويد أو الكمبيوتر.','err');
+    $('pick').disabled=true;$('scan').disabled=true;return;
+  }
+  try{
+    const ok=await bt.getAvailability();
+    note(ok?'جاهز. شغّل البلوتوث والموقع في جوالك، واضغط زر البحث.':'البلوتوث مطفي أو مو موجود في هذا الجهاز. شغّله وارجع.',ok?'':'warn');
+  }catch(e){note('جاهز. اضغط زر البحث.')}
+  if(!bt.requestLEScan)$('scan').textContent='مسح مستمر (يحتاج تفعيل خيار في كروم)';
+}
+
+$('pick').addEventListener('click',async()=>{
+  $('radar').classList.add('on');
+  try{
+    const dev=await bt.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+    add(dev.id,{name:dev.name,info:'اخترته من القائمة'});
+    note('لقيته: '+(dev.name||'جهاز بدون اسم')+'. اضغط الزر مرة ثانية عشان تضيف جهاز ثاني.');
+    if(dev.watchAdvertisements){
+      dev.addEventListener('advertisementreceived',ev=>add(dev.id,{rssi:ev.rssi,name:dev.name||ev.name}));
+      dev.watchAdvertisements().catch(()=>{});
+    }
+    if(dev.gatt){
+      try{
+        const s=await dev.gatt.connect();
+        const c=await (await s.getPrimaryService('battery_service')).getCharacteristic('battery_level');
+        add(dev.id,{battery:(await c.readValue()).getUint8(0)});
+      }catch(e){}finally{try{dev.gatt.connected&&dev.gatt.disconnect()}catch(e){}}
+    }
+  }catch(e){
+    if(e.name==='NotFoundError')note('سكّرت القائمة بدون ما تختار جهاز. إذا القائمة كانت فاضية، تأكد إن البلوتوث والموقع شغالين.','warn');
+    else if(e.name==='SecurityError')note('المتصفح منع البلوتوث هنا. افتح الرابط مباشرة في كروم مو من داخل تطبيق.','err');
+    else note('صار خطأ: '+e.message,'err');
+  }finally{$('radar').classList.remove('on')}
+});
+
+let scan=null;
+$('scan').addEventListener('click',async()=>{
+  if(!bt.requestLEScan){note('المسح المستمر مقفل في كروم. افتح chrome://flags وفعّل Experimental Web Platform features وأعد تشغيل كروم.','warn');return}
+  if(scan){scan.stop();scan=null;$('radar').classList.remove('on');$('scan').textContent='مسح مستمر بقوة الإشارة (تجريبي)';note('وقّفت المسح.');return}
+  try{
+    bt.addEventListener('advertisementreceived',ev=>add(ev.device.id,{name:ev.device.name||ev.name,rssi:ev.rssi}));
+    scan=await bt.requestLEScan({acceptAllAdvertisements:true});
+    $('radar').classList.add('on');$('scan').textContent='⏹ وقّف المسح';
+    note('أمسح الحين. كل ما قرّبت من جهاز تزيد خطوط الإشارة.');
+  }catch(e){note('ما قدرت أبدأ المسح: '+e.message,'err')}
+});
+
+check();
+}
+</script>
+</body>
+</html>
