@@ -998,12 +998,12 @@ function exFlow(){excLoad();const sw=(SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]),s
  const sum=need?'⏳ '+need+' يحتاج بديل':unsent?'📣 '+unsent+' رسالة ما انرسلت':(L.length||sw.length)?'✅ كله تمام':'ما فيه معتذرين';
  return '<div class="cd lead" id="exc"'+(need||unsent?' data-hot="1"':'')+' data-sum="'+esc(sum)+'"><h2>🙏 المعتذرين</h2>'+(EXR?(R.map(x=>x[1]).join('')||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+
   (other?'<h3 style="margin-top:12px">🔄 تبديلات ثانية</h3>'+other:'')+'<p class="fx" style="margin-top:8px">التبديل يطلع في الجدول والمستودع أول ما ينضغط، ويوصل الطالب الجديد تنبيه إذا مفعّله.</p></div>'}
-{const _excH=excH;excH=function(){if(!window.B4ON||me!=LEAD||as)return _excH();return exFlow()}}
+{const _excH=excH;excH=function(){if(!window.B3ON||me!=LEAD||as)return _excH();return exFlow()}}
 
 /* طي البطاقات في كل الموقع (سيف بس) */
 function b28Get(){try{return JSON.parse(localStorage.getItem('b28')||'{}')}catch(e){return {}}}
 function b28Pv(c){if(c.dataset.sum)return c.dataset.sum;let t='';for(const x of c.children){if(x.tagName=='H2'||x.classList.contains('b28t'))continue;t+=' '+(x.textContent||'');if(t.length>80)break}t=t.replace('السلام عليكم ورحمة الله وبركاته 🌹','').replace(/🛑|🔴/g,'').replace(/\s+/g,' ').trim();return t.length>46?t.slice(0,46)+'…':t}
-function b28Apply(){const on=window.B4ON&&me==LEAD&&!as;document.body.classList.toggle('b18v',!!on);if(!on)return false;document.body.classList.remove('b18');const a=document.getElementById('app');if(!a)return true;
+function b28Apply(){const on=window.B3ON&&me==LEAD&&!as;document.body.classList.toggle('b18v',!!on);if(!on)return false;document.body.classList.remove('b18');const a=document.getElementById('app');if(!a)return true;
  const C=[...a.querySelectorAll('.cd')].filter(c=>c.querySelector(':scope>h2')&&!c.closest('.ovr'));const many=C.length>1,o=b28Get();
  C.forEach((c,i)=>{const h=c.querySelector(':scope>h2');if(!h.dataset.k){h.dataset.k=b18K(h);const s=document.createElement('span');s.className='b28i';h.appendChild(s);const p=document.createElement('span');p.className='b28p';h.appendChild(p)}
   c.classList.toggle('b28f',many);if(!many){c.classList.remove('b18c');return}const hot=c.hasAttribute('data-hot'),v=o[h.dataset.k];const fold=v?v=='c':!(hot||i==0);c.classList.toggle('b18c',fold);c.classList.toggle('b18h',hot);

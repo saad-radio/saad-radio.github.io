@@ -971,6 +971,49 @@ function sgRecent(k){const l=SWX||[];const t=today();for(const z of l){if(z.k!=k
 function sgBad(k,d,j){if(!window.B3ON||me!=LEAD||as)return '';verLoad();swExl();if(VER&&VER.x){const nk=nz(k).replace(/\s+/g,''),nn=nz((byK[k]||{}).n||'').replace(/\s+/g,'');if(VER.x.has(nk)||VER.x.has(nn))return 'مستبعد في المستودع'}const v=sgKind(d,j);if(v&&VER&&!VER[v].has(nz(k).replace(/\s+/g,'')))return v=='q'?'ما نجح في اختبار القرآن':'ما نجح في اختبار الشعر';if(sgRecent(k))return 'اعتذر خلال الأسبوع';return ''}
 function sgNote(d,j){if(!window.B3ON||me!=LEAD||as)return '';const v=sgKind(d,j);if(!v)return '';if(!VER)return '<p class="fx">⏳ أجيب الناجحين في اختبار '+(v=='q'?'القرآن':'الشعر')+'…</p>';const free=[...VER[v]].map(x=>P.find(p=>nz(p.k)==x)).filter(p=>p&&!wk(p.k)&&!sgRecent(p.k));return free.length?'<p class="fx">✅ لـ'+(v=='q'?'القرآن':'الشعر')+' أقترح بس اللي نجحوا في اختبار المستودع.</p>':'<p class="fx" style="color:var(--rd)">⚠️ ما فيه أحد ناجح في اختبار '+(v=='q'?'القرآن':'الشعر')+' وفاضي هالأسبوع. تقدر تدوّر على أي طالب بنفسك.</p>'}
 
+/* ===== b28 (تجريبية، سيف بس): الاعتذار خطوة بخطوة + طي البطاقات ===== */
+function exMsg2(s){return 'السلام عليكم ورحمة الله وبركاته 🌹\n\n🔄 تبديل في إذاعة '+swDay(s[0])+'\n\n'+PE(s[0],s[1])+' فقرة '+PN(s[0],s[1])+'\n❌ '+exName(s[2])+'\n✅ '+exName(s[3])+'\n\nبالتوفيق 💪🌟'}
+function exCands(dd,j,k,to){sbkLoad();verLoad();if(!(VER&&VER.x&&VER.x.size))return null;const busy=new Set((D.a[dd]||[]).filter(Boolean)),o=[];const add=x=>{if(o.length<4&&x&&byK[x]&&x!=k&&x!=LEAD&&!busy.has(x)&&!o.includes(x)&&!sgBad(x,dd,j))o.push(x)};
+ add(to);sugL(dd,j).forEach(z=>add(z[0]));P.filter(p=>!wk(p.k)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).forEach(p=>add(p.k));return o}
+function exStep(n,t,ok,on){return '<span class="exs'+(ok?' ok':on?' on':'')+'">'+(ok?'✅':n)+' '+t+'</span>'}
+function exFlow(){excLoad();const sw=(SWL||[]).filter(s=>byK[s[2]]&&byK[s[3]]),sent=exSent(),sid=s=>s[0]+'|'+s[1]+'|'+s[3],used=new Set();
+ let L=[];if(EXR){const seen={};EXR.slice(1).forEach(r=>{if(!/أعتذر|اعتذ/.test(r[3]||''))return;const id=exKey(r[2])+'|'+(r[4]||'')+'|'+(r[5]||'');seen[id]=r});L=Object.values(seen)}
+ let need=0,unsent=0;const R=L.map(r=>{const k=exFind(r[2])||exKey(r[2]),day=String(r[4]||'').trim();const s=sw.find(z=>z[2]==k&&swDay(z[0])==day);if(s)used.add(sid(s));
+  let dd=-1,j=-1;if(!s)for(let d=0;d<5;d++)if(swDay(d)==day){dd=d;j=(D.a[d]||[]).indexOf(k)}
+  const gone=!s&&(dd<0||j<0||addD(D.wk,dd)<today()),done=gone||(s&&sent[sid(s)]);if(!s&&!gone)need++;else if(s&&!sent[sid(s)])unsent++;
+  const nm=esc(exName(k)||r[2]),head='<b>🙏 '+nm+'</b> <small class="fx">· '+esc(day)+(r[5]?' · '+esc(r[5]):'')+'</small>';
+  const st='<div class="exsr">'+exStep('١','اعتذر',1)+exStep('٢','البديل',!!s,!s&&!gone)+exStep('٣','الرسالة',s&&sent[sid(s)],!!s&&!sent[sid(s)])+'</div>';
+  let b=(r[6]?'<div>📝 '+esc(r[6])+'</div>':'');
+  if(gone)b+='<div class="fx">هالإذاعة راحت أو ما لقيت مكانه بالجدول</div>';
+  else if(!s){const to=exFind(r[7]),C=exCands(dd,j,k,to);
+   b+='<div class="exh">٢ · اختر البديل لفقرة '+esc(PN(dd,j))+'</div>'+(r[7]?'<div class="fx">💡 هو اقترح: '+esc(r[7])+(to&&to!=k&&sgBad(to,dd,j)?' (ما يصلح: '+sgBad(to,dd,j)+')':'')+'</div>':'')+sgNote(dd,j)+
+    (C===null?'<div class="fx">⏳ أجيب المقترحين من المستودع…</div>':C.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">'+C.map((x,i)=>'<button class="b'+(i==0?' p':'')+'" type="button" data-d="'+dd+'" data-j="'+j+'" data-sk="'+esc(x)+'" onclick="exSwap(this)">🔄 '+esc(byK[x].s)+(SBK&&SBK.has(x)?' 🔔':'')+(x==to?' 💡':'')+'</button>').join('')+'</div>':'<div class="fx">ما لقيت بديل يصلح، دوّر بنفسك 👇</div>')+
+    '<button class="b gh" type="button" style="margin-top:6px" onclick="b4Swap('+dd+','+j+')">🔎 طالب ثاني</button>'}
+  else{const m=exMsg2(s),ok=sent[sid(s)];b+='<div>✅ انبدل بـ <b>'+esc(exName(s[3]))+'</b></div>'+(ok?'<div class="fx">✅ أرسلت رسالة التبديل للقروب</div>':'<div class="exh">٣ · أرسل رسالة التبديل للقروب</div><div class="exm">'+esc(m)+'</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="b p" type="button" data-t="'+esc(m)+'" onclick="exCopy(this)">📋 انسخ الرسالة</button><button class="b" type="button" onclick="exMark(\''+esc(sid(s))+'\')">📨 أرسلتها</button></div>')}
+  const inner=st+b;return [done?1:0,done?'<details class="exf dn"><summary>'+head+(s?' ← '+esc(byK[s[3]].s):'')+'</summary>'+inner+'</details>':'<div class="exf">'+head+inner+'</div>']});
+ R.sort((a,b)=>a[0]-b[0]);
+ const other=sw.filter(s=>!used.has(sid(s))).map(s=>{const m=exMsg2(s),ok=sent[sid(s)];if(!ok)unsent++;const head='<b>🔄 '+esc(exName(s[2]))+' ← '+esc(exName(s[3]))+'</b> <small class="fx">· '+esc(swDay(s[0]))+' · '+esc(PN(s[0],s[1]))+'</small>';
+  const inner=ok?'<div class="fx">✅ أرسلتها للقروب</div>':'<div class="exm">'+esc(m)+'</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="b p" type="button" data-t="'+esc(m)+'" onclick="exCopy(this)">📋 انسخ الرسالة</button><button class="b" type="button" onclick="exMark(\''+esc(sid(s))+'\')">📨 أرسلتها</button></div>';
+  return ok?'<details class="exf dn"><summary>'+head+'</summary>'+inner+'</details>':'<div class="exf">'+head+inner+'</div>'}).join('');
+ const sum=need?'⏳ '+need+' يحتاج بديل':unsent?'📣 '+unsent+' رسالة ما انرسلت':(L.length||sw.length)?'✅ كله تمام':'ما فيه معتذرين';
+ return '<div class="cd lead" id="exc"'+(need||unsent?' data-hot="1"':'')+' data-sum="'+esc(sum)+'"><h2>🙏 المعتذرين</h2>'+(EXR?(R.map(x=>x[1]).join('')||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+
+  (other?'<h3 style="margin-top:12px">🔄 تبديلات ثانية</h3>'+other:'')+'<p class="fx" style="margin-top:8px">التبديل يطلع في الجدول والمستودع أول ما ينضغط، ويوصل الطالب الجديد تنبيه إذا مفعّله.</p></div>'}
+{const _excH=excH;excH=function(){if(!window.B3ON||me!=LEAD||as)return _excH();return exFlow()}}
+
+/* طي البطاقات في كل الموقع (سيف بس) */
+function b28Get(){try{return JSON.parse(localStorage.getItem('b28')||'{}')}catch(e){return {}}}
+function b28Pv(c){if(c.dataset.sum)return c.dataset.sum;let t='';for(const x of c.children){if(x.tagName=='H2'||x.classList.contains('b28t'))continue;t+=' '+(x.textContent||'');if(t.length>80)break}t=t.replace('السلام عليكم ورحمة الله وبركاته 🌹','').replace(/🛑|🔴/g,'').replace(/\s+/g,' ').trim();return t.length>46?t.slice(0,46)+'…':t}
+function b28Apply(){const on=window.B3ON&&me==LEAD&&!as;document.body.classList.toggle('b18v',!!on);if(!on)return false;document.body.classList.remove('b18');const a=document.getElementById('app');if(!a)return true;
+ const C=[...a.querySelectorAll('.cd')].filter(c=>c.querySelector(':scope>h2')&&!c.closest('.ovr'));const many=C.length>1,o=b28Get();
+ C.forEach((c,i)=>{const h=c.querySelector(':scope>h2');if(!h.dataset.k){h.dataset.k=b18K(h);const s=document.createElement('span');s.className='b28i';h.appendChild(s);const p=document.createElement('span');p.className='b28p';h.appendChild(p)}
+  c.classList.toggle('b28f',many);if(!many){c.classList.remove('b18c');return}const hot=c.hasAttribute('data-hot'),v=o[h.dataset.k];const fold=v?v=='c':!(hot||i==0);c.classList.toggle('b18c',fold);c.classList.toggle('b18h',hot);
+  h.querySelector('.b28i').textContent=fold?'افتح ▾':'اطوِ ▴';h.querySelector('.b28p').textContent=fold?b28Pv(c):''});
+ let t=a.querySelector('.b28t');if(C.length>2){if(!t){t=document.createElement('div');t.className='b28t';t.innerHTML='<button type="button" class="b gh" data-b28a="o">▾ افتح الكل</button><button type="button" class="b gh" data-b28a="c">▴ اطوِ الكل</button>';C[0].parentNode.insertBefore(t,C[0])}}else if(t)t.remove();return true}
+{const _a=b18Apply;b18Apply=function(){if(b28Apply())return;_a()}}
+(function(){const st=document.createElement('style');st.textContent='.b18v #app .cd.b28f>h2{cursor:pointer;user-select:none}.b18v #app .cd.b28f.b18c>:not(h2){display:none!important}.b18v #app .cd.b28f.b18c>h2{margin-bottom:0}.b18v #app .cd.b28f.b18c{padding-top:12px;padding-bottom:12px}.b18v #app .cd:not(.b28f) .b28i,.b18v #app .cd:not(.b28f) .b28p{display:none}.b18v .b28i{float:left;font-size:.62em;font-weight:600;background:var(--ln,#e6e6e6);border-radius:999px;padding:3px 10px;margin-top:3px}.b18v .b28p{display:block;clear:both;font-size:.7em;font-weight:400;opacity:.72;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b18v .b28p:empty{display:none}.b18v #app .cd.b28f.b18h{border-inline-start:4px solid var(--rd,#c62828)}.b28t{display:flex;gap:8px;justify-content:center;margin:0 0 10px}.b28t .b{padding:5px 12px;min-height:0;font-size:.85em}.exf{padding:10px;margin:8px 0;border:1px solid var(--ln);border-radius:14px}.exf.dn{opacity:.75}.exf summary{cursor:pointer}.exsr{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.exs{font-size:.78em;padding:3px 8px;border-radius:999px;background:var(--ln,#eee);opacity:.6}.exs.on{opacity:1;background:#fff3cd;color:#8a5a00;font-weight:600}.exs.ok{opacity:1;background:#e3f4ea;color:#1a6b3a}.exh{font-weight:600;margin-top:8px}.exm{white-space:pre-line;line-height:1.7;background:var(--ln,#f3f3f3);border-radius:10px;padding:8px;margin-top:6px;font-size:.92em}';document.head.appendChild(st)})();
+document.addEventListener('click',e=>{if(!document.body.classList.contains('b18v'))return;const t=e.target.closest&&e.target.closest('[data-b28a]');const o=b28Get();if(t){document.querySelectorAll('#app .cd.b28f>h2').forEach(h=>{if(h.dataset.k)o[h.dataset.k]=t.dataset.b28a});try{localStorage.setItem('b28',JSON.stringify(o))}catch(x){}b18Apply();return}
+ const h=e.target.closest&&e.target.closest('#app .cd.b28f>h2');if(!h||e.target.closest('button,a,input,select,textarea,label'))return;o[h.dataset.k]=h.parentNode.classList.contains('b18c')?'o':'c';try{localStorage.setItem('b28',JSON.stringify(o))}catch(x){}b18Apply()});
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
