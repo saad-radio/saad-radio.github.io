@@ -207,6 +207,17 @@ html.mnav body{padding-bottom:80px}
 .lsb.l2::-webkit-scrollbar{display:none}
 .lsb.l2 button{padding:6px 11px;font-size:13px;background:transparent;flex:0 0 auto}
 .lsb.l2 button.on{background:var(--ac,var(--pr));border-color:var(--ac,var(--pr));color:#fff}
+.chat .chbox{height:55vh;max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px;margin-bottom:8px}
+.chm{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:8px 10px;max-width:86%;align-self:flex-start}
+.chm.mine{align-self:flex-end;background:rgba(20,150,130,.12)}
+.chm.lead{border-color:#e0b300;background:rgba(224,179,0,.12)}
+.chn{font-size:12px;font-weight:800;opacity:.85;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chn small{font-weight:400;opacity:.7}
+.chx2{font-size:15px;line-height:1.6;word-break:break-word;white-space:normal}
+.chx{border:0;background:transparent;cursor:pointer;font-size:13px;padding:0 2px}
+.chform{display:flex;gap:6px;align-items:flex-end}
+.chform textarea{flex:1;border-radius:12px;border:1px solid var(--ln);padding:8px 10px;font:inherit;resize:none;background:var(--cd);color:var(--ink)}
+.chs{display:inline-block;background:rgba(224,179,0,.15);border-radius:10px;padding:2px 8px;margin:2px}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -315,7 +326,7 @@ function leader(){
  '<h3>📬 ردود الطلاب</h3><div id="inb">'+inbH()+'</div>'+(typeof nlH=='function'?'<h3>🔐 الأسماء المحجوزة</h3><div id="nlb">'+nlH()+'</div>':'')+
  '<h3>👀 شوف كأنك طالب</h3><p class="fx">اختر أي طالب وتشوف صفحته مثل ما يشوفها، بدون ما ينقفل اسمه أو ينحسب له رد.</p><input id="lq" type="search" placeholder="دوّر على طالب…" value="'+esc(lq)+'" autocomplete="off"><div class="nl ll">'+L.map(p=>{const n=wk(p.k),h=(D.hc||{})[p.k]||0;return '<button data-as="'+esc(p.k)+'"><span>'+esc(p.n)+'</span><small>'+(n?'🎙️ '+n+' هالأسبوع':'😴 ما عنده')+' · ⭐ '+h+' مشاركة'+((D.nt[p.k]||[]).length?' · 📝':'')+'</small></button>'}).join('')+'</div>'+
  (top.length?'<h3>🌟 نجوم المشاركة</h3>'+top.map((p,i)=>'<div class="sl"><span>'+md[i]+' '+esc(p.s)+'</span><span>'+D.hc[p.k]+' مشاركة</span></div>').join(''):'')+
- (empty.length?'<h3>🕳️ خانات فاضية هالأسبوع</h3>'+empty.map(([d,j])=>{const s=sugL(d,j)[0];return '<div class="sl"><span>'+esc(DN[d]+' · '+PE(d,j)+' '+PN(d,j))+'</span><span>'+(s?'💡 '+esc((byK[s[0]]||{s:s[1]}).s):'—')+'</span></div>'}).join(''):'')+
+ (empty.length?'<h3>🕳️ خانات فاضية هالأسبوع</h3>'+empty.map(([d,j])=>{const s=sugL(d,j).filter(a=>!(typeof sgBad=='function'&&sgBad(a[0],d,j)))[0];return '<div class="sl"><span>'+esc(DN[d]+' · '+PE(d,j)+' '+PN(d,j))+'</span><span>'+(s?'💡 '+esc((byK[s[0]]||{s:s[1]}).s):'—')+'</span></div>'}).join(''):'')+
  '<details><summary>😴 ما عندهم إذاعة هالأسبوع ('+free.length+')</summary><p class="fx">'+free.map(p=>esc(p.s)).join('، ')+'</p></details>'+
  '<p class="fx" style="margin-top:10px">📬 اعتذار أي طالب يوصلك تنبيه على جوالك ويطلع هنا وفي موقع إدارة الإذاعة. وتبي تعدّل ملاحظة طالب؟ قلّي وأعدّلها لك.</p></div>';
 }
@@ -577,11 +588,11 @@ const swDay=d=>DN[d]+' '+fmt(addD(D.wk,d));
 let SWX=null,SWXt=0;function swExl(){if(Date.now()-SWXt<300000)return;SWXt=Date.now();hubPost('/h/exl').then(j=>{if(j._s==200&&j.l){SWX=j.l;try{draw()}catch(e){}}}).catch(()=>{})}
 function swExc(k,d){const l=SWX||(INB&&INB.l)||[];const x=l.find(z=>z.k==k&&z.d==swDay(d)&&!z.t);return x?x.a:''}
 function swSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)continue;(D.a[d]||[]).forEach((k,j)=>{if(k)o.push([d,j,k])})}return o}
-function swAuto(d,busy,sg){if(me!=LEAD||!window.B3ON)return '';sbkLoad();const ex=new Set(sg);const L=P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&!ex.has(p.k)&&!wk(p.k)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).slice(0,6);if(!L.length)return '';
+function swAuto(d,busy,sg,j){if(me!=LEAD||!window.B3ON)return '';sbkLoad();const ex=new Set(sg);const L=P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&!ex.has(p.k)&&!wk(p.k)&&!sgBad(p.k,d,j)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).slice(0,6);if(!L.length)return '';
  return '<p class="fx" style="margin-top:6px">🤖 ما عندهم إذاعة هالأسبوع'+(SBK?'، واللي تنبيهاتهم شغالة أول':'')+':</p>'+L.map(p=>'<button class="b gh" data-swt="'+esc(p.k)+'" style="margin:3px">'+esc(p.s)+(SBK&&SBK.has(p.k)?' 🔔':'')+' · '+((D.hc||{})[p.k]||0)+' مشاركة</button>').join('')}
-function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=sugL(d,j).map(z=>z[0]).filter(k=>!busy.has(k));
+function swCand(){if(!SWS)return '';const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const sg=sugL(d,j).map(z=>z[0]).filter(k=>!busy.has(k)&&!sgBad(k,d,j));
  const w=SWQ.trim()?nz(SWQ).split(/\s+/):[];const L=w.length?P.filter(p=>!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).map(p=>p.k).slice(0,12):sg;
- return (w.length?'':'<p class="fx">💡 مقترحين لهالفقرة (أو دوّر على أي طالب):</p>')+(L.length?L.map(k=>'<button class="b gh" data-swt="'+esc(k)+'" style="margin:3px">'+esc(byK[k].s)+(wk(k)?' · عنده '+wk(k):'')+'</button>').join(''):(w.length?'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>':''))+(w.length?'':swAuto(d,busy,sg))}
+ return (w.length?'':(sgNote(d,j)+'<p class="fx">💡 مقترحين لهالفقرة (أو دوّر على أي طالب):</p>'))+(L.length?L.map(k=>'<button class="b gh" data-swt="'+esc(k)+'" style="margin:3px">'+esc(byK[k].s)+(wk(k)?' · عنده '+wk(k):'')+(sgBad(k,d,j)?' ⚠️ '+sgBad(k,d,j):'')+'</button>').join(''):(w.length?'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>':''))+(w.length?'':swAuto(d,busy,sg,j))}
 function swH(){if((me!=LEAD&&me!=SUP)||as)return '';const S=swSlots();const mine=SWL.filter(s=>byK[s[3]]);
  return '<div class="cd lead"><h2>🔄 تبديل طالب</h2><p class="fx">اختر الفقرة، وبعدها البديل، ويوصله تنبيه على طول ويطلع له في صفحته.</p>'+
  '<select id="swS" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ln);font:inherit"><option value="">اختر الفقرة…</option>'+S.map(([d,j,k])=>{const e=swExc(k,d);return '<option value="'+d+'|'+j+'"'+(SWS==d+'|'+j?' selected':'')+'>'+(e=='أعتذر'?'🙏 ':'')+esc(swDay(d)+' · '+PN(d,j)+' · '+byK[k].s)+'</option>'}).join('')+'</select>'+
@@ -626,7 +637,7 @@ function excH(){if((me!=LEAD&&me!=SUP)||as)return '';excLoad();const isS=me==SUP
  const rows=L.map(r=>{const k=exFind(r[2])||exKey(r[2]),day=String(r[4]||'').trim();const s=sw.find(z=>z[2]==k&&swDay(z[0])==day);
   let act='';if(s)act='<br>✅ انبدل بـ <b>'+esc(exName(s[3]))+'</b>';else{let dd=-1,j=-1;for(let d=0;d<5;d++)if(swDay(d)==day){dd=d;j=(D.a[d]||[]).indexOf(k)}
    const to=exFind(r[7]);if(dd<0||j<0)act='<br><small class="fx">هالإذاعة راحت أو ما لقيت مكانه بالجدول</small>';
-   else act='<br><span style="color:var(--rd)">⏳ لسه ما انبدل</span>'+(to&&to!=k?'<br><button class="b p" type="button" data-d="'+dd+'" data-j="'+j+'" data-sk="'+esc(to)+'" onclick="exSwap(this)" style="margin-top:4px">🔄 بدّله بـ '+esc(exName(to))+'</button>':'<br><small class="fx">بدّله من «🔄 تبديل طالب» فوق</small>')}
+   else act='<br><span style="color:var(--rd)">⏳ لسه ما انبدل</span>'+(to&&to!=k&&sgBad(to,dd,j)?'<br><small class="fx">💡 البديل اللي اقترحه ('+esc(exName(to))+') ما يصلح: '+sgBad(to,dd,j)+'. بدّله من «تبديل طالب».</small>':'')+(to&&to!=k&&!sgBad(to,dd,j)?'<br><button class="b p" type="button" data-d="'+dd+'" data-j="'+j+'" data-sk="'+esc(to)+'" onclick="exSwap(this)" style="margin-top:4px">🔄 بدّله بـ '+esc(exName(to))+'</button>':'<br><small class="fx">بدّله من «🔄 تبديل طالب» فوق</small>')}
   return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)"><b>🙏 '+esc(r[2])+'</b><br><small>'+esc(r[4]||'')+' · '+esc(r[5]||'')+'</small>'+(r[6]?'<br>📝 '+esc(r[6]):'')+(r[7]?'<br>💡 اقترح: '+esc(r[7]):'')+act+'</div>'}).join('');
  const msgs=sw.map(s=>{const m=msg(s),ok=sent[sid(s)];return '<div style="padding:8px 0;border-bottom:1px dashed var(--ln)'+(ok?';opacity:.6':'')+'"><div style="line-height:1.8">'+esc(m)+'</div><div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button class="b" type="button" data-t="'+esc(m)+'" onclick="exCopy(this)">📋 انسخ الرسالة</button>'+(ok?'<span class="fx" style="align-self:center">✅ أرسلتها للقروب</span>':'<button class="b p" type="button" onclick="exMark(\''+esc(sid(s))+'\')">📨 أرسلتها</button>')+'</div></div>'}).join('');
  return '<div class="cd lead" id="exc"><h2>🙏 المعتذرين</h2>'+(EXR?(rows||'<p class="fx">ما فيه أحد معتذر 👌</p>'):'<p class="fx">⏳ أجيب الاعتذارات…</p>')+(isS?'<p class="fx" style="margin-top:8px">أي تبديل تسويه يوصل سيف تنبيه 🔔</p></div>':
@@ -884,8 +895,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 let FES='',FEQ='',FEB=false;
 function feSlots(){const t=today(),o=[];for(let d=0;d<5;d++){if(addD(D.wk,d)<t)continue;(D.a[d]||[]).forEach((k,j)=>{if(!k&&!(D.ovw==D.wk&&((D.keep||{})[d]||[]).includes(j)))o.push([d,j])})}return o}
 function feCand(){if(!FES)return '';const[d,j]=FES.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const w=FEQ.trim()?nz(FEQ).split(/\s+/):[];
- const L=w.length?P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).slice(0,12):P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&!wk(p.k)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).slice(0,8);
- return (w.length?'':'<p class="fx">🤖 ما عندهم إذاعة هالأسبوع'+(SBK?'، واللي تنبيهاتهم شغالة أول':'')+' (أو دوّر على أي طالب):</p>')+(L.length?L.map(p=>'<button type="button" class="b gh" data-fet="'+esc(p.k)+'" style="margin:3px">'+esc(p.s)+(SBK&&SBK.has(p.k)?' 🔔':'')+(wk(p.k)?' · عنده '+wk(p.k):'')+'</button>').join(''):'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>')}
+ const L=w.length?P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&w.every(x=>nz(p.n).includes(x))).slice(0,12):P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&!wk(p.k)&&!sgBad(p.k,d,j)).sort((a,b)=>(SBK?(SBK.has(b.k)?1:0)-(SBK.has(a.k)?1:0):0)||((D.hc||{})[a.k]||0)-((D.hc||{})[b.k]||0)).slice(0,8);
+ return (w.length?'':sgNote(d,j)+'<p class="fx">🤖 ما عندهم إذاعة هالأسبوع'+(SBK?'، واللي تنبيهاتهم شغالة أول':'')+' (أو دوّر على أي طالب):</p>')+(L.length?L.map(p=>'<button type="button" class="b gh" data-fet="'+esc(p.k)+'" style="margin:3px">'+esc(p.s)+(SBK&&SBK.has(p.k)?' 🔔':'')+(wk(p.k)?' · عنده '+wk(p.k):'')+'</button>').join(''):'<p class="fx">ما لقيت أحد، جرّب اسم ثاني.</p>')}
 function feH(){if(me!=LEAD||as||!window.B3ON)return '';sbkLoad();const S=feSlots();let h='<div class="cd lead"><h2>🕳️ عبّي الخانات الفاضية</h2>';
  if(!S.length)return h+'<p class="fx">✅ ما فيه خانات فاضية في اللي باقي من هالأسبوع.</p></div>';
  return h+'<p class="fx">اضغط «عبّها» واختر الطالب، ويوصله تنبيه «صار عندك إذاعة» إذا تنبيهاته شغالة.</p>'+S.map(([d,j])=>{const v=d+'|'+j,on=FES==v;return '<div class="sl"><span>'+esc(swDay(d)+' · '+PE(d,j)+' '+PN(d,j))+'</span><button type="button" class="b '+(on?'':'a ')+'sm" data-fes="'+v+'" style="white-space:nowrap">'+(on?'✖️ سكّر':'➕ عبّها')+'</button></div>'+(on?'<input id="feQ" type="search" placeholder="🔎 دوّر على طالب…" value="'+esc(FEQ)+'" autocomplete="off" style="margin-top:6px"><div id="feC" style="margin:6px 0 8px">'+feCand()+'</div>':'')}).join('')+'</div>'}
@@ -920,6 +931,46 @@ const _ldGo=ldGo;
 ldGo=function(t){if(!window.B4ON)return _ldGo(t);if(!ldSubOn()||!document.querySelector('[data-lsub]'))return false;for(const k in LDK)if(t.includes(k)){const g=LDMAP[k],c=LDK[k];if(g==LSUB&&ldsGet(g)==c)return false;LSUB=g;ls('radioLsub',g);ls('radioLds_'+g,c);draw();setTimeout(()=>{const a=document.getElementById('app');if(a)a.scrollIntoView({behavior:'smooth',block:'start'})},80);return true}return false};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lds]');if(!b)return;const[g,c]=b.dataset.lds.split('|');ls('radioLds_'+g,c);try{draw()}catch(x){}});
 
+/* ===== الشات (تجريبي، B4) ===== */
+let CH={m:[],last:0,ban:0,mute:0,r:0,e:'',ld:0,busy:0},CHt=0,CHi=null;
+function chPost(p,x){return fetch(PUSH+p,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({k:me,d:devId()},x||{}))}).then(r=>r.json().catch(()=>({})).then(j=>(j._s=r.status,j)))}
+function chTime(t){const d=new Date(t);return d.toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'})}
+function chMsg(m){const lead=CH.r==2;return '<div class="chm'+(m.me?' mine':'')+(m.r==2?' lead':'')+'" data-chi="'+m.i+'"><div class="chn">'+esc(m.n)+(m.r==1?' ⭐':'')+' <small>'+chTime(m.t)+'</small>'+(lead&&!m.me?' <button type="button" class="chx" data-chdel="'+m.i+'" title="احذف">🗑️</button><button type="button" class="chx" data-chban="'+m.i+'" title="وقّف الكتابة">🚫</button><button type="button" class="chx" data-chsup="'+m.i+'" title="خلّه مشرف">⭐</button>':(lead?' <button type="button" class="chx" data-chdel="'+m.i+'" title="احذف">🗑️</button>':''))+'</div><div class="chx2">'+esc(m.x).replace(/\n/g,'<br>')+'</div></div>'}
+function chPaint(){const el=document.getElementById('chm');if(!el)return;const atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<60;
+ el.innerHTML=CH.e?'<p class="fx">⚠️ '+esc(CH.e)+'</p>':(!CH.ld?'<p class="fx">⏳ أجيب الرسائل…</p>':(CH.m.length?CH.m.map(chMsg).join(''):'<p class="fx">ما فيه رسائل للحين، اكتب أول رسالة 👋</p>'));
+ if(atEnd||!CH.seen){el.scrollTop=el.scrollHeight;CH.seen=1}
+ const shut=CH.ban||(CH.mode=='sup'&&CH.r<1);const f=document.getElementById('chf');if(f)f.style.display=shut?'none':'';const b=document.getElementById('chb');if(b){b.style.display=shut?'':'none';b.textContent=CH.ban?'🚫 الكتابة موقفة عندك. كلّم المشرف.':'📢 الكتابة الحين للمشرفين بس.'}
+ const lc=document.getElementById('chlc');if(lc){lc.style.display=CH.r==2?'':'none';if(CH.r==2)lc.innerHTML='<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="b sm '+(CH.mode=='sup'?'p':'gh')+'" data-chmode="'+(CH.mode=='sup'?'all':'sup')+'">'+(CH.mode=='sup'?'🔒 الكتابة للمشرفين بس (اضغط تفتحها للكل)':'💬 الكل يكتب (اضغط تخليها للمشرفين بس)')+'</button></div><p class="fx" style="margin:6px 0 0">⭐ المشرفين: '+((CH.sups||[]).length?CH.sups.map(k=>'<span class="chs">'+esc((byK[k]||{}).s||k)+' <button type="button" class="chx" data-chunsup="'+esc(k)+'" title="شيله">✖</button></span>').join(' '):'ما فيه، اضغط ⭐ جنب رسالة أي طالب')+'</p>'}
+ const mu=document.getElementById('chmu');if(mu)mu.textContent=CH.mute?'🔕 تنبيهات الشات مقفلة':'🔔 تنبيهات الشات شغّالة'}
+function chLoad(){if(!PUSH||CH.busy)return;CH.busy=1;chPost('/c/l',{a:CH.last}).then(j=>{CH.busy=0;if(j._s!=200){CH.e=j.e=='nodb'?'الشات لسه ما تفعّل في السيرفر.':(j._s==403?'لازم تختار اسمك أول عشان تدخل الشات.':'السيرفر ما رد الحين، أحاول بعد شوي.');CH.ld=1;chPaint();return}CH.e='';CH.ld=1;CH.ban=j.ban;CH.mute=j.mute;CH.r=j.r;CH.mode=j.mode||'all';CH.sups=j.sups||[];
+ if(j.gone&&j.gone.length){const g=new Set(j.gone);CH.m=CH.m.filter(m=>!g.has(m.i))}
+ const seen=new Set(CH.m.map(m=>m.i));for(const m of j.m||[])if(!seen.has(m.i))CH.m.push(m);CH.m=CH.m.slice(-150);if(CH.m.length)CH.last=Math.max(CH.last,CH.m[CH.m.length-1].i);chPaint()}).catch(()=>{CH.busy=0;CH.e='السيرفر ما رد الحين، أحاول بعد شوي.';CH.ld=1;chPaint()})}
+function chTick(){const on=typeof SEC!='undefined'&&SEC=='chat'&&document.getElementById('chm');if(!on){clearInterval(CHi);CHi=null;return}if(!document.hidden)chLoad()}
+function chatH(){setTimeout(()=>{chPaint();chLoad();if(CH.foc){const t=document.getElementById('cht');if(t){t.focus();try{t.setSelectionRange(t.value.length,t.value.length)}catch(e){}}}if(!CHi)CHi=setInterval(chTick,12000)},0);
+ return '<div class="cd chat"><div id="chlc" style="display:none;margin-bottom:8px"></div><div id="chm" class="chbox"></div>'+
+ '<div id="chb" class="fx" style="display:none">🚫 الكتابة موقفة عندك. كلّم المشرف.</div>'+
+ '<form id="chf" class="chform"><textarea id="cht" maxlength="300" rows="2" placeholder="اكتب رسالتك…">'+esc(CH.draft||'')+'</textarea><button class="b p" type="submit">إرسال</button></form>'+
+ '<div class="row" style="justify-content:space-between;margin-top:6px"><button type="button" class="b gh sm" id="chmu" data-chmu="1">🔔</button><small class="fx">٣٠٠ حرف بالكثير · رسائل محترمة بس 🙏</small></div></div>'}
+document.addEventListener('submit',e=>{if(e.target.id!='chf')return;e.preventDefault();const t=document.getElementById('cht'),x=(t.value||'').trim();if(!x)return;const bt=e.target.querySelector('button');bt.disabled=true;
+ chPost('/c/s',{x}).then(j=>{bt.disabled=false;if(j.ok){t.value='';CH.draft='';chLoad()}else typeof toast=='function'&&toast(j.e=='wait'?'⏳ شوي شوي، استنى دقيقة':j.e=='ban'?'🚫 الكتابة موقفة عندك':j.e=='closed'?'📢 الكتابة الحين للمشرفين بس':j.e=='long'?'الرسالة طويلة':'⚠️ ما انرسلت، جرّب مرة ثانية')}).catch(()=>{bt.disabled=false;typeof toast=='function'&&toast('⚠️ ما انرسلت، جرّب مرة ثانية')})});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-chdel],[data-chban],[data-chmu],[data-chsup],[data-chunsup],[data-chmode]');if(!t)return;
+ if(t.dataset.chmode){chPost('/c/mode',{v:t.dataset.chmode}).then(j=>{if(j.ok){CH.mode=j.mode;chPaint()}});return}
+ if(t.dataset.chunsup){const k=t.dataset.chunsup;chPost('/c/sup',{to:k,on:0}).then(j=>{if(j.ok){CH.sups=CH.sups.filter(x=>x!=k);chPaint()}});return}
+ if(t.dataset.chsup){chPost('/c/who',{i:+t.dataset.chsup}).then(j=>{if(!j.k)return;const nm=(byK[j.k]||{}).s||'الطالب';if(CH.sups.includes(j.k))return typeof toast=='function'&&toast('⭐ '+nm+' مشرف من قبل');if(!confirm('تخلّي '+nm+' مشرف في الشات؟'))return;chPost('/c/sup',{to:j.k,on:1}).then(r=>{if(r.ok){CH.sups.push(j.k);chPaint();typeof toast=='function'&&toast('⭐ صار '+nm+' مشرف')}})});return}
+ if(t.dataset.chmu){chPost('/c/mute',{on:CH.mute?0:1}).then(j=>{if(j.ok){CH.mute=CH.mute?0:1;chPaint()}});return}
+ if(t.dataset.chdel){const i=+t.dataset.chdel;chPost('/c/del',{i}).then(j=>{if(j.ok){CH.m=CH.m.filter(m=>m.i!=i);chPaint()}});return}
+ if(t.dataset.chban){const i=+t.dataset.chban;chPost('/c/who',{i}).then(j=>{if(!j.k)return;const nm=(byK[j.k]||{}).s||'الطالب';if(!confirm('توقّف '+nm+' عن الكتابة في الشات؟'))return;chPost('/c/ban',{to:j.k,on:1}).then(r=>{if(r.ok&&typeof toast=='function')toast('🚫 وقّفت '+nm)})})}});
+
+document.addEventListener('input',e=>{if(e.target.id=='cht')CH.draft=e.target.value});document.addEventListener('focusin',e=>{if(e.target.id=='cht')CH.foc=1});document.addEventListener('focusout',e=>{if(e.target.id=='cht')CH.foc=0});
+
+/* -- شروط البديل (B4، لسيف بس): القرآن والشعر من الناجحين في المستودع بس، واللي اعتذر قريب (٧ أيام) ما ينقترح -- */
+let VER=null,VERt=0;
+function verLoad(){if(Date.now()-VERt<300000)return;VERt=Date.now();Promise.all(['radio/quran','radio/poem','radio/excluded'].map(p=>hubPost('/h/dbg',{p}).then(j=>j._s==200&&j.v?(j.v.q||j.v.x):null))).then(([q,po,xb])=>{if(!q&&!po&&!xb)return;const S=o=>new Set(Object.keys(o||{}).filter(k=>o[k]==1).map(k=>nz(k).replace(/\s+/g,'')));VER={q:S(q),p:S(po),x:new Set(Object.keys(xb||{}).map(k=>nz(k).replace(/\s+/g,'')))};try{draw()}catch(e){}}).catch(()=>{})}
+function sgKind(d,j){const n=String(typeof PN=='function'?PN(d,j):'');return /القرآن/.test(n)?'q':/شعر/.test(n)?'p':''}
+function sgRecent(k){const l=SWX||[];const t=today();for(const z of l){if(z.k!=k||z.t||z.a=='جاهز')continue;const m=String(z.d||'').match(/(\d+)\/(\d+)/);if(!m)continue;const y=+D.wk.slice(0,4),dt=new Date(Date.UTC(+m[2]<+D.wk.slice(5,7)-6?y+1:y,+m[2]-1,+m[1])).toISOString().slice(0,10);if(dt>=addD(t,-7))return true}return false}
+function sgBad(k,d,j){if(!window.B3ON||me!=LEAD||as)return '';verLoad();swExl();if(VER&&VER.x){const nk=nz(k).replace(/\s+/g,''),nn=nz((byK[k]||{}).n||'').replace(/\s+/g,'');if(VER.x.has(nk)||VER.x.has(nn))return 'مستبعد في المستودع'}const v=sgKind(d,j);if(v&&VER&&!VER[v].has(nz(k).replace(/\s+/g,'')))return v=='q'?'ما نجح في اختبار القرآن':'ما نجح في اختبار الشعر';if(sgRecent(k))return 'اعتذر خلال الأسبوع';return ''}
+function sgNote(d,j){if(!window.B3ON||me!=LEAD||as)return '';const v=sgKind(d,j);if(!v)return '';if(!VER)return '<p class="fx">⏳ أجيب الناجحين في اختبار '+(v=='q'?'القرآن':'الشعر')+'…</p>';const free=[...VER[v]].map(x=>P.find(p=>nz(p.k)==x)).filter(p=>p&&!wk(p.k)&&!sgRecent(p.k));return free.length?'<p class="fx">✅ لـ'+(v=='q'?'القرآن':'الشعر')+' أقترح بس اللي نجحوا في اختبار المستودع.</p>':'<p class="fx" style="color:var(--rd)">⚠️ ما فيه أحد ناجح في اختبار '+(v=='q'?'القرآن':'الشعر')+' وفاضي هالأسبوع. تقدر تدوّر على أي طالب بنفسك.</p>'}
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
@@ -927,7 +978,7 @@ function grpOn(){return me==LEAD&&!as&&!!window.B3ON}
 const SGRP={find:'stu',np:'stu',rate:'stats',rep:'stats'};
 function secGrp(c){return grpOn()?SGRP[c]||'':''}
 function grpBar(c){const g=secGrp(c)||c;const S=g=='stu'?[['stu','👥','كل الطلاب'],['find','🔎','طالب'],['np','🙋','بدون اسم']]:[['stats','📊','الأرقام'],['rate','⭐','التقييم'],['rep','📝','التقرير']];return '<div class="lsb">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'">'+s[1]+' '+s[2]+'</button>').join('')+'</div>'}
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}a.push(['week','🗓️','الجدول']);return grpOn()?a.filter(x=>!SGRP[x[0]]):a}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}if(window.B4ON&&window.CHATON&&me&&!as)a.push(['chat','💬','الشات']);a.push(['week','🗓️','الجدول']);return grpOn()?a.filter(x=>!SGRP[x[0]]):a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
 function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c||secGrp(c)==s[0]?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c||secGrp(c)==s[0]?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
@@ -936,6 +987,7 @@ function secBody(c,L){
  if(c=='lead'&&typeof ldSubOn=='function'&&ldSubOn())return ldBar()+ldBody();
  if(c=='lead')return todoH()+mtH()+nxH()+attH()+leader()+swH()+feH()+sgLead()+excH()+sgSup()+hubPend()+qkH();
  if(c=='repo')return hubRepo();
+ if(c=='chat'&&typeof chatH=='function')return secHd('💬','شات الإذاعة')+chatH();
  if(c=='msgs')return secHd('📋','كل الرسائل الجاهزة للقروب')+msgsH();
  if(c=='stats')return (grpOn()?grpBar('stats'):'')+secHd('📊','إحصائيات الأسبوع')+statsH();
  if(c=='rep')return (grpOn()?grpBar('rep'):'')+secHd('📝','تقرير الأسبوع للأستاذ')+repH();
