@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>إذاعتي 🎙️</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b8a80">
@@ -271,7 +273,7 @@ const LEAD='سيفمحمدالسيف';const cur=()=>as||me;const SUP='عليال
 function mine(){const t=today();return (D.sc[cur()]||[]).map(x=>({d:x[0],j:x[1],dt:addD(D.wk,x[0])})).filter(x=>x.dt>=t).sort((a,b)=>a.dt<b.dt?-1:1)}
 function sugL(d,j){return ((D.sug||{})[d+'-'+j]||[]).filter(a=>a&&byK[a[0]]&&!wk(a[0]))}
 function sug(x){const L=sugL(x.d,x.j);const z=L.find(a=>a[0]!=cur());return z?z[1]:''}
-function wping(x,ans,why,tst){try{if(typeof PUSH=='undefined'||!PUSH||!x)return;fetch(PUSH+'/exc',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:cur(),a:ans,d:DN[x.d]+' '+fmt(x.dt),p:PE(x.d,x.j)+' '+PN(x.d,x.j),w:why||'',x:ans=='جاهز'?'':((byK[sug(x)]||{}).s||sug(x)||''),t:tst?1:0,src:me})}).catch(()=>{})}catch(e){}}
+function wping(x,ans,why,tst){try{if(typeof PUSH=='undefined'||!PUSH||!x)return;fetch(PUSH+'/exc',{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:cur(),d:(typeof devId=='function'?devId():''),a:ans,d:DN[x.d]+' '+fmt(x.dt),p:PE(x.d,x.j)+' '+PN(x.d,x.j),w:why||'',x:ans=='جاهز'?'':((byK[sug(x)]||{}).s||sug(x)||''),t:tst?1:0,src:me})}).catch(()=>{})}catch(e){}}
 let INB=null;function ago(t){const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'الحين':m<60?'قبل '+m+' د':m<1440?'قبل '+Math.round(m/60)+' س':'قبل '+Math.round(m/1440)+' يوم'}
 function inbH(){if(!INB)return '<p class="fx">⏳ أجيب آخر الردود…</p>';if(INB.e=='ntf')return '<p class="fx">🔔 فعّل التنبيهات من بطاقة 🔔 فوق، وبعدها توصلك الاعتذارات على جوالك وتطلع هنا.</p>';if(INB.e)return '<p class="fx">⚠️ ما قدرت أجيب الردود الحين، أحاول بعد شوي.</p>';const L=INB.l||[];if(!L.length)return '<p class="fx">📭 ما وصل رد من الطلاب للحين. أول ما أحد يعتذر يجيك تنبيه على جوالك ويطلع هنا.</p>';const R=L.filter(x=>!x.t),na=R.filter(x=>x.a!='جاهز').length;return '<p class="fx">🙏 اعتذارات: '+na+' · ✅ جاهزين: '+(R.length-na)+'</p>'+L.slice(0,15).map(x=>'<div class="ib'+(x.a!='جاهز'?' ex':'')+'"><div><b>'+(x.t?'🧪 ':'')+(x.a=='جاهز'?'✅ ':'🙏 ')+esc(x.s||x.n)+'</b> <small>'+esc(x.p)+' · '+esc(x.d)+'</small>'+(x.w?'<div class="ibw">📝 '+esc(x.w)+'</div>':'')+(x.x?'<div class="ibw">💡 بديل: '+esc(x.x)+'</div>':'')+'</div><small class="ago">'+ago(x.at)+(x.t?'<br>تجربة':'')+'</small></div>').join('')}
 function tping(u){if(!u)return;try{fetch(u,{mode:'no-cors',cache:'no-store'}).catch(()=>{new Image().src=u})}catch(e){new Image().src=u}}
