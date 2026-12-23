@@ -1014,6 +1014,62 @@ function b28Apply(){const on=window.B3ON&&me==LEAD&&!as;document.body.classList.
 document.addEventListener('click',e=>{if(!document.body.classList.contains('b18v'))return;const t=e.target.closest&&e.target.closest('[data-b28a]');const o=b28Get();if(t){document.querySelectorAll('#app .cd.b28f>h2').forEach(h=>{if(h.dataset.k)o[h.dataset.k]=t.dataset.b28a});try{localStorage.setItem('b28',JSON.stringify(o))}catch(x){}b18Apply();return}
  const h=e.target.closest&&e.target.closest('#app .cd.b28f>h2');if(!h||e.target.closest('button,a,input,select,textarea,label'))return;o[h.dataset.k]=h.parentNode.classList.contains('b18c')?'o':'c';try{localStorage.setItem('b28',JSON.stringify(o))}catch(x){}b18Apply()});
 
+/* ===== b29 (تجريبية): «أبي أشارك» + «بطاقة إنجاز» ===== */
+const WNP=['أي فقرة'].concat(D.sg),WNE=['🙋'].concat(D.em);
+function wnMine(){try{return JSON.parse(ls('radioWant')||'null')}catch(e){return null}}
+let WNT=null,WNS=false;
+function wnTest(p){return /القرآن/.test(p)?'q':/شعر/.test(p)?'o':''}
+function wnForm(pv){const w=WNT||{p:'',s:0,q:0,o:0},C=(on,a,l)=>'<button type="button" class="b'+(on?' p':' gh')+'" data-wn="'+a+'" style="margin:3px;padding:6px 12px;min-height:0">'+l+'</button>';
+ const t=wnTest(w.p);return '<p class="fx" style="margin:0 0 6px">قول لنا وش تحب، ونحطك في الإذاعة الجاية أو بديل إذا أحد اعتذر.</p>'+
+ '<div class="exh">❤️ وش الفقرة اللي تحبها؟</div><div>'+WNP.map((p,i)=>C(w.p==p,'p|'+i,WNE[i]+' '+p)).join('')+'</div>'+
+ (t?'<p class="fx" style="margin:6px 0 0">📌 '+(t=='q'?'القرآن الكريم':'الشعر')+' تحتاج اختبار قبل، علّم تحت إنك تبي تختبر.</p>':'')+
+ '<div class="exh">🔄 البديل</div><div>'+C(w.s,'s','🔄 جاهز أكون بديل إذا أحد اعتذر')+'</div>'+
+ '<div class="exh">🧪 أبي أختبر في</div><div>'+C(w.q,'q','📖 القرآن الكريم')+C(w.o,'o','✍️ الشعر')+'</div>'+
+ '<div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="b p" data-wn="go"'+(w.p||w.s||w.q||w.o?'':' disabled')+'>'+(WNS?'⏳ أرسل…':'📨 أرسل للمشرف')+'</button></div>'+(pv?'<p class="fx" style="text-align:center">👀 هذي معاينة، ما ينرسل منها شي.</p>':'')}
+function wnSum(w){return [(w.p?'❤️ '+w.p:''),(w.s?'🔄 جاهز أكون بديل':''),((w.q||w.o)?'🧪 أبي أختبر في '+[w.q?'القرآن':'',w.o?'الشعر':''].filter(Boolean).join(' و'):'')].filter(Boolean)}
+function wantH(){if(!window.B4ON||!me||(me==LEAD&&!as))return '';const k=cur();if(!k||!byK[k])return '';const pv=!!as,m=pv?null:wnMine();
+ const body=(m&&!WNT)?'<p>✅ وصل طلبك للمشرف'+(m.at?' <small class="fx">· '+esc(ago(m.at))+'</small>':'')+'</p>'+wnSum(m).map(x=>'<div>'+esc(x)+'</div>').join('')+'<p class="fx">المشرف يشوف طلبك وقت توزيع الإذاعة والتبديل.</p><div class="row" style="justify-content:center"><button type="button" class="b gh" data-wn="ed">✏️ عدّل طلبك</button></div>':wnForm(pv);
+ return '<div class="cd" id="wnt"><h2>🙋 أبي أشارك</h2>'+body+'</div>'}
+function wnSend(){const k=cur(),w=WNT;if(!k||!byK[k]||!w||as||!FORM)return;const why=[w.s?'🔄 جاهز أكون بديل':'',(w.q||w.o)?'🧪 أبي أختبر: '+[w.q?'القرآن':'',w.o?'الشعر':''].filter(Boolean).join('، '):''].filter(Boolean).join(' · ');
+ const q={'96273656':k,'2147193761':byK[k].n,'2094289085':'أبي أشارك','270700273':'','963969651':w.p||'','1082933260':why,'594146581':''};
+ WNS=true;try{draw()}catch(e){}tping('https://docs.google.com/forms/d/e/'+FORM+'/formResponse?'+Object.keys(q).map(x=>'entry.'+x+'='+encodeURIComponent(q[x])).join('&')+'&submit=Submit');
+ setTimeout(()=>{ls('radioWant',JSON.stringify(Object.assign({},w,{at:Date.now()})));WNT=null;WNS=false;try{draw()}catch(e){}},900)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wn]');if(!b)return;const a=b.dataset.wn;if(a=='ed'){WNT=Object.assign({p:'',s:0,q:0,o:0},wnMine()||{});delete WNT.at}else{WNT=WNT||{p:'',s:0,q:0,o:0};
+ if(a.startsWith('p|')){const p=WNP[+a.slice(2)];WNT.p=WNT.p==p?'':p;const t=wnTest(WNT.p);if(t)WNT[t]=1}else if(a=='s'||a=='q'||a=='o')WNT[a]=WNT[a]?0:1;else if(a=='go'){if(b.closest('.ov'))return;wnSend();return}}
+ if(b.closest('.ov')){const h=b.closest('.sh');if(h)h.innerHTML=wnPrev();return}try{draw()}catch(x){}});
+/* سيف: قائمة اللي يبون يشاركون */
+function wnList(){if(!EXR)return null;const o={};EXR.slice(1).forEach(r=>{if(!/أبي أشارك/.test(r[3]||''))return;const k=byK[r[1]]?r[1]:exFind(r[2]);if(!k||!byK[k])return;const why=String(r[6]||'');const m=why.match(/أختبر:([^·]*)/),t=m?m[1]:'';o[k]={k,p:String(r[5]||'').trim(),s:/بديل/.test(why),q:/القرآن/.test(t),o:/الشعر/.test(t),at:r[0]}});return Object.values(o)}
+function wnFits(w,dd,j){return w.s||(w.p&&w.p!='أي فقرة'&&PN(dd,j).includes(w.p.replace('الكريم','').trim()))||(w.p=='أي فقرة')}
+function wnPrev(){WNT=WNT||{p:'حديث',s:1,q:0,o:0};return '<h2>👀 كذا يشوفها الطالب في «إذاعتي»</h2><div class="cd"><h2>🙋 أبي أشارك</h2>'+wnForm(1)+'</div><div class="row"><button class="b a" type="button" onclick="WNT=null;ovr(\'\')">تمام</button></div>'}
+function wantLead(){if(!window.B4ON||me!=LEAD||as)return '';excLoad();verLoad();const L=wnList();const tst=(k,v)=>VER&&VER[v]&&VER[v].has(nz(k).replace(/\s+/g,''));
+ const rows=(L||[]).map(w=>'<div class="sl"><span><b>'+esc(byK[w.k].s)+'</b><br><small class="fx">'+[w.p?'❤️ '+esc(w.p):'',w.s?'🔄 جاهز بديل':'',w.q?(tst(w.k,'q')?'📖 ناجح قرآن ✅':'🧪 يبي يختبر قرآن'):'',w.o?(tst(w.k,'p')?'✍️ ناجح شعر ✅':'🧪 يبي يختبر شعر'):''].filter(Boolean).join(' · ')+'</small></span><span class="fx" style="white-space:nowrap">'+(wk(w.k)?'عنده '+wk(w.k)+' هالأسبوع':'فاضي')+'</span></div>').join('');
+ const n=(L||[]).length;return '<div class="cd lead" id="wnl" data-sum="'+(n?n+' طالب':'ما فيه طلبات')+'"><h2>🙋 يبون يشاركون</h2>'+(L===null?'<p class="fx">⏳ أجيب الطلبات…</p>':rows||'<p class="fx">ما وصل طلب للحين.</p>')+
+  '<p class="fx" style="margin-top:8px">يطلعون لك بعلامة 🙋 وقت التبديل. طلب الاختبار ما يحسبه ناجح، لازم تعلّمه أنت في المستودع.</p><div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><button class="b gh" type="button" onclick="WNT=null;ovr(wnPrev())">👀 شكل «أبي أشارك» عند الطالب</button><button class="b gh" type="button" onclick="achPrev()">🏅 شكل بطاقة الإنجاز</button></div></div>'}
+if(typeof LDC=='object'&&LDC.s)LDC.s.push(['wnl','🙋','يبون يشاركون',()=>wantLead()]);
+/* البدلاء: اللي طلبوا أول وعليهم 🙋 */
+{const _c=exCands;exCands=function(dd,j,k,to){if(!window.B4ON)return _c(dd,j,k,to);const L=wnList()||[];const W=L.filter(w=>wnFits(w,dd,j)).map(w=>w.k);const busy=new Set((D.a[dd]||[]).filter(Boolean));const pre=W.filter(x=>x!=k&&x!=LEAD&&!busy.has(x)&&!sgBad(x,dd,j));const base=_c(dd,j,k,to);if(base===null)return null;const o=[];if(to&&base.includes(to))o.push(to);pre.forEach(x=>{if(o.length<4&&!o.includes(x))o.push(x)});base.forEach(x=>{if(o.length<4&&!o.includes(x))o.push(x)});return o}}
+{const _s=swCand;swCand=function(){const h=_s();if(!window.B4ON||me!=LEAD||as||!SWS||SWQ.trim())return h;const[d,j]=SWS.split('|').map(Number);const busy=new Set((D.a[d]||[]).filter(Boolean));const W=(wnList()||[]).filter(w=>wnFits(w,d,j)&&!busy.has(w.k)&&w.k!=LEAD&&!sgBad(w.k,d,j));if(!W.length)return h;
+ return '<p class="fx">🙋 طلبوا يشاركون ويصلحون لهالفقرة:</p>'+W.slice(0,6).map(w=>'<button class="b gh" data-swt="'+esc(w.k)+'" style="margin:3px">🙋 '+esc(byK[w.k].s)+(wk(w.k)?' · عنده '+wk(w.k):'')+'</button>').join('')+h}}
+/* بطاقة إنجاز للطالب بعد إذاعته (بس إذا تحضّر ✅) */
+let ACH={},ACHt={};
+function achLoad(dt){if(ACHt[dt]||!PUSH)return;ACHt[dt]=1;fetch(PUSH+'/att1',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:cur(),d:devId(),dt})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&'v' in j){ACH[dt]=j.v;try{draw()}catch(e){}}}).catch(()=>{})}
+function achSaved(){try{return JSON.parse(ls('radioAch')||'[]')}catch(e){return []}}
+function achCardH(nm,part,em,day){return '<div class="achc"><div class="ach1">🏅 بطاقة إنجاز</div><div class="ach2">إذاعة مدرسة سعد ابن الحارث</div><div class="ach3">يشكر فريقُ الإذاعة الطالبَ</div><div class="ach4">'+esc(nm)+'</div><div class="ach3">'+(/^الطالب/.test(part)?'على مشاركته المميزة':'على تقديمه فقرة «'+esc(part)+'» '+esc(em))+'<br>في إذاعة يوم '+esc(day)+'</div><div class="ach5">بارك الله فيك، وإلى مزيدٍ من التميّز 🌟</div></div>'}
+function achList(){const k=cur(),out=achSaved().filter(a=>a.k==k);if(!k||!byK[k]||as)return out;const t=today(),h=new Date(Date.now()+3*36e5).getUTCHours();
+ for(let d=0;d<5;d++){const dt=addD(D.wk,d);if(dt>t||(dt==t&&h<8))continue;const j=(D.a[d]||[]).indexOf(k);if(j<0)continue;if(out.some(a=>a.dt==dt&&a.j==j))continue;achLoad(dt);if(ACH[dt]===1){const a={k,dt,j,n:byK[k].n,p:PN(d,j),e:PE(d,j),day:swDay(d)};out.push(a);const s=achSaved();s.push(a);ls('radioAch',JSON.stringify(s.slice(-30)))}}
+ return out.sort((a,b)=>a.dt<b.dt?1:-1)}
+function achH(){if(!window.B4ON||!me||me==LEAD||as)return '';const L=achList();if(!L.length)return '';const a=L[0];
+ return '<div class="cd" id="ach"><h2>🏅 بطاقة إنجازك</h2>'+achCardH(a.n,a.p,a.e,a.day)+'<div class="row" style="gap:6px;justify-content:center;margin-top:8px"><button class="b p" type="button" data-ach="'+L.indexOf(a)+'">📥 احفظ أو شارك الصورة</button></div>'+(L.length>1?'<p class="fx" style="text-align:center">عندك '+L.length+' بطاقات إنجاز 🌟</p>':'')+'</div>'}
+function achPng(a){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');if(!x)return null;const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#0b8a80');g.addColorStop(1,'#064e48');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ x.strokeStyle='#ffb703';x.lineWidth=14;x.strokeRect(50,50,980,1250);x.fillStyle='#fff';x.textAlign='center';x.direction='rtl';const F='Tahoma, "Segoe UI", system-ui, sans-serif',T=(s,y,z,w,col)=>{x.font=(w||'')+' '+z+'px '+F;x.fillStyle=col||'#fff';x.fillText(s,540,y)};
+ T('🏅',300,150);T('بطاقة إنجاز',420,90,'bold','#ffb703');T('إذاعة مدرسة سعد ابن الحارث',510,48);T('يشكر فريقُ الإذاعة الطالبَ',650,52);
+ let z=96;x.font='bold '+z+'px '+F;while(x.measureText(a.n).width>900&&z>48){z-=6;x.font='bold '+z+'px '+F}T(a.n,790,z,'bold');T(/^الطالب/.test(a.p)?'على مشاركته المميزة':'على تقديمه فقرة «'+a.p+'» '+a.e,920,54);T('في إذاعة يوم '+a.day,1000,54);T('بارك الله فيك، وإلى مزيدٍ من التميّز 🌟',1160,46,'','#ffe08a');return c}
+function achSave(a){const c=achPng(a);if(!c)return;c.toBlob(b=>{if(!b)return;const f=new File([b],'بطاقة-إنجاز.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'بطاقة إنجاز'}).catch(()=>{})}else{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='بطاقة-إنجاز.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}},'image/png')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ach]');if(!b)return;const v=b.dataset.ach;if(v=='pv'){achSave(ACHPV);return}const L=achList();if(L[+v])achSave(L[+v])});
+let ACHPV={n:'اسم الطالب',p:'حديث',e:'📜',day:'الخميس 24/12'};
+function achPrev(){ovr('<h2>🏅 كذا تطلع للطالب بعد إذاعته</h2><p class="fx">تطلع بس للي علّمته «✅ حضر» في تحضير الصبح، وما تطلع للي انبدل أو غاب.</p>'+achCardH(ACHPV.n,ACHPV.p,ACHPV.e,ACHPV.day)+'<div class="row" style="gap:6px;margin-top:8px"><button class="b" type="button" data-ach="pv">📥 جرّب حفظ الصورة</button><button class="b a" type="button" onclick="ovr(\'\')">تمام</button></div>')}
+(function(){const st=document.createElement('style');st.textContent='.achc{background:linear-gradient(160deg,#0b8a80,#064e48);color:#fff;border:4px solid #ffb703;border-radius:18px;padding:18px 12px;text-align:center;line-height:1.7}.ach1{font-size:1.5em;font-weight:800;color:#ffb703}.ach2{opacity:.9;font-size:.9em}.ach3{margin-top:8px}.ach4{font-size:1.6em;font-weight:800;margin-top:4px}.ach5{margin-top:12px;color:#ffe08a}';document.head.appendChild(st)})();
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
@@ -1041,7 +1097,7 @@ function secBody(c,L){
  if(c=='mic')return secHd('🎤','تدرّب على فقرتك بالمايك')+studio();
  if(c=='play')return secHd('🎮','العب واجمع نقاط')+'<div id="game"></div>';
  if(c=='week')return week()+wkMsgH()+tips()+rules();
- return reminder()+(as?'':ntf())+notes();
+ return (window.B4ON&&typeof achH=='function'?achH():'')+reminder()+(as?'':ntf())+notes()+(window.B4ON&&typeof wantH=='function'?wantH():'');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sec]');if(!b)return;const n=b.dataset.sec;if(n==SEC&&$('app').firstChild)return;
  try{if(n!='mic'&&typeof ST!='undefined'&&ST.m=='rec')stStop()}catch(x){}
