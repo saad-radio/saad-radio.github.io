@@ -37,7 +37,7 @@ main{max-width:560px;margin:0 auto;padding:6px 14px 110px}
 .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--pr2);color:var(--pr);font-weight:600}
 .pill.ok{background:var(--okb);color:var(--ok)}.pill.no{background:var(--nob);color:var(--no)}.pill.wa{background:var(--wab);color:var(--wa)}
 .hero{padding:18px 16px;background:linear-gradient(160deg,var(--pr),#06635c);color:#fff;border:0}
-.hero .d{font-size:13px;opacity:.85}.hero .p{font-size:26px;font-weight:800;margin:4px 0 2px}.hero .c{font-size:14px;opacity:.9}
+.hero .d{font-size:13px;opacity:.85}.hero .pt{font-size:26px;font-weight:800;margin:4px 0 2px}.hero .c{font-size:14px;opacity:.9}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--ln);background:var(--cd);border-radius:12px;padding:11px 14px;cursor:pointer;min-height:44px;font-weight:600}
 .btn.p{background:var(--pr);border-color:var(--pr);color:#fff}
@@ -138,7 +138,7 @@ function myNext(){for(let d=0;d<5;d++){const j=S.a[d].indexOf(ME);if(j>=0&&dayDa
 function stHome(){const m=myNext();let h='';
  if(!m)h+='<div class="cd"><div class="empty"><b>😌</b>ما عندك إذاعة هالأسبوع. إذا انضفت يوصلك تنبيه.</div></div>';
  else{const st=S.st[ME],[e,p]=PARTS[m.j];
-  h+='<section class="cd hero"><div class="d">إذاعتك الجاية · '+rel(m.d)+'</div><div class="p">'+e+' '+p+'</div><div class="c">يوم '+dname(m.d)+' · في الطابور الصبح</div><div class="row" style="margin-top:14px">'+
+  h+='<section class="cd hero"><div class="d">إذاعتك الجاية · '+rel(m.d)+'</div><div class="pt">'+e+' '+p+'</div><div class="c">يوم '+dname(m.d)+' · في الطابور الصبح</div><div class="row" style="margin-top:14px">'+
    (st=='ok'?'<span class="pill ok" style="background:#fff;padding:8px 12px">✅ أكّدت حضورك</span><button class="btn w s" data-act="undo">تغيير</button>':st=='no'?'<span class="pill no" style="background:#fff;padding:8px 12px">🙏 وصل اعتذارك للمشرف</span><button class="btn w s" data-act="undo">تراجعت</button>':
    '<button class="btn p g" style="background:#fff;color:var(--pr);border-color:#fff" data-act="ok">✅ جاهز</button><button class="btn w g" data-act="no">🙏 ما أقدر</button>')+'</div></section>';
   h+=card('pr','🎙️','تدرّب على فقرتك','اقرأها بصوت عالي، الأفضل بين ٢٠ و٢٥ ثانية','<div class="txt">قال رسول الله ﷺ: «الكلمة الطيبة صدقة». يعني كلمتك الحلوة لأخوك وصاحبك ومعلمك لها أجر، فلا تبخل فيها.</div><button class="btn p" style="width:100%" data-act="prac">⏱️ ابدأ التدريب</button>')}
