@@ -220,6 +220,7 @@ html.mnav body{padding-bottom:80px}
 .chform{display:flex;gap:6px;align-items:flex-end}
 .chform textarea{flex:1;border-radius:12px;border:1px solid var(--ln);padding:8px 10px;font:inherit;resize:none;background:var(--cd);color:var(--ink)}
 .chs{display:inline-block;background:rgba(224,179,0,.15);border-radius:10px;padding:2px 8px;margin:2px}
+.ntg h2{font-size:18px}.ntg .big{font-size:18px;padding:14px 22px}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -1136,6 +1137,36 @@ function sgEmpty(d,j,not){grpLoad();verLoad();if(!GRP||!VER)return '⏳ أجيب
 /* b32b: ما يتقترح أبد (كلام سيف): فارس الاثويمر ومنصور ال عباس، وقائمة المستبعدين لازم تنحمّل قبل أي اقتراح */
 const SGNEVER=['فارسزهيرمحمدالاثويمر','منصورانورمنصورالعباس'];
 {const _b=sgBad;sgBad=function(k,d,j){if(!window.B3ON||me!=LEAD||as)return _b(k,d,j);const q=nz(k).replace(/\s+/g,''),qn=nz((byK[k]||{}).n||'').replace(/\s+/g,'');if(SGNEVER.some(x=>x==q||x==qn||nz(x)==q))return 'ما يتقترح';verLoad();if(!VER||!VER.x)return 'أجيب قائمة المستبعدين…';return _b(k,d,j)}}
+
+/* ===== b33: «تدرّب» و«العب» ما تنفتح لين يشغّل الطالب التنبيهات (طلب سيف ٢٤/١٢، للكل) =====
+   الجدول وفقرته يبقون مفتوحين. سيف وعلي ما ينقفل عليهم شي.
+   شاشة الدخول (NTENTRY) مبنية ومطفية لين يقول سيف. فتح سيف لطالب جواله ما يدعم يحتاج تحديث السيرفر (NTSRV). */
+window.NTGATE=1;const NTENTRY=0,NTSRV=0;let NTOK=null;
+/* تسجيل التنبيهات مرة وحدة بس في نفس الوقت (رضا العيد طلع له ٣ تسجيلات بثانيتين) */
+{const _p=pushSub;let PSP=null;pushSub=function(){return PSP||(PSP=_p().finally(()=>{PSP=null}))}}
+function ntLocked(){if(!window.NTGATE||!me||me==LEAD||me==SUP||as)return false;if(ntfState()=='granted')return false;if(NTOK===true)return false;return true}
+function ntOkLoad(){if(!NTSRV||!me||me==LEAD||NTOK!==null)return;let c=null;try{c=JSON.parse(ls('rdNok')||'null')}catch(e){}if(c&&c.k==me)NTOK=true;
+ fetch(PUSH+'/nok',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:me,d:devId()})}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;const was=NTOK;NTOK=!!j.ok;ls('rdNok',NTOK?JSON.stringify({k:me}):null);if(was!==NTOK)draw()}).catch(()=>{})}
+function ntGateH(){const s=ntfState();let h='<div class="cd ntg"><h2>🔒 «تدرّب» و«العب» تنفتح أول ما تشغّل التنبيهات</h2><p>عشان إذا صار عندك إذاعة يجيك تنبيه على جوالك وما تفوتك 📣<br>جدولك وفقرتك تلقاهم في «إذاعتي» 👈</p>';
+ if(s=='default')h+='<div class="row"><button type="button" class="b a big" data-ntg="1">🔔 شغّل التنبيهات</button></div><p class="fx">بيطلع لك سؤال، اضغط <b>«سماح»</b> ✅ وتنفتح لك على طول.</p>';
+ else if(s=='denied')h+='<p><b>التنبيهات مقفولة عندك</b>، وتنفتح كذا:</p>'+(STAND()?'<p class="fx">١. اضغط مطوّل على أيقونة «إذاعتي» في جوالك<br>٢. «معلومات التطبيق» ⓘ<br>٣. «الإشعارات» ← شغّلها</p>':'<p class="fx">١. اضغط القفل 🔒 أو ⚙️ جنب الرابط فوق<br>٢. «الأذونات» أو «إعدادات الموقع»<br>٣. «الإشعارات» ← «سماح»</p>')+'<div class="row"><button type="button" class="b a" data-ntr="1">🔄 سويتها، حدّث</button></div>';
+ else if(IOS&&!STAND())h+='<p>في الآيفون التنبيهات تشتغل من أيقونة الإذاعة بس:</p><p class="fx">١. اضغط <b>«📋 انسخ رمز اسمي»</b> تحت<br>٢. زر المشاركة ⬆️ ← <b>«إضافة إلى الشاشة الرئيسية»</b><br>٣. افتح «إذاعتي» من الشاشة، والصق الرمز عشان يرجع اسمك<br>٤. اضغط «🔔 شغّل التنبيهات» ← «سماح»</p><div class="row"><button type="button" class="b a" data-ntc="1">📋 انسخ رمز اسمي</button></div>';
+ else if(IOS)h+='<p class="fx">جوالك يحتاج تحديث iOS (١٦.٤ أو أحدث) عشان تشتغل التنبيهات. إذا ما يمديك تحدّث، كلّم المشرف 🙂</p>';
+ else h+='<p class="fx">التنبيهات ما تشتغل في هالمتصفح. افتح الإذاعة في كروم 🌐</p>'+(ANDR?'<div class="row"><a class="b a" href="'+esc(INTENT)+'">🌐 افتح في كروم</a></div>':'')+'<p class="fx">وإذا جوالك ما يدعمها أبد، كلّم المشرف 🙂</p>';
+ return h+'</div>'}
+{const _b=secBody;secBody=function(c,L){if((c=='mic'||c=='play')&&ntLocked()){ntOkLoad();return secHd(c=='mic'?'🎤':'🎮',c=='mic'?'تدرّب على فقرتك بالمايك':'العب واجمع نقاط')+ntGateH()}return _b(c,L)}}
+{const _s=secs;secs=function(L){const a=_s(L);if(!ntLocked())return a;ntOkLoad();return a.map(x=>(x[0]=='mic'||x[0]=='play')?[x[0],'🔒',x[2]]:x)}}
+function ntEntry(){if(!NTENTRY||!ntLocked())return;const t=today();if(ls('rdNtE')==t)return;ls('rdNtE',t);ovr(ntGateH().replace('class="cd ntg"','class="ntg"')+'<div class="row"><button class="b" id="no">بعدين</button></div>')}
+function ntDaily(){if(!me||ntfState()!='granted'||!SWR)return;const t=today();if(ls('rdPushDay')==t)return;pushSync(true).then(j=>{if(j)ls('rdPushDay',t)})}
+setTimeout(function ntBoot(){ntDaily();ntEntry()},2500);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ntg],[data-ntr],[data-ntc],[data-ntp]');if(!t)return;
+ if(t.dataset.ntr){location.reload();return}
+ if(t.dataset.ntc){const v='إذاعتي:'+devId()+':'+me;const ok=()=>{if(typeof toast=='function')toast('📋 انتسخ الرمز ✅ الحين ضيف الإذاعة للشاشة الرئيسية',3500)};try{navigator.clipboard.writeText(v).then(ok,()=>ovr('<h2>📋 رمز اسمك</h2><p class="fx">انسخه بنفسك:</p><p style="direction:ltr;word-break:break-all;user-select:all">'+esc(v)+'</p>'+nOk))}catch(x){ovr('<h2>📋 رمز اسمك</h2><p style="direction:ltr;word-break:break-all;user-select:all">'+esc(v)+'</p>'+nOk)}return}
+ if(t.dataset.ntp){const i=document.getElementById('ntpi'),m=String(i&&i.value||'').trim().match(/إذاعتي:([a-z0-9]{12,40}):(.+)$/);if(!m||!byK[m[2]]){if(typeof toast=='function')toast('⚠️ الرمز مو صحيح، انسخه من جديد من سفاري',3000);return}
+  const old=ls('radioDev');ls('radioDev',m[1]);t.textContent='⏳ لحظة…';nClaim(m[2],0).then(x=>{if(x.st==200&&x.j&&x.j.ok){me=m[2];ls('radioMe2',me);draw();if(typeof toast=='function')toast('✅ رجع اسمك. الحين شغّل التنبيهات 🔔',3500);return}ls('radioDev',old);t.textContent='✅ رجّع اسمي';ovr('<h2>⚠️ ما رجع اسمك</h2><p class="fx">'+(x.st==409?'الرمز مو لهالاسم، أو المشرف فك اسمك. اختر اسمك من القائمة أو كلّم المشرف 🙂':'تأكد إن النت شغّال وجرب مرة ثانية.')+'</p>'+nOk)}).catch(()=>{ls('radioDev',old);t.textContent='✅ رجّع اسمي'});return}
+ t.disabled=true;try{Notification.requestPermission().then(p=>{if(p=='granted'){(SWR?Promise.resolve(SWR):navigator.serviceWorker.register('sw.js')).then(r=>{SWR=r;return navigator.serviceWorker.ready}).then(r=>{SWR=r;swMe();return pushSync(true)}).catch(()=>{});ovr('');if(typeof toast=='function')toast('🎉 انفتح «تدرّب» و«العب»، والتنبيهات شغّالة ✅',3500)}draw()}).catch(()=>{t.disabled=false})}catch(x){t.disabled=false}});
+/* آيفون: الاسم اللي انختار في سفاري ما يوصل للأيقونة، فنخليه يلصق الرمز */
+{const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{if(window.NTGATE&&!me&&!as&&IOS&&STAND()&&!document.getElementById('ntpc')){const a=document.getElementById('app');if(a)a.insertAdjacentHTML('afterbegin','<div class="cd" id="ntpc"><h2>📋 اخترت اسمك قبل في سفاري؟</h2><p class="fx">الصق الرمز اللي نسخته ويرجع اسمك:</p><input id="ntpi" dir="ltr" placeholder="إذاعتي:…" style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--ln);font:inherit"><div class="row"><button type="button" class="b a" data-ntp="1">✅ رجّع اسمي</button></div></div>')}}catch(e){}return r}}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
