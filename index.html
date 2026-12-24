@@ -1141,7 +1141,7 @@ const SGNEVER=['فارسزهيرمحمدالاثويمر','منصورانورم�
 /* ===== b33: «تدرّب» و«العب» ما تنفتح لين يشغّل الطالب التنبيهات (طلب سيف ٢٤/١٢، للكل) =====
    الجدول وفقرته يبقون مفتوحين. سيف وعلي ما ينقفل عليهم شي.
    شاشة الدخول (NTENTRY) مبنية ومطفية لين يقول سيف. فتح سيف لطالب جواله ما يدعم يحتاج تحديث السيرفر (NTSRV). */
-window.NTGATE=1;const NTENTRY=0,NTSRV=0;let NTOK=null;
+window.NTGATE=1;const NTENTRY=0,NTSRV=1;let NTOK=null;
 /* تسجيل التنبيهات مرة وحدة بس في نفس الوقت (رضا العيد طلع له ٣ تسجيلات بثانيتين) */
 {const _p=pushSub;let PSP=null;pushSub=function(){return PSP||(PSP=_p().finally(()=>{PSP=null}))}}
 function ntLocked(){if(!window.NTGATE||!me||me==LEAD||me==SUP||as)return false;if(ntfState()=='granted')return false;if(NTOK===true)return false;return true}
@@ -1170,7 +1170,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ntg],[data
 /* لوحة سيف: يفتح «تدرّب» و«العب» لطالب جواله ما يدعم التنبيهات (يشتغل بعد تحديث السيرفر NTSRV) */
 let NTL=null;function ntlLoad(){if(NTL)return;NTL={u:{}};hubPost('/h/dbg',{p:'radio/ntok'}).then(j=>{NTL=j&&j.v||{u:{}};NTL.u=NTL.u||{};const e=document.getElementById('ntlc');if(e)e.outerHTML=ntlH()}).catch(()=>{NTL=null})}
 function ntlH(){ntlLoad();const u=Object.keys(NTL&&NTL.u||{});return '<div class="cd" id="ntlc"><h2>🔓 طلاب جوالاتهم ما تدعم التنبيهات</h2><p class="fx">اللي تضيفه هنا ينفتح له «تدرّب» و«العب» بدون تنبيهات.</p>'+(u.length?u.map(k=>'<div class="row">'+esc((byK[k]||{}).s||k)+' <button type="button" class="b sm gh" data-ntl="-'+esc(k)+'">✖️ شيله</button></div>').join(''):'<p class="fx">ما فيه أحد.</p>')+'<div class="row"><select id="ntls"><option value="">اختر طالب</option>'+P.filter(p=>p.k!=LEAD&&!u.includes(p.k)).map(p=>'<option value="'+esc(p.k)+'">'+esc(p.s)+'</option>').join('')+'</select><button type="button" class="b a sm" data-ntl="+">🔓 افتح له</button></div></div>'}
-{const _l=ldBody;ldBody=function(){const h=_l();return NTSRV&&me==LEAD&&!as&&LSUB=='x'?h+ntlH():h}}
+{const _l=ldBody;ldBody=function(){const h=_l();return NTSRV&&me==LEAD&&!as&&LSUB=='x'?ntlH()+h:h}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ntl]');if(!t||!NTL)return;const v=t.dataset.ntl;let k=v=='+'?(document.getElementById('ntls')||{}).value:v.slice(1);if(!k)return;
  if(v=='+')NTL.u[k]=Date.now();else delete NTL.u[k];hubPost('/h/dbs',{p:'radio/ntok',v:NTL}).then(j=>{if(!j.ok)throw 0;const el=document.getElementById('ntlc');if(el)el.outerHTML=ntlH();if(typeof toast=='function')toast('✅ انحفظ',1500)}).catch(()=>{if(typeof toast=='function')toast('⚠️ ما انحفظ، جرب مرة ثانية',2500);NTL=null})});
 
