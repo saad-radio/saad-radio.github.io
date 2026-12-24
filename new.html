@@ -1113,6 +1113,30 @@ function starH(){if(!window.B4ON||me!=LEAD||as)return '';strLoad();const {days,L
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-star],[data-stoff]');if(!b||!window.B4ON||me!=LEAD)return;const o=strSt();if(b.dataset.star!=null){const k=b.dataset.star,{L}=strData(),c=L.find(x=>x.k==k);o[k]=c&&c.on?0:1}else{o._off=o._off||{};const d=b.dataset.stoff;if(o._off[d])delete o._off[d];else o._off[d]=1}strSet(o)});
 if(typeof LDC=='object'&&LDC.t)LDC.t.push(['star','⭐','نجوم الأسبوع',()=>starH()]);
 
+/* ===== b32: إصلاح البدلاء (طلب سيف ٢٤/١٢) =====
+   - قائمة القروب لازم تنحمّل قبل أي اقتراح (قبل كانت تسمح لأي أحد لين توصل القائمة).
+   - القرآن والشعر: الناجحين بس، بس ما نخفيهم لأن عندهم إذاعة ثانية أو اعتذروا قبل، نكتب السبب جنبهم.
+   - إذا ما طلع أحد نقول ليش. */
+{const _g=grpLoad;grpLoad=function(){const was=GRPt;_g();if(GRPt!=was&&!GRP)setTimeout(()=>{if(!GRP)GRPt=0},15000)}}
+{const _b=sgBad;sgBad=function(k,d,j){if(!window.B3ON||me!=LEAD||as)return _b(k,d,j);grpLoad();if(!GRP)return 'أجيب قائمة القروب…';let r=_b(k,d,j);if(r=='اعتذر خلال الأسبوع'&&sgKind(d,j))r='';return r}}
+function sgTested(d,j){const v=sgKind(d,j);if(!v||!VER||!VER[v])return [];const busy=new Set((D.a[d]||[]).filter(Boolean));return P.filter(p=>p.k!=LEAD&&!busy.has(p.k)&&VER[v].has(nz(p.k).replace(/\s+/g,''))&&!sgBad(p.k,d,j)).map(p=>p.k)}
+function sgSoft(k){const n=[];if(wk(k))n.push('عنده إذاعة ثانية هالأسبوع');if(sgRecent(k))n.push('اعتذر قبل');return n.join(' · ')}
+function sgEmpty(d,j,not){grpLoad();verLoad();if(!GRP||!VER)return '⏳ أجيب قائمة القروب والناجحين…';const busy=new Set((D.a[d]||[]).filter(Boolean)),v=sgKind(d,j),c={};let n=0;
+ for(const p of P){if(p.k==LEAD||p.k==not||busy.has(p.k))continue;n++;const r=sgBad(p.k,d,j)||(!v&&wk(p.k)?'عنده إذاعة هالأسبوع':'');if(r)c[r]=(c[r]||0)+1}
+ if(v){const t=VER[v].size;return 'ما فيه أحد يصلح: '+(v=='q'?'القرآن':'الشعر')+' بس للناجحين في الاختبار، وعددهم '+t+'، وكلهم '+(t?'عندهم فقرة في نفس اليوم أو مو في القروب أو مستبعدين':'ما فيه')+'. تقدر تدوّر على أي طالب بنفسك.'}
+ return 'ما لقيت أحد فاضي من '+n+' طالب: '+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([r,x])=>x+' '+r).join('، ')+'.'}
+/* بطاقة الاعتذار: الناجحين للقرآن والشعر حتى لو عندهم إذاعة، والسبب جنبهم */
+{const _c=exCands;exCands=function(dd,j,k,to){const o=_c(dd,j,k,to);if(o===null||!window.B3ON||me!=LEAD||as)return o;if(!sgKind(dd,j))return o;const T=sgTested(dd,j).filter(x=>x!=k);const out=[];if(to&&T.includes(to))out.push(to);T.forEach(x=>{if(out.length<4&&!out.includes(x))out.push(x)});o.forEach(x=>{if(out.length<4&&!out.includes(x))out.push(x)});return out}}
+{const _f=exFlow;exFlow=function(){let h=_f();return h.replace(/<div class="fx">ما لقيت بديل يصلح، دوّر بنفسك 👇<\/div>(<button class="b gh" type="button" style="margin-top:6px" onclick="b4Swap\((\d),(\d)\)">)/g,(m,btn,d,j)=>'<div class="fx">'+esc(sgEmpty(+d,+j))+'</div>'+btn)}}
+/* تبديل طالب: سطر للناجحين في القرآن والشعر، وسبب إذا القائمة فاضية */
+{const _s=swCand;swCand=function(){let h=_s();if(!window.B3ON||me!=LEAD||as||!SWS||SWQ.trim())return h;const[d,j]=SWS.split('|').map(Number),k=(D.a[d]||[])[j];
+ if(sgKind(d,j)){const T=sgTested(d,j).filter(x=>x!=k);if(T.length)h='<p class="fx">✅ الناجحين في الاختبار:</p>'+T.map(x=>'<button class="b gh" data-swt="'+esc(x)+'" style="margin:3px">'+esc(byK[x].s)+(sgSoft(x)?' · '+esc(sgSoft(x)):'')+'</button>').join('')+h}
+ if(!/data-swt=/.test(h))h+='<p class="fx">'+esc(sgEmpty(d,j,k))+'</p>';return h}}
+{const _n=sgNote;sgNote=function(d,j){const h=_n(d,j);if(!window.B3ON||me!=LEAD||as||!sgKind(d,j)||!VER)return h;const T=sgTested(d,j);if(!T.length)return h;const free=T.filter(x=>!sgSoft(x));return '<p class="fx">✅ لـ'+(sgKind(d,j)=='q'?'القرآن':'الشعر')+' أقترح بس الناجحين في اختبار المستودع'+(free.length?'.':'، وكلهم عندهم إذاعة ثانية أو اعتذروا قبل، فاختار اللي يناسبك.')+'</p>'}}
+/* b32b: ما يتقترح أبد (كلام سيف): فارس الاثويمر ومنصور ال عباس، وقائمة المستبعدين لازم تنحمّل قبل أي اقتراح */
+const SGNEVER=['فارسزهيرمحمدالاثويمر','منصورانورمنصورالعباس'];
+{const _b=sgBad;sgBad=function(k,d,j){if(!window.B3ON||me!=LEAD||as)return _b(k,d,j);const q=nz(k).replace(/\s+/g,''),qn=nz((byK[k]||{}).n||'').replace(/\s+/g,'');if(SGNEVER.some(x=>x==q||x==qn||nz(x)==q))return 'ما يتقترح';verLoad();if(!VER||!VER.x)return 'أجيب قائمة المستبعدين…';return _b(k,d,j)}}
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
