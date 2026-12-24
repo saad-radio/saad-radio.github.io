@@ -1091,6 +1091,28 @@ exMsg2=function(s){const c=swChain(s[0],s[1]);return c?swCMsg(c):''};
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-swm]');if(!b)return;const[d,j]=b.dataset.swm.split('|').map(Number),c=swChain(d,j);ovr('<h2>📣 رسالة التبديل</h2>'+(c?swMsgBox(c):'<p class="fx">ما لقيت التبديل.</p>')+'<div class="row" style="margin-top:8px"><button class="b a" id="no">تمام</button></div>')});
 
+/* ===== b31 (تجريبية، سيف بس): ⭐ نجوم الأسبوع ===== */
+let STR=null,STRt=0;
+function strLoad(){repLoad();if(Date.now()-STRt<300000)return;STRt=Date.now();hubPost('/h/rate').then(x=>{if(x._s==200){STR=x;try{draw()}catch(e){}}}).catch(()=>{})}
+function strSt(){try{return JSON.parse(ls('radioStars_'+D.wk)||'{}')}catch(e){return {}}}
+function strSet(o){ls('radioStars_'+D.wk,JSON.stringify(o));try{draw()}catch(e){}}
+function strRate(d,k){if(!STR||!STR.r)return 0;const R=(STR.r[D.wk]||{})[d]||{},q=String((byK[k]||{}).n||'').replace(/\s+/g,'');return R[q]||0}
+function strData(){const t=today(),h=new Date(Date.now()+3*36e5).getUTCHours(),o=strSt(),off=o._off||{},days=[],C={};
+ for(let d=0;d<5;d++){const dt=addD(D.wk,d);const A=(D.a[d]||[]).map((k,j)=>[k,j]).filter(z=>z[0]&&byK[z[0]]);if(!A.length||dt>t||(dt==t&&h<8))continue;const M=ATT[dt],hasA=!!(M&&Object.keys(M).length);days.push({d,dt,hasA,off:!!off[d],n:A.length});if(off[d])continue;
+  A.forEach(([k,j])=>{const a=M&&M[k]?M[k].v:null;if(a===0||k==LEAD||swExc(k,d)=='أعتذر')return;const r=strRate(d,k),sub=(SWL||[]).some(s=>s[0]==d&&s[1]==j&&s[3]==k),ok=swExc(k,d)=='جاهز';const c=C[k]||(C[k]={k,why:[],sc:0,att:false});c.att=c.att||a===1;c.why.push({d,j,sub,ok,r});c.sc+=(a===1?3:0)+(r>=4?r:0)+(sub?3:0)+(ok?1:0)})}
+ const L=Object.values(C).sort((a,b)=>b.sc-a.sc);const anyA=days.some(x=>x.hasA&&!x.off);
+ L.forEach(c=>{c.auto=anyA&&c.att&&c.sc>=4;const v=o[c.k];c.on=v==null?c.auto:!!v});return {days,L,anyA}}
+function strLine(c){const w=c.why[0],p=b1PN(w.d,w.j),pt=/^الطالب/.test(p)?'شارك في إذاعة '+swDay(w.d):'قدّم '+p+' يوم '+swDay(w.d);return '🌟 '+byK[c.k].s+': '+pt+(c.why.some(x=>x.sub)?' 🙏 ووقف معنا بديل':'')}
+function strMsg(S){return 'السلام عليكم ورحمة الله وبركاته 🌹\n\n⭐ نجوم إذاعة هالأسبوع ⭐\n\n'+S.map(strLine).join('\n\n')+'\n\nشكراً لكم على جهدكم، وشكر لكل اللي شاركوا هالأسبوع 💐\nونشوفكم في الإذاعات الجاية 🎙️'}
+function starH(){if(!window.B4ON||me!=LEAD||as)return '';strLoad();const {days,L,anyA}=strData(),S=L.filter(c=>c.on);
+ const dl=days.map(x=>'<div class="sl"><span>'+esc(swDay(x.d))+(x.off?' <small class="fx">· شلتها</small>':x.hasA?' <small class="fx">· التحضير مسجّل ✅</small>':' <small class="fx" style="color:var(--rd)">· ما تحضّر</small>')+'</span><span><button class="b gh" type="button" data-stoff="'+x.d+'" style="padding:3px 9px;min-height:0">'+(x.off?'↩️ رجّعها':'🚫 ما صارت')+'</button></span></div>').join('');
+ const note=!days.length?'<p class="fx">ما صار إذاعة هالأسبوع للحين.</p>':!anyA?'<p class="fx" style="color:var(--rd)">ما فيه تحضير مسجّل لأي يوم، فما أقدر أعرف مين قدّم فعلاً. اختر النجوم بنفسك، أو علّم الحضور من «✅ تحضير الصبح».</p>':'<p class="fx">أقترح اللي تحضّروا ✅، وأقدّم اللي وقف بديل واللي تقييمه ٤ أو ٥. التقييم المنخفض ما يطلع هنا ولا في الرسالة.</p>';
+ const rows=L.map(c=>'<div class="sl"><span><b>'+esc(byK[c.k].s)+'</b>'+(c.auto?' <small class="fx">✨ مقترح</small>':'')+'<br><small class="fx">'+c.why.map(w=>esc(swDay(w.d)+' · '+b1PN(w.d,w.j))).join('، ')+(c.att?' · ✅ حضر':'')+(c.why.some(x=>x.sub)?' · 🦸 بديل':'')+(c.why.some(x=>x.r>=4)?' · ⭐ تقييمه عالي':'')+'</small></span><span><button class="b'+(c.on?' p':' gh')+'" type="button" data-star="'+esc(c.k)+'" style="padding:4px 10px;min-height:0">'+(c.on?'⭐ نجم':'＋ نجم')+'</button></span></div>').join('');
+ return '<div class="cd lead" id="stars" data-sum="'+(S.length?S.length+' نجوم':'ما اخترت أحد')+'"><h2>⭐ نجوم الأسبوع</h2>'+note+'<h3>📅 أيام الإذاعة</h3>'+(dl||'<p class="fx">—</p>')+'<h3>🙋 اللي شاركوا ('+L.length+')</h3>'+(rows||'<p class="fx">ما فيه أحد</p>')+
+  (S.length?'<h3>📣 رسالة النجوم للقروب</h3><div style="white-space:pre-line;line-height:1.9;background:var(--ch);border-radius:12px;padding:10px;font-size:14px">'+esc(strMsg(S))+'</div><div class="row" style="margin-top:8px;justify-content:center"><button class="b p" type="button" data-t="'+esc(strMsg(S))+'" onclick="exCopy(this)">📋 انسخ الرسالة</button></div>':'<p class="fx">اختر نجم واحد على الأقل وتطلع لك الرسالة.</p>')+'<p class="fx" style="margin-top:8px">اختياراتك تنحفظ في جوالك بس، وما يشوفها أحد.</p></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-star],[data-stoff]');if(!b||!window.B4ON||me!=LEAD)return;const o=strSt();if(b.dataset.star!=null){const k=b.dataset.star,{L}=strData(),c=L.find(x=>x.k==k);o[k]=c&&c.on?0:1}else{o._off=o._off||{};const d=b.dataset.stoff;if(o._off[d])delete o._off[d];else o._off[d]=1}strSet(o)});
+if(typeof LDC=='object'&&LDC.t)LDC.t.push(['star','⭐','نجوم الأسبوع',()=>starH()]);
+
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
