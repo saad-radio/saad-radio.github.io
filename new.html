@@ -1173,6 +1173,13 @@ function ntlH(){ntlLoad();const u=Object.keys(NTL&&NTL.u||{});return '<div class
 {const _l=ldBody;ldBody=function(){const h=_l();return NTSRV&&me==LEAD&&!as&&LSUB=='x'?ntlH()+h:h}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ntl]');if(!t||!NTL)return;const v=t.dataset.ntl;let k=v=='+'?(document.getElementById('ntls')||{}).value:v.slice(1);if(!k)return;
  if(v=='+')NTL.u[k]=Date.now();else delete NTL.u[k];hubPost('/h/dbs',{p:'radio/ntok',v:NTL}).then(j=>{if(!j.ok)throw 0;const el=document.getElementById('ntlc');if(el)el.outerHTML=ntlH();if(typeof toast=='function')toast('✅ انحفظ',1500)}).catch(()=>{if(typeof toast=='function')toast('⚠️ ما انحفظ، جرب مرة ثانية',2500);NTL=null})});
+/* b34 (تجريبية): «التنبيهات شغّالة» ما تطلع إلا إذا السيرفر سجّل الجوال فعلاً، وإذا فشل يعيد لحاله */
+let PSOK=null,PSTRY=0;
+{const _ps=pushSync;pushSync=function(force){const p=_ps(force);if(!window.B4ON)return p;return p.then(j=>{if(ntfState()!='granted'||!me)return j;let l=null;try{l=JSON.parse(localStorage.getItem('rdPush')||'null')}catch(e){}
+ const ok=!!(j||(l&&l.s&&String(l.s).indexOf('2|'+me+'|')==0));if(ok!==PSOK){PSOK=ok;ntfPaint()}
+ if(!ok&&PSTRY<4){const w=[15,60,180,600][PSTRY++]*1000;setTimeout(()=>{if(me&&me!=LEAD)nClaim(me,1).catch(()=>{}).then(()=>pushSync(true))},w)}else if(ok)PSTRY=0;return j})}}
+{const _n=ntf;ntf=function(){let h=_n();if(!window.B4ON||ntfState()!='granted'||PSOK!==false)return h;return h.replace(/<p>✅ التنبيهات شغّالة[^<]*<\/p>/,'<p>⚠️ التنبيهات مفعّلة في جوالك، بس لسه ما وصلت للإذاعة. بحاول مرة ثانية لحالي، أو اضغط الزر 👇</p><div class="row"><button type="button" class="b a sm" data-ntfix="1">🔄 سجّلني الحين</button></div>')}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ntfix]');if(!t)return;t.disabled=true;t.textContent='⏳ لحظة…';PSTRY=0;(me&&me!=LEAD?nClaim(me,1).catch(()=>{}):Promise.resolve()).then(()=>pushSync(true)).then(j=>{if(typeof toast=='function')toast(j?'✅ وصلت، التنبيهات شغّالة':'⚠️ ما وصلت، تأكد من النت وجرب بعد شوي',3000);ntfPaint()})});
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
