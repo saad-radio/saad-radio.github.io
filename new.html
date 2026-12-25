@@ -268,6 +268,14 @@ html.mnav body{padding-bottom:80px}
 .c2tick{color:var(--c2mu)}
 .c2in textarea{height:44px;min-height:44px;box-sizing:border-box;margin:0;box-shadow:none;width:auto}
 .c2in{align-items:center}
+.c2app.c2dark{--c2bg:#0b141a;--c2in:#202c33;--c2out:#144d37;--c2tx:#e9edef;--c2mu:#8696a0}
+.c2app.c2dark .c2sys{background:#3a3220;color:#f1dca7}.c2app.c2dark .c2hd{background:#202c33}.c2app.c2dark .c2pin{border-color:#0002}
+@media (prefers-color-scheme:dark){.c2hd{background:#202c33}}
+.c2in textarea{overflow-y:hidden;scrollbar-width:none}.c2in textarea::-webkit-scrollbar{display:none}
+.c2b{cursor:pointer}.c2rx{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 -14px;position:relative;z-index:1}
+.c2rx button{border:1px solid rgba(0,0,0,.08);background:var(--c2in);color:var(--c2tx);border-radius:14px;padding:1px 7px;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.15);cursor:pointer}.c2rx button.on{border-color:var(--pr)}
+.c2row:has(.c2rx){margin-bottom:14px}
+.c2acts{display:flex;flex-direction:column;gap:8px}.c2er{display:flex;justify-content:space-around;background:var(--ch);border-radius:24px;padding:6px}.c2er button{border:0;background:none;font-size:26px;cursor:pointer;padding:4px}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -1293,8 +1301,9 @@ function c2Msg(m,prev){const lead=C2.r==2,mine=!!m.me;
  h+=c2Media(m);if(m.x)h+='<div class="c2x">'+esc(m.x).replace(/\n/g,'<br>')+'</div>';
  if(m.kd=='day'){h+='<button type="button" class="c2doc" data-c2doc="'+m.i+'">📄 افتح ملف الإذاعة</button>';
   if(lead&&/🧪 يوم تجريبي/.test(m.x||''))h+='<div class="c2sim"><span>🧪 جرّب اعتذار:</span><select data-c2simj="'+m.i+'">'+D.sg.map((s,j)=>'<option value="'+j+'">'+esc(s)+'</option>').join('')+'</select><button type="button" class="c2sb" data-c2sim="'+m.i+'">🔄 بدّل</button></div>'}
- h+='<div class="c2meta">'+(lead&&!m.demo?'<button type="button" class="c2xb" data-c2del="'+m.i+'" title="احذف">🗑️</button>':'')+c2T(m.t)+(mine?' <span class="c2tick" title="انرسلت">✓</span>':'')+'</div></div></div>';
- return h}
+ h+='<div class="c2meta">'+(m.ed?'<span>تم تعديلها</span> ':'')+c2T(m.t)+(mine?' <span class="c2tick" title="انرسلت">✓</span>':'')+'</div>';
+ const rx=Object.entries(m.rx||{});if(rx.length)h+='<div class="c2rx">'+rx.map(([e,o])=>'<button type="button" class="'+(o.me?'on':'')+'" data-c2rx="'+m.i+'" data-e="'+e+'">'+e+(o.n>1?' '+o.n:'')+'</button>').join('')+'</div>';
+ return h+'</div></div>'}
 function c2Paint(){const el=$('c2m');if(!el)return;const end=el.scrollHeight-el.scrollTop-el.clientHeight<80;
  if(C2.e){el.innerHTML='<div class="c2sys">⚠️ '+esc(C2.e)+'</div>';return}if(!C2.ld){el.innerHTML='<div class="c2sys">⏳ أجيب الرسائل…</div>';return}
  const demo=c2Demo(),L=demo.concat(C2.m).sort((a,b)=>a.t-b.t);let h='',pd='',prev=null;
@@ -1319,6 +1328,24 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c2menu],[d
  if(v=='day'){ovr('');chPost('/c/day',{sample:1}).then(()=>{C2.seen=0;c2Load()});return}
  if(v=='set'){c2Set();return}
  if(v=='news'){const b=document.createElement('span');b.dataset.c2news='1';document.body.appendChild(b);b.click();b.remove();return}});
+/* ===== b37: رياكشن، تعديل رسالتك، وشكل داكن ===== */
+const C2RX=['👍','❤️','😂','😮','🙏','👏'];
+c2Load=function(){if(C2.busy)return;C2.busy=1;chPost('/c/l',{a:C2.last,s:C2.now||0}).then(j=>{C2.busy=0;C2.ld=1;if(j._s!=200){C2.e=j.e=='nodb'?'الشات لسه ما تفعّل في السيرفر.':j._s==403?'الشات للحين لقائد الإذاعة بس.':'السيرفر ما رد الحين، أحاول بعد شوي.';c2Paint();return}C2.e='';C2.r=j.r;C2.cfg=j.cfg;if(j.now)C2.now=j.now-2000;
+ const g=new Set(j.gone||[]);C2.m=C2.m.filter(m=>!g.has(m.i));const idx=new Map(C2.m.map((m,i)=>[m.i,i]));
+ for(const m of j.m||[]){if(idx.has(m.i))C2.m[idx.get(m.i)]=m;else C2.m.push(m)}C2.m.sort((a,b)=>a.i-b.i);C2.m=C2.m.slice(-200);const ids=(j.m||[]).filter(m=>m.kd!='day').map(m=>m.i);if(ids.length)C2.last=Math.max(C2.last,...ids);c2Paint()}).catch(()=>{C2.busy=0;C2.ld=1;C2.e='السيرفر ما رد الحين، أحاول بعد شوي.';c2Paint()})};
+document.addEventListener('click',e=>{
+ const rb=e.target.closest('[data-c2rx]');if(rb){e.stopPropagation();chPost('/c/react',{i:+rb.dataset.c2rx,e:rb.dataset.e}).then(()=>c2Load());return}
+ const ab=e.target.closest('[data-c2act]');if(ab){const i=+ab.dataset.c2act,v=ab.dataset.v;ovr('');
+  if(v=='edit'){const m=C2.m.find(x=>x.i==i);ovr('<h2>✏️ عدّل رسالتك</h2><textarea id="c2ed" rows="4" style="width:100%">'+esc(m?m.x:'')+'</textarea><div class="row"><button class="b a" data-c2act="'+i+'" data-v="save">💾 احفظ</button><button class="b" id="no">إلغاء</button></div>');return}
+  if(v=='save'){const x=($('c2ed')||{}).value||'';chPost('/c/edit',{i,x}).then(j=>{ovr('');if(j.ok)c2Load();else toast('⚠️ ما انحفظ',2000)});return}
+  if(v=='del'){chPost('/c/del',{i}).then(j=>{if(j.ok){C2.m=C2.m.filter(m=>m.i!=i);c2Paint()}});return}
+  if(v=='copy'){const m=C2.m.find(x=>x.i==i);try{navigator.clipboard.writeText(m.x||'');toast('📋 انتسخت',1400)}catch(x){}return}
+  chPost('/c/react',{i,e:v}).then(()=>c2Load());return}
+ const bub=e.target.closest('.c2row .c2b');if(!bub||e.target.closest('button,a,select,video,img'))return;const row=bub.closest('.c2row'),i=+row.dataset.c2i;if(!(i>0))return;const m=C2.m.find(x=>x.i==i);if(!m)return;
+ ovr('<div class="c2acts">'+(C2.now?'<div class="c2er">'+C2RX.map(x=>'<button data-c2act="'+i+'" data-v="'+x+'">'+x+'</button>').join('')+'</div>':'')+(m.x?'<button class="b" data-c2act="'+i+'" data-v="copy">📋 انسخ</button>':'')+(m.me&&!m.kd&&C2.now?'<button class="b" data-c2act="'+i+'" data-v="edit">✏️ عدّل</button>':'')+(C2.r==2?'<button class="b" data-c2act="'+i+'" data-v="del">🗑️ احذف</button>':'')+'<button class="b" id="no">سكّر</button></div>')});
+/* معاينة مؤقتة للصور (تنشال بعدها) */
+if(/[?&]c2preview\b/.test(location.search)){setTimeout(()=>{const T0=Date.now()-2*36e5,D0={i:-1,n:'🤖 الإذاعة',t:T0,kd:'day',x:'📣 إذاعة يوم (مثال)\n\n🎤 مقدم: حسن (مثال)\n📖 القرآن الكريم: محمد (مثال)\n📜 حديث: علي (مثال)\n💡 حكمة: أحمد (مثال)\n\n📄 الملف اللي بتقرون منه تحت 👇\nبالتوفيق يا أبطال 🌟\n\n✏️ تم تعديل فقرة حكمة'},E0={i:-2,n:'👑 قائد الإذاعة',t:T0+3e5,me:1,kd:'',x:'شباب لا تنسون تفعّلون التنبيهات 🔔',ed:1,rx:{'👍':{n:3,me:0},'❤️':{n:1,me:0}}};
+ ls('c2demo','on');C2.ld=1;C2.r=0;C2.now=1;C2.m=[D0,E0];C2.cfg={stuText:0};let a=document.getElementById('c2prev');if(!a){a=document.createElement('div');a.id='c2prev';document.body.appendChild(a)}a.innerHTML=chatH();const ap=a.querySelector('.c2app');ap.style.zIndex=60;if(/dark/.test(location.search))ap.classList.add('c2dark');ap.querySelector('.c2hd').insertAdjacentHTML('beforeend','<button type="button" class="c2mn">⋮</button>');clearInterval(C2i);C2i=1;c2Load=function(){};setTimeout(()=>c2Paint(),50)},1200)}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
