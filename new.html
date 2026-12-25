@@ -1675,20 +1675,8 @@ if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventList
 /* قائمة ⋮ داخل الشات */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c2menu],[data-c2mi]');if(!t||!c3On())return;if(t.dataset.c2mi){c3Bs('');return}e.stopImmediatePropagation();const it=(k,ic,tx)=>'<button type="button" class="c3it wide" data-c2mi="'+k+'"><span>'+ic+'</span>'+tx+'</button>';
  c3Bs('<h3 class="c3bsh">أدوات الشات</h3><div class="c3its one">'+it('day',C3I.day,'رسالة يوم (مثال)')+it('news',C3I.alert,'تغيير مفاجئ')+it('set',C3I.gear,'الإعدادات')+it('demo',C3I.eye,ls('c2demo')=='off'?'أظهر رسائل المثال':'شيل رسائل المثال')+'</div><p class="c3bsx">الشات تجربة لك بس: الطلاب وعلي ما يدخلون لين تقول، والتبديل التلقائي مثال ما يغيّر الجدول، وما يروح تنبيه لأحد.</p>')},true);
-/* معاينة مؤقتة للصور (تنشال بعدها) */
-if(/[?&]c2preview\b/.test(location.search)){setTimeout(()=>{const Q=location.search,N=Date.now(),T0=N-2*36e5;
- const D0={i:1,n:'🤖 الإذاعة',t:T0,kd:'day',x:'🧪 يوم تجريبي (مثال، مو إذاعة حقيقية)\n\n📣 إذاعة يوم (مثال)\n\n🎤 مقدم: حسن (مثال)\n📖 القرآن الكريم: محمد (مثال)\n📜 حديث: علي (مثال)\n💡 حكمة: أحمد (مثال)\n\n✏️ تم تعديل فقرة حكمة'};
- const M=[D0,{i:2,n:'🤖 الإذاعة',t:T0+6e4,kd:'sys',x:'🧪 تجربة: أحمد (مثال) اعتذر عن فقرة حكمة.\n🔄 حطيت سجاد (مثال) بداله، وتعدّلت رسالة اليوم فوق.'},
- {i:3,n:'👑 قائد الإذاعة',me:1,t:T0+3e5,kd:'',x:'شباب لا تنسون تفعّلون التنبيهات 🔔',ed:1,rx:{'👍':{n:3,me:0},'❤️':{n:1,me:0}}},
- {i:4,n:'حسن (مثال)',t:T0+4e5,kd:'',x:'إن شاء الله 🙏',rp:3,rq:{n:'👑 قائد الإذاعة',x:'شباب لا تنسون تفعّلون التنبيهات 🔔'}},
- {i:5,n:'محمد (مثال)',t:T0+5e5,kd:'',x:'😂😂'},
- {i:6,n:'👑 قائد الإذاعة',me:1,t:T0+6e5,kd:'',x:'ملف فقرة الأسبوع 👇',m:{kd:'file',n:'ملف الإذاعة الصباحية الأسبوع الثاني من الفصل الدراسي الثاني ١٤٤٨.pdf',s:845000}},
- {i:7,n:'علي (مثال)',t:T0+7e5,kd:'',x:'تمام وصلني، بقرأه الليلة وأتدرب عليه من «تدرّب» قبل لا أنام عشان بكرة أكون جاهز 💪'}];
- const P=[{i:-11,tmp:1,me:1,n:'',kd:'',x:'تمام يا شباب، بالتوفيق 🌟',t:N-3e4,st:'p'},{i:-12,tmp:1,me:1,n:'',kd:'',x:'وتذكروا الطابور الساعة ٦:٤٥',t:N-2e4,st:'f'}];
- C2.ld=1;C2.r=2;C2.v=4;C2.now=1;C2.pin=3;C2.m=M;C2.pend=P;C2.cfg={stuText:0};C2.url[6]=0;ls('c2demo','off');if(/light|dark/.test(Q))ls('c3th',/dark/.test(Q)?'dark':'light');
- let a=document.getElementById('c2prev');if(!a){a=document.createElement('div');a.id='c2prev';document.body.appendChild(a)}a.innerHTML=chatH();const ap=a.querySelector('.c2app');ap.style.zIndex=60;const w=(Q.match(/w=(\d+)/)||[])[1];if(w){ap.style.width=w+'px';ap.style.left='auto'}
- clearInterval(C2i);C2i=1;c2Load=function(){};chPost=function(){return Promise.resolve({ok:1})};
- setTimeout(()=>{c3ThApply();c2Paint();document.body.classList.add('c3on');const el=$('c2m');if(/top/.test(Q))el.scrollTop=0;if(/type/.test(Q)){const t=$('c2t');t.value='شباب بكرة الصبح الساعة ٦:٣٠ نتجمع عند المسرح';c3Grow();c3SendIcon();c3Reply(3)}if(/att/.test(Q))c3AttSheet();if(/thm/.test(Q))c3ThSheet();if(/msg/.test(Q))c3Sheet(3)},80)},1200)}
+/* لو القائمة صغرت (رد، سطر جديد، كيبورد) وكنت تحت، تظل تحت */
+{let ro=null,at=true;setInterval(()=>{const el=$('c2m');if(!el||el._c3ro)return;el._c3ro=1;el.addEventListener('scroll',()=>{at=el.scrollHeight-el.scrollTop-el.clientHeight<60},{passive:true});if(window.ResizeObserver){ro=new ResizeObserver(()=>{if(at)el.scrollTop=el.scrollHeight});ro.observe(el)}},400)}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
