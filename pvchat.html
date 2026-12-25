@@ -1786,15 +1786,14 @@ if(/[?&]c2preview\b/.test(location.search)){setTimeout(()=>{const Q=location.sea
  {i:4,n:'حسن (مثال)',t:T0+4e5,kd:'',x:'إن شاء الله 🙏',rp:3,rq:{n:'👑 قائد الإذاعة',x:'شباب لا تنسون تفعّلون التنبيهات 🔔'}},
  {i:6,n:'👑 قائد الإذاعة',me:1,t:T0+6e5,kd:'',x:'ملف الأسبوع 👇',m:{kd:'file',n:'ملف الإذاعة الصباحية.pdf',s:845000}},
  {i:7,n:'علي (مثال)',t:T0+7e5,kd:'',x:'وصلني، بتدرب عليه الليلة 💪'}];
- C2.ld=1;C2.r=2;C2.v=5;C2.now=1;C2.pin=0;C2.m=M;C2.pend=[];C2.cfg={stuText:0,stuMedia:0,open:0,sup:0,stuLock:1,supLock:1};C2.mem={sup:[SUP,'x2'],mute:['x6'],join:{},stuOpen:0,supOpen:0};byK[SUP]={k:SUP,n:'مشرف (مثال)',s:'مشرف (مثال)'};ls('c2demo','off');ls('c3th',/dark/.test(Q)?'dark':'light');
- if(/stu/.test(Q)){as='x0'}
+ C2.ld=1;C2.r=2;C2.v=5;C2.now=1;C2.pin=0;C2.m=M;C2.pend=[];C2.cfg={stuText:0,stuMedia:0,open:0,sup:0,stuLock:1,supLock:1};C2.mem={sup:[SUP,'x2'],mute:['x6'],join:{x2:Date.now()-3e6,x0:Date.now()-9e6},stuOpen:0,supOpen:0};byK[SUP]={k:SUP,n:'مشرف (مثال)',s:'مشرف (مثال)'};ls('c2demo','off');ls('c3th',/dark/.test(Q)?'dark':'light');
+ me=LEAD;if(/pv_stu/.test(Q)){as='x0'}
  let a=document.getElementById('c2prev');if(!a){a=document.createElement('div');a.id='c2prev';document.body.appendChild(a)}a.innerHTML=chatH();const ap=a.querySelector('.c2app');ap.style.zIndex=60;ap.style.width='427px';ap.style.left='auto';
  clearInterval(C2i);C2i=1;c2Load=function(){};chPost=function(p){return Promise.resolve(p=='/c/mem'?C2.mem:{ok:1})};
  setTimeout(()=>{c3ThApply();c2Paint();document.body.classList.add('c3on');
-  if(/gi/.test(Q))c3GiOpen();
-  if(/pre/.test(Q)){const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,900,1200);gr.addColorStop(0,'#0b8a80');gr.addColorStop(1,'#f0a33b');g.fillStyle=gr;g.fillRect(0,0,900,1200);g.fillStyle='#fff';g.font='bold 90px Cairo, Tahoma';g.textAlign='center';g.fillText('بروفة الإذاعة',450,600);c.toBlob(b=>{$('c2t').value='صورة البروفة';c3PreOpen([new File([b],'p.jpg',{type:'image/jpeg'}),new File(['x'],'ملف الإذاعة الصباحية الأسبوع الثاني.pdf',{type:'application/pdf'})],'img');C3P.i=0;c3PrePaint()},'image/jpeg',.9)}
+  if(/pv_gi/.test(Q))c3GiOpen();
+  if(/pv_pre/.test(Q)){const c=document.createElement('canvas');c.width=900;c.height=1200;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,900,1200);gr.addColorStop(0,'#0b8a80');gr.addColorStop(1,'#f0a33b');g.fillStyle=gr;g.fillRect(0,0,900,1200);g.fillStyle='#fff';g.font='bold 90px Cairo, Tahoma';g.textAlign='center';g.fillText('بروفة الإذاعة',450,600);c.toBlob(b=>{$('c2t').value='صورة البروفة';c3PreOpen([new File([b],'p.jpg',{type:'image/jpeg'}),new File(['x'],'ملف الإذاعة الصباحية الأسبوع الثاني.pdf',{type:'application/pdf'})],'img');C3P.i=0;c3PrePaint()},'image/jpeg',.9)}
  },80)},1300)}
-
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
 let SEC=ls('radioSec')||'';
