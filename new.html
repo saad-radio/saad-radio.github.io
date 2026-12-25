@@ -1319,9 +1319,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c2menu],[d
  if(v=='day'){ovr('');chPost('/c/day',{sample:1}).then(()=>{C2.seen=0;c2Load()});return}
  if(v=='set'){c2Set();return}
  if(v=='news'){const b=document.createElement('span');b.dataset.c2news='1';document.body.appendChild(b);b.click();b.remove();return}});
-/* معاينة شكل الشات بأمثلة بس (بدون سيرفر)، للصور */
-if(/[?&]c2preview\b/.test(location.search)){setTimeout(()=>{const D0={i:-1,n:'🤖 الإذاعة',t:Date.now()-2*36e5,kd:'day',x:'📣 إذاعة يوم (مثال)\n\n🎤 مقدم: حسن (مثال)\n📖 القرآن الكريم: محمد (مثال)\n📜 حديث: علي (مثال)\n💡 حكمة: أحمد (مثال)\n\n📄 الملف اللي بتقرون منه تحت 👇\nبالتوفيق يا أبطال 🌟\n\n✏️ تم تعديل فقرة حكمة'};
- ls('c2demo','on');C2.ld=1;C2.r=0;C2.m=[D0];C2.cfg={stuText:0};let a=document.getElementById('c2prev');if(!a){a=document.createElement('div');a.id='c2prev';document.body.appendChild(a)}a.innerHTML=chatH();a.querySelector('.c2app').style.zIndex=60;clearInterval(C2i);C2i=1;setTimeout(()=>{c2Paint()},50);c2Load=function(){}},1200)}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
