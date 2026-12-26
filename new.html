@@ -432,6 +432,10 @@ body.c3on #mnavb,body.c3on .sbar{display:none!important}body.c3on{overflow:hidde
 .c3cmask{position:absolute;inset:0;pointer-events:none;border-radius:18px;background:radial-gradient(circle at center,transparent 129px,rgba(0,0,0,.55) 130px)}.c3cmask:after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
 .c3range{width:100%;margin:14px 0 0;accent-color:var(--pr)}
 
+/* b43: زر الصورة يصير دائرة بس بعد أول مرة، عشان اسم المجموعة ياخذ مكانه */
+.c3avb.only{padding:3px;background:none}.c3avb.only .c3av{width:30px;height:30px}
+.c3pname.fix{align-items:center;text-align:center;gap:2px}.c3pname.fix b{font:800 17px Cairo,Tahoma,sans-serif}.c3pname.fix small{font:600 12.5px Cairo,Tahoma,sans-serif;color:var(--c3mu)}.c3pname.fix small:empty{display:none}
+
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
 .sbar button{flex:1;max-width:118px;border:0;background:none;border-radius:16px;padding:6px 2px 5px;font:700 12.5px Cairo,Tahoma,sans-serif;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;position:relative;transition:background .2s,transform .15s}
@@ -1520,7 +1524,7 @@ function c3Msg(m,prev,next){const mine=!!m.me;
  const first=!same(prev,m),last=!same(m,next),day=m.kd=='day';
  const av=!mine&&!day?(last?c3AvH(m.k,m.n):'<div class="c3av sp"></div>'):'';
  let h='<div class="c3row'+(mine?' mine':'')+(first?' first':'')+(last?' last':'')+(day?' day':'')+(C2.q&&!String(m.x||'').includes(C2.q)?' dim':'')+'" data-c3i="'+m.i+'">'+av+'<div class="c3b">';
- if(first&&!mine&&!day)h+='<div class="c3who" style="color:'+c2Col(m.n)+'">'+esc(m.n)+(m.demo?' <span class="c3tag">مثال</span>':m.r>=1?' <span class="c3tag">'+(m.r==2?'قائد الإذاعة':'مشرف الإذاعة')+'</span>':'')+'</div>';else if(first&&m.demo)h+='<div class="c3who"><span class="c3tag">مثال</span></div>';
+ if(first&&!mine&&!day)h+='<div class="c3who" style="color:'+c2Col(m.n)+'">'+esc(m.n)+(m.demo?' <span class="c3tag">مثال</span>':m.r==2?' <span class="c3tag">قائد الإذاعة</span>':'')+'</div>';else if(first&&m.demo)h+='<div class="c3who"><span class="c3tag">مثال</span></div>';
  if(m.rq)h+='<div class="c3q" data-c3go="'+m.rp+'"><b>'+esc(m.rq.n)+'</b><span>'+esc(m.rq.x)+'</span></div>';
  if(day)h+=c3Day(m);else{h+=c3Media(m);if(m.x)h+='<div class="c3x">'+c3Esc(m.x)+'</div>'}
  h+='<div class="c3meta">'+(C2.pin==m.i?'📌 ':'')+(m.ed?'تم تعديلها · ':'')+c2T(m.t)+(mine?' <span class="c3tick">✓</span>':'')+'</div>';
@@ -1629,7 +1633,7 @@ c3Msg=function(m,prev,next){const mine=!!m.me;
  const first=!same(prev,m),last=!same(m,next),day=m.kd=='day',big=!day&&!m.m&&!m.rq&&c3Big(m.x);
  const av=!mine&&!day?(last?c3AvH(m.k,m.n):'<div class="c3av sp"></div>'):'';
  let h='<div class="c3row'+(mine?' mine':'')+(first?' first':'')+(last?' last':'')+(day?' day':'')+(big?' big':'')+(m.tmp?' tmp':'')+(C2.q&&!String(m.x||'').includes(C2.q)?' dim':'')+'" data-c3i="'+m.i+'">'+av+'<div class="c3b">';
- if(first&&!mine&&!day)h+='<div class="c3who" style="color:'+c2Col(m.n)+'">'+esc(m.n)+(m.demo?' <span class="c3tag">مثال</span>':m.r>=1?' <span class="c3tag">'+(m.r==2?'قائد الإذاعة':'مشرف الإذاعة')+'</span>':'')+'</div>';else if(first&&m.demo)h+='<div class="c3who"><span class="c3tag">مثال</span></div>';
+ if(first&&!mine&&!day)h+='<div class="c3who" style="color:'+c2Col(m.n)+'">'+esc(m.n)+(m.demo?' <span class="c3tag">مثال</span>':m.r==2?' <span class="c3tag">قائد الإذاعة</span>':'')+'</div>';else if(first&&m.demo)h+='<div class="c3who"><span class="c3tag">مثال</span></div>';
  if(m.rq)h+='<div class="c3q" data-c3go="'+m.rp+'"><b>'+esc(m.rq.n||'')+'</b><span>'+esc(m.rq.x)+'</span></div>';
  if(day)h+=c3Day(m);else{h+=c3Media(m);if(m.x)h+='<div class="c3x">'+c3Esc(m.x)+'</div>'}
  const st=m.st=='f'?'<button type="button" class="c3fail" data-c3retry="'+m.i+'">'+C3I.alert+' ما انرسلت، اضغط تعيد</button>':m.tmp?'<span class="c3tick p">'+C3I.clock+'</span>':mine?'<span class="c3tick">'+C3I.check+'</span>':'';
@@ -1638,7 +1642,7 @@ c3Msg=function(m,prev,next){const mine=!!m.me;
  return h+'</div></div>'};
 c2Paint=function(){const el=$('c2m');if(!el)return;const end=el.scrollHeight-el.scrollTop-el.clientHeight<140;
  if(C2.e&&!C2.m.length){el.innerHTML='<div class="c3sys"><div class="c3si">'+C3I.alert+'</div><div>'+esc(C2.e)+'</div></div>';return}if(!C2.ld){el.innerHTML='<div class="c3load"><i></i><i></i><i></i></div>';return}
- const pv=c3Pv(),demo=pv?[]:c2Demo(),L=demo.concat(pv?C2.m.filter(m=>!/^\s*🧪/.test(m.x||'')).map(m=>Object.assign({},m,{me:0,n:m.me?(C2.ln||'أخوكم'):m.n,k:m.me?'lead':m.k,r:m.me?2:m.r})):C2.m.concat(C2.pend)).sort((a,b)=>(a.tmp?1:0)-(b.tmp?1:0)||a.t-b.t);let h='',pd='';
+ const pv=c3Pv(),demo=pv?[]:c2Demo(),L=demo.concat(pv?C2.m.filter(m=>!/^\s*🧪/.test(m.x||'')).map(m=>Object.assign({},m,{me:0,n:m.me?'مشرف الإذاعة':m.n,k:m.me?'lead':m.k,r:m.me?2:m.r})):C2.m.concat(C2.pend)).sort((a,b)=>(a.tmp?1:0)-(b.tmp?1:0)||a.t-b.t);let h='',pd='';
  if(demo.length)h+='<div class="c3note">الرسائل اللي عليها «مثال» بس عشان تشوف الشكل <button type="button" data-c2demo="off">شيلها</button></div>';
  L.forEach((m,k)=>{const dd=c2Day(m.t);if(dd!=pd){h+='<div class="c3dsep"><span>'+esc(dd)+'</span></div>';pd=dd}h+=c3Msg(m,k&&c2Day(L[k-1].t)==dd?L[k-1]:null,L[k+1]&&c2Day(L[k+1].t)==dd?L[k+1]:null)});
  if(!L.length)h+='<div class="c3empty"><span>'+C3I.send+'</span><b>ما فيه رسائل للحين</b><small>أول رسالة تكتبها تطلع هنا</small></div>';
@@ -1717,7 +1721,7 @@ if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventList
 
 /* قائمة ⋮ داخل الشات */
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c2menu],[data-c2mi]');if(!t||!c3On())return;if(t.dataset.c2mi){c3Bs('');return}e.stopImmediatePropagation();const it=(k,ic,tx)=>'<button type="button" class="c3it wide" data-c2mi="'+k+'"><span>'+ic+'</span>'+tx+'</button>';
- c3Bs('<h3 class="c3bsh">أدوات الشات</h3><div class="c3its one">'+it('day',C3I.day,'رسالة يوم (مثال)')+it('news',C3I.alert,'تغيير مفاجئ')+it('set',C3I.gear,'الإعدادات')+it('demo',C3I.eye,ls('c2demo')=='off'?'أظهر رسائل المثال':'شيل رسائل المثال')+'</div><p class="c3bsx">الشات تجربة لك بس: الطلاب وعلي ما يدخلون لين تقول، والتبديل التلقائي مثال ما يغيّر الجدول، وما يروح تنبيه لأحد.</p>')},true);
+ c3Bs('<h3 class="c3bsh">أدوات الشات</h3><div class="c3its one">'+it('day',C3I.day,'رسالة يوم (مثال)')+it('news',C3I.alert,'تغيير مفاجئ')+it('set',C3I.gear,'الإعدادات')+'<button type="button" class="c3it wide" data-c3thm="1"><span>'+C3I.sun+'</span>شكل الشات: فاتح أو أسود</button>'+it('demo',C3I.eye,ls('c2demo')=='off'?'أظهر رسائل المثال':'شيل رسائل المثال')+'</div><p class="c3bsx">الشات تجربة لك بس: الطلاب وعلي ما يدخلون لين تقول، والتبديل التلقائي مثال ما يغيّر الجدول، وما يروح تنبيه لأحد.</p>')},true);
 /* لو القائمة صغرت (رد، سطر جديد، كيبورد) وكنت تحت، تظل تحت */
 {let ro=null,at=true;setInterval(()=>{const el=$('c2m');if(!el||el._c3ro)return;el._c3ro=1;el.addEventListener('scroll',()=>{at=el.scrollHeight-el.scrollTop-el.clientHeight<60},{passive:true});if(window.ResizeObserver){ro=new ResizeObserver(()=>{if(at)el.scrollTop=el.scrollHeight});ro.observe(el)}},400)}
 
@@ -1758,8 +1762,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c3pre],[da
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id=='c3pcap'&&e.key=='Enter'){e.preventDefault();c3PreSend()}});
 /* صفحة معلومات المجموعة */
 function c3Members(){const sup=new Set((C2.mem&&C2.mem.sup)||[SUP]),mu=new Set((C2.mem&&C2.mem.mute)||[]),jn=(C2.mem&&C2.mem.join)||{};
- const L=Object.values(byK).filter(p=>p.k!=LEAD).map(p=>({k:p.k,n:p.n||p.s,s:p.s,sup:sup.has(p.k),mute:mu.has(p.k),j:jn[p.k]||0}));
- L.sort((a,b)=>(b.sup-a.sup)||String(a.n).localeCompare(String(b.n),'ar'));return [{k:'lead',n:C2.ln||'أخوكم',s:C2.ln||'أخوكم',lead:1,sup:1,bio:'قائد الإذاعة'}].concat(L.map(x=>Object.assign(x,{bio:x.sup?'مشرف الإذاعة':''})))}
+ const LV=me==LEAD&&!c3Pv(),L=Object.values(byK).filter(p=>p.k!=LEAD).map(p=>{const sp=sup.has(p.k);return {k:LV||!sp?p.k:'',n:sp&&!LV?'مشرف الإذاعة':(p.s||p.n),s:sp&&!LV?'مشرف الإذاعة':(p.s||p.n),sup:sp,mute:mu.has(p.k),j:jn[p.k]||0}});
+ L.sort((a,b)=>(b.sup-a.sup)||String(a.n).localeCompare(String(b.n),'ar'));return [{k:'lead',n:'مشرف الإذاعة',s:'مشرف الإذاعة',lead:1,sup:1,bio:'قائد الإذاعة'}].concat(L.map(x=>Object.assign(x,{bio:x.sup&&LV?'مشرف الإذاعة':''})))}
 function c3GiOpen(){let el=$('c3gi');if(!el){el=document.createElement('div');el.id='c3gi';el.className='c3gi';$('c2app').appendChild(el)}C2.giq='';c3GiPaint();requestAnimationFrame(()=>el.classList.add('on'));
  if(me==LEAD&&!c3Pv()&&C2.v>=5)chPost('/c/mem',{}).then(j=>{if(j&&j.sup){C2.mem=j;c3GiPaint()}}).catch(()=>{})}
 function c3GiClose(){const el=$('c3gi');if(el){el.classList.remove('on');setTimeout(()=>el.remove(),220)}}
@@ -1792,7 +1796,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c2mi="set"
 
 /* ===== b42: اسم سيف بدل «قائد الإذاعة»، والصورة الشخصية لكل عضو (طلب سيف ٢٦/١٢) ===== */
 C2.av={};C2.avu={};
-function c3Nm(n,k){return n=='🤖 الإذاعة'?n:(k=='lead'||k==LEAD||n=='👑 قائد الإذاعة')?(C2.ln||'أخوكم'):n}function c3Me(){return me==LEAD?'lead':me}
+function c3Nm(n,k){return n=='🤖 الإذاعة'?n:(k=='lead'||k==LEAD||n=='👑 قائد الإذاعة')?'مشرف الإذاعة':n}function c3Me(){return me==LEAD?'lead':me}
 function c3Norm(){for(const m of C2.m){m.n=c3Nm(m.n,m.k);if(m.rq)m.rq.n=c3Nm(m.rq.n)}}
 function c3AvUrl(k){const t=k&&C2.av[k];if(!t)return '';const c=C2.avu[k];if(c&&c.t==t)return c.u||'';if(!c||(!c.l&&c.t!=t)){C2.avu[k]={t,u:c&&c.u,l:1};fetch(PUSH+'/c/avg',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k:me,d:devId(),u:k})}).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;C2.avu[k]={t,u:URL.createObjectURL(b)};clearTimeout(C2.avT);C2.avT=setTimeout(()=>{c2Paint();if($('c3gi'))c3GiPaint();c3AvBtn()},80)}).catch(()=>{})}return (c&&c.u)||''}
 function c3AvH(k,n,big){const u=c3AvUrl(k);return u?'<div class="c3av img'+(big?' big':'')+'"><img src="'+u+'" alt=""></div>':'<div class="c3av'+(big?' big':'')+'" style="background:'+c2Col(n||'')+'">'+esc(String(n||'').replace(/^[^\p{L}]+/u,'').charAt(0)||'؟')+'</div>'}
@@ -1800,9 +1804,9 @@ function c3AvH(k,n,big){const u=c3AvUrl(k);return u?'<div class="c3av img'+(big?
 {const _l=c2Load;c2Load=function(){const of=chPost;return _l()}}
 {const of=window.fetch;window.fetch=function(u,o){const pr=of.apply(this,arguments);if(String(u).endsWith('/c/l'))pr.then(r=>r.clone().json()).then(j=>{if(j&&j.av){C2.av=j.av}if(j&&j.ln)C2.ln=j.ln}).catch(()=>{});return pr}}
 /* زر «صورتك» فوق */
-function c3AvBtn(){const b=$('c3avb');if(!b)return;const h=c3AvH(c3Me(),me==LEAD?(C2.ln||'أخوكم'):((byK[me]||{}).s||''));if(b.dataset.h!=h){b.dataset.h=h;b.innerHTML=h+'<span>صورتك</span>'}}
-{const _h=chatH;chatH=function(){const h=_h();if(c3Pv())return h;return h.replace('<button type="button" class="c3hb" id="c3thb"','<button type="button" class="c3avb" id="c3avb" data-c3av="1" aria-label="صورتك"></button><button type="button" class="c3hb" id="c3thb"').replace('<div class="c3bs" id="c3bs">','<input type="file" id="c3favatar" hidden accept="image/*"><div class="c3bs" id="c3bs">')}}
-function c3PicSheet(){const K=c3Me(),has=!!C2.av[K],v6=C2.v>=6,L=me==LEAD,nm=L?(C2.ln||'أخوكم'):((byK[me]||{}).s||'');c3Bs('<h3 class="c3bsh">ملفك في الشات</h3><div class="c3pich">'+c3AvH(K,nm,1)+'</div>'+(L?'<div class="c3pname"><label for="c3ln">اسمك اللي يطلع للكل</label><div class="c3pnr"><input id="c3ln" maxlength="24" value="'+esc(nm)+'"'+(v6?'':' disabled')+'><button type="button" class="c3btn pr" data-c3lns="1"'+(v6?'':' disabled')+'>احفظ</button></div><small>النبذة: قائد الإذاعة. اسمك الحقيقي ما يطلع لأحد في الشات.</small></div>':'<p class="c3pnm"><b>'+esc(nm)+'</b></p>')+'<p class="c3bsx">الصورة تطلع جنب رسايلك وفي قائمة الأعضاء، ويشوفها بس اللي داخل الشات.</p><div class="c3its one"><button type="button" class="c3it wide" data-c3avp="1"'+(v6?'':' disabled')+'><span>'+C3I.img+'</span>اختر صورة من المعرض</button>'+(has?'<button type="button" class="c3it wide red" data-c3avx="1"><span>'+C3I.trash+'</span>شيل صورتي</button>':'')+'</div>'+(v6?'':'<p class="c3bsx">الصورة والاسم يشتغلون بعد تحديث السيرفر.</p>'))}
+function c3AvBtn(){const b=$('c3avb');if(!b)return;const lb=!ls('c3avs'),h=c3AvH(c3Me(),me==LEAD?'مشرف الإذاعة':((byK[me]||{}).s||''))+(lb?'<span>صورتك</span>':'');b.classList.toggle('only',!lb);if(b.dataset.h!=h){b.dataset.h=h;b.innerHTML=h}}
+{const _h=chatH;chatH=function(){let h=_h();if(c3Pv())return h;if(me==LEAD)h=h.replace(/<button type="button" class="c3hb" id="c3thb"[^>]*>[\s\S]*?<\/button>/,'<i id="c3thb" hidden></i>');return h.replace(/<(button type="button" class="c3hb"|i) id="c3thb"/,'<button type="button" class="c3avb" id="c3avb" data-c3av="1" aria-label="صورتك"></button><$1 id="c3thb"').replace('<div class="c3bs" id="c3bs">','<input type="file" id="c3favatar" hidden accept="image/*"><div class="c3bs" id="c3bs">')}}
+function c3PicSheet(){const K=c3Me(),has=!!C2.av[K],v6=C2.v>=6,L=me==LEAD,nm=L?'مشرف الإذاعة':((byK[me]||{}).s||'');c3Bs('<h3 class="c3bsh">ملفك في الشات</h3><div class="c3pich">'+c3AvH(K,nm,1)+'</div>'+'<div class="c3pname fix"><b>'+esc(L||C2.r==1?'مشرف الإذاعة':nm)+'</b>'+(L?'<small>النبذة: قائد الإذاعة</small>':'')+'<small>'+(L||C2.r==1?'كل المشرفين يطلعون للطلاب بهالاسم، واسمك الحقيقي ما يطلع لأحد في الشات.':'')+'</small></div>'+'<p class="c3bsx">الصورة تطلع جنب رسايلك وفي قائمة الأعضاء، ويشوفها بس اللي داخل الشات.</p><div class="c3its one"><button type="button" class="c3it wide" data-c3avp="1"'+(v6?'':' disabled')+'><span>'+C3I.img+'</span>اختر صورة من المعرض</button>'+(has?'<button type="button" class="c3it wide red" data-c3avx="1"><span>'+C3I.trash+'</span>شيل صورتي</button>':'')+'</div>'+(v6?'':'<p class="c3bsx">الصورة تشتغل بعد تحديث السيرفر.</p>'))}
 const C3C={img:null,x:0,y:0,z:1,u:''};
 function c3CropOpen(f){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{C3C.img=im;C3C.u=u;C3C.z=1;C3C.x=0;C3C.y=0;c3Bs('<h3 class="c3bsh">حرّك الصورة وكبّرها</h3><div class="c3crop" id="c3crop"><img id="c3cim" src="'+u+'" alt="" draggable="false"><div class="c3cmask"></div></div><input type="range" id="c3cz" min="1" max="3" step="0.01" value="1" class="c3range" aria-label="تكبير"><div class="c3bsr"><button type="button" class="c3btn" data-c3close="1">إلغاء</button><button type="button" class="c3btn pr" data-c3avs="1">احفظ</button></div>');setTimeout(c3CropDraw,30)};im.src=u}
 function c3CropBase(){const box=$('c3crop');const W=box?box.clientWidth:260,im=C3C.img,s=W/Math.min(im.width,im.height);return {W,s}}
@@ -1813,7 +1817,7 @@ function c3CropSave(){const im=C3C.img;if(!im)return;const {W,s}=c3CropBase(),sc
 document.addEventListener('input',e=>{if(e.target.id=='c3cz'){C3C.z=+e.target.value;c3CropDraw()}});
 document.addEventListener('change',e=>{if(e.target.id=='c3favatar'&&e.target.files&&e.target.files[0]){c3CropOpen(e.target.files[0]);e.target.value=''}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-c3av],[data-c3avp],[data-c3avx],[data-c3avs],[data-c3avdel]');if(!t||!t.closest('#c2app'))return;e.stopImmediatePropagation();const d=t.dataset;
- if(d.c3av){c3PicSheet();return}if(d.c3avp){const f=$('c3favatar');if(f)f.click();return}if(d.c3avs){c3CropSave();return}
+ if(d.c3av){if(!ls('c3avs')){ls('c3avs','1');c3AvBtn()}c3PicSheet();return}if(d.c3avp){const f=$('c3favatar');if(f)f.click();return}if(d.c3avs){c3CropSave();return}
  if(d.c3avx||d.c3avdel){const k=d.c3avdel||c3Me();c3Bs('');chPost('/c/avdel',k==c3Me()?{}:{u:k}).then(j=>{if(j&&j.ok){delete C2.av[k];delete C2.avu[k];c2Paint();if($('c3gi'))c3GiPaint();toast(k==c3Me()?'انشالت صورتك':'انشالت الصورة',1600)}else toast('⚠️ ما انشالت',2000)})}},true);
 /* المشرف يقدر يشيل صورة غير مناسبة من قائمة العضو */
 {const _m=c3MemSheet;c3MemSheet=function(k){_m(k);if(me!=LEAD||c3Pv()||k==LEAD||k=='lead'||!C2.av[k])return;const its=document.querySelector('#c3bs .c3its');if(its)its.insertAdjacentHTML('beforeend','<button type="button" class="c3it wide red" data-c3avdel="'+esc(k)+'"><span>'+C3I.trash+'</span>شيل صورته</button>')}}
