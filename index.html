@@ -1880,7 +1880,7 @@ function tchLoad(){hubPost('/h/tch').then(j=>{if(j._s==200){TCHS=j;tchPaint()}})
 function tchPaint(){const e=$('tchc');if(e)e.innerHTML='<h2>👨‍🏫 رابط الأستاذ أيمن</h2>'+tchBody()}
 function tchBody(){const s=TCHS;if(!s)return '<p class="fx">⏳ لحظة…</p>';
  if(!s.on)return '<p>'+(s.ot?'⛔ دخوله موقوف من '+esc(tFmt(s.ot))+'.':'ما فيه رابط للحين.')+'</p><p class="fx">الرابط يدخّله على طول باسم «'+TCHN+'»، وعنده الشات والطلاب بس.</p><div class="row"><button type="button" class="b a" data-tchn="1">✨ سوّ رابط</button></div>';
- const L=s.devs||[];return '<p>'+(L.length?'✅ فتحه على '+L.length+(L.length==1?' جهاز':' أجهزة'):'⏳ لسه ما فتحه')+'</p>'+(L.length?'<ul class="fx" style="margin:0 0 8px;padding-inline-start:18px">'+L.map(x=>'<li>📱 '+esc(tDev(x.ua))+' · '+esc(tFmt(x.at))+'</li>').join('')+'</ul>':'')+
+ const L=s.devs||[];return '<p>'+(L.length?'✅ فتحه على '+(L.length==1?'جهاز واحد':L.length==2?'جهازين':'٣ أجهزة'):'⏳ لسه ما فتحه')+'</p>'+(L.length?'<ul class="fx" style="margin:0 0 8px;padding-inline-start:18px">'+L.map(x=>'<li>📱 '+esc(tDev(x.ua))+' · '+esc(tFmt(x.at))+'</li>').join('')+'</ul>':'')+
  '<div class="row"><button type="button" class="b a" data-tchc="1">📋 انسخ الرابط</button></div><div class="row"><button type="button" class="b sm" data-tchn="2">🔄 رابط جديد</button><button type="button" class="b sm" data-tcho="1">⛔ أوقف دخوله</button></div><p class="fx">الرابط له بس، وينفتح على ٣ أجهزة بالكثير خلال يومين من أول فتحة (واتساب، كروم، التطبيق).</p>'}
 function tchLink(){return location.origin+'/#t='+TCHS.tok}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tchn],[data-tcho],[data-tchc],[data-tchy]');if(!t)return;const d=t.dataset;
