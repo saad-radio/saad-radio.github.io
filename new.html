@@ -1629,7 +1629,7 @@ c3Media=function(m){const d=m.m,u=C2.url[m.i];if(!d)return '';const pg=m.tmp?'<d
  return '<button type="button" class="c3ld" '+(m.tmp?'':'data-c2file="'+m.i+'"')+'><span class="c3li">'+C3I.file+'</span><span class="c3ln">'+esc(d.n||'ملف')+'</span><small>'+c2Sz(d.s)+'</small></button>'+pg}
 c3Msg=function(m,prev,next){const mine=!!m.me;
  if(m.kd=='sys')return '<div class="c3sys" data-c3i="'+m.i+'"><div class="c3si">'+C3I.alert+'</div><div>'+c3Esc(m.x)+'</div></div>';
- const same=(a,b)=>a&&b&&(a.me?'me':a.n)==(b.me?'me':b.n)&&a.kd!='sys'&&b.kd!='sys'&&a.kd!='day'&&b.kd!='day'&&Math.abs(a.t-b.t)<6e5&&c2Day(a.t)==c2Day(b.t);
+ const same=(a,b)=>a&&b&&(a.me?'me':(a.k||a.n)+'|'+a.n)==(b.me?'me':(b.k||b.n)+'|'+b.n)&&a.kd!='sys'&&b.kd!='sys'&&a.kd!='day'&&b.kd!='day'&&Math.abs(a.t-b.t)<6e5&&c2Day(a.t)==c2Day(b.t);
  const first=!same(prev,m),last=!same(m,next),day=m.kd=='day',big=!day&&!m.m&&!m.rq&&c3Big(m.x);
  const av=!mine&&!day?(last?c3AvH(m.k,m.n):'<div class="c3av sp"></div>'):'';
  let h='<div class="c3row'+(mine?' mine':'')+(first?' first':'')+(last?' last':'')+(day?' day':'')+(big?' big':'')+(m.tmp?' tmp':'')+(C2.q&&!String(m.x||'').includes(C2.q)?' dim':'')+'" data-c3i="'+m.i+'">'+av+'<div class="c3b">';
