@@ -436,6 +436,9 @@ body.c3on #mnavb,body.c3on .sbar{display:none!important}body.c3on{overflow:hidde
 .c3avb.only{padding:3px;background:none}.c3avb.only .c3av{width:30px;height:30px}
 .c3pname.fix{align-items:center;text-align:center;gap:2px}.c3pname.fix b{font:800 17px Cairo,Tahoma,sans-serif}.c3pname.fix small{font:600 12.5px Cairo,Tahoma,sans-serif;color:var(--c3mu)}.c3pname.fix small:empty{display:none}
 
+/* b47 */
+#c3rob{display:none}.c3rdonly #c3rob{display:flex}.c3rdonly .c2f{display:none!important}.c3nomed .c3att{display:none!important}
+
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
 .sbar button{flex:1;max-width:118px;border:0;background:none;border-radius:16px;padding:6px 2px 5px;font:700 12.5px Cairo,Tahoma,sans-serif;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;position:relative;transition:background .2s,transform .15s}
@@ -1448,7 +1451,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c2send],[d
 const C2PAL=['#e5426f','#1f8fe0','#d97706','#7c3aed','#059669','#db2777','#0891b2','#9333ea','#c2410c','#2563eb'];
 function c2Col(n){let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))>>>0;return C2PAL[h%C2PAL.length]}
 function c2Day(t){const d=new Date(t),td=new Date(),y=new Date(Date.now()-864e5),f=x=>x.toDateString();return f(d)==f(td)?'اليوم':f(d)==f(y)?'أمس':d.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'})}
-function c2Demo(){if(ls('c2demo')=='off')return [];const t=Date.now()-36e5,m=(i,n,x,dt,me)=>({i:-i,n,x,t:t+dt*6e4,me:me?1:0,kd:'',demo:1});
+function c2Demo(){if(me!=LEAD||ls('c2demo')=='off')return [];const t=Date.now()-36e5,m=(i,n,x,dt,me)=>({i:-i,n,x,t:t+dt*6e4,me:me?1:0,kd:'',demo:1});
  return [m(9,'حسن (مثال)','السلام عليكم شباب 👋',1),m(8,'حسن (مثال)','متى نتدرب على فقرة بكرة؟',2),m(7,'👑 قائد الإذاعة','وعليكم السلام 🌹 الملف في رسالة اليوم، تدرّبوا عليه من «تدرّب» 🎙️',4,1),m(6,'محمد (مثال)','تمام، أنا جاهز 💪',6),m(5,'علي (مثال)','أنا بعد، بس صوتي شوي مبحوح 😅',7),m(4,'👑 قائد الإذاعة','سلامتك 🤲 إذا ما تقدر قول لي قبل الساعة ٩',9,1)]}
 function c2Msg(m,prev){const lead=C2.r==2,mine=!!m.me;
  if(m.kd=='sys')return '<div class="c2sys" data-c2i="'+m.i+'">'+esc(m.x).replace(/\n/g,'<br>')+(lead?' <button type="button" class="c2xb" data-c2del="'+m.i+'" title="احذف">✖</button>':'')+'</div>';
@@ -1824,7 +1827,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c3av],[dat
 /* المشرف يقدر يشيل صورة غير مناسبة من قائمة العضو */
 {const _m=c3MemSheet;c3MemSheet=function(k){_m(k);if(me!=LEAD||c3Pv()||k==LEAD||k=='lead'||!C2.av[k])return;const its=document.querySelector('#c3bs .c3its');if(its)its.insertAdjacentHTML('beforeend','<button type="button" class="c3it wide red" data-c3avdel="'+esc(k)+'"><span>'+C3I.trash+'</span>شيل صورته</button>')}}
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-c3lns]');if(!t)return;e.stopImmediatePropagation();const n=(($('c3ln')||{}).value||'').trim();if(!n)return;chPost('/c/lname',{n}).then(j=>{if(j&&j.ok){C2.ln=j.ln;c3Bs('');c2Paint();if($('c3gi'))c3GiPaint();toast('✅ صار اسمك «'+j.ln+'»',1800)}else toast('⚠️ ما انحفظ الاسم',2000)})},true);
+
+
+/* ===== b47: الطالب الحقيقي (طلب سيف ٢٦/١٢): لو الكتابة للمشرفين بس يطلع له شريط قراءة بدل مربع الكتابة، ولو الصور مقفولة يختفي زر الإرفاق ===== */
+function c3StuFoot(){const a=$('c2app');if(!a||c3Pv())return;const st=me!=LEAD&&!(C2.r>=1),c=C2.cfg||{};a.classList.toggle('c3rdonly',st&&!!C2.ld&&!c.stuText);a.classList.toggle('c3nomed',st&&!c.stuMedia);
+ if(!$('c3rob')){const f=a.querySelector('.c2f');if(f){const d=document.createElement('div');d.id='c3rob';d.className='c3ro';d.innerHTML='<span>'+C3I.alert+'</span>بس المشرفين يقدرون يرسلون';f.parentNode.insertBefore(d,f)}}}
+{const _p=c2Paint;c2Paint=function(){_p();c3StuFoot()}}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
@@ -1833,7 +1841,7 @@ function grpOn(){return me==LEAD&&!as&&!!window.B3ON}
 const SGRP={find:'stu',np:'stu',rate:'stats',rep:'stats'};
 function secGrp(c){return grpOn()?SGRP[c]||'':''}
 function grpBar(c){const g=secGrp(c)||c;const S=g=='stu'?[['stu','👥','كل الطلاب'],['find','🔎','طالب'],['np','🙋','بدون اسم']]:[['stats','📊','الأرقام'],['rate','⭐','التقييم'],['rep','📝','التقرير']];return '<div class="lsb">'+S.map(s=>'<button type="button" class="'+(s[0]==c?'on':'')+'" data-sec="'+s[0]+'">'+s[1]+' '+s[2]+'</button>').join('')+'</div>'}
-function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}if(window.B4ON&&window.CHATON&&me&&(!as||(me==LEAD&&as!=SUP)))a.push(['chat','💬','الشات']);a.push(['week','🗓️','الجدول']);return grpOn()?a.filter(x=>!SGRP[x[0]]):a}
+function secs(L){const a=[];if(L)a.push(['lead','👑','لوحتي']);if(L&&(!as||as==SUP)){if(me==LEAD&&!as)a.push(['repo','✨','المستودع']);a.push(['stu','👥','الطلاب']);a.push(['rate','⭐','التقييم'])}if(me==LEAD&&!as&&window.B2ON){a.push(['msgs','📋','الرسائل']);a.push(['stats','📊','الإحصائيات']);if(window.B3ON){a.push(['rep','📝','التقرير']);a.push(['np','🙋','بدون اسم']);a.push(['find','🔎','طالب'])}}a.push(['home','📣','إذاعتي']);if(!as){a.push(['mic','🎤','تدرّب']);a.push(['play','🎮','العب'])}if(window.CHATON&&me&&((me==LEAD&&as!=SUP)||(window.CHATOPEN&&!as)))a.push(['chat','💬','الشات']);a.push(['week','🗓️','الجدول']);return grpOn()?a.filter(x=>!SGRP[x[0]]):a}
 function secDot(){try{return mine().some(x=>!SNT()[x.dt+'|'+x.j])}catch(e){return false}}
 function secBar(S,c){return '<nav class="sbar" aria-label="أقسام الموقع">'+S.map(s=>'<button type="button" class="'+(s[0]==c||secGrp(c)==s[0]?'on':'')+'" data-sec="'+s[0]+'"'+(s[0]==c||secGrp(c)==s[0]?' aria-current="page"':'')+'><i>'+s[1]+'</i><span>'+s[2]+'</span>'+(s[0]=='home'&&c!='home'&&secDot()?'<b class="dot"></b>':'')+'</button>').join('')+'</nav>'}
 function secHd(e,t){return '<p class="sech">'+e+' '+t+'</p>'}
