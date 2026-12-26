@@ -18,5 +18,6 @@ async function check(){
 self.addEventListener('periodicsync',e=>{if(e.tag=='radio-check')e.waitUntil(check().catch(()=>{}))});
 self.addEventListener('message',e=>{if(e.data=='check')e.waitUntil?e.waitUntil(check().catch(()=>{})):check().catch(()=>{})});
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={b:e.data?e.data.text():''}}
- e.waitUntil(self.registration.showNotification(d.t||'📣 إذاعة المدرسة',{body:d.b||'',icon:'icon-v2-192.png',badge:'icon-v2-192.png',lang:'ar',dir:'rtl',tag:d.tag||'radio',renotify:true}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{for(const c of L){if('focus' in c)return c.focus()}return self.clients.openWindow('./')}))});
+ e.waitUntil(self.registration.showNotification(d.t||'📣 إذاعة المدرسة',{body:d.b||'',icon:'icon-v2-192.png',badge:'icon-v2-192.png',lang:'ar',dir:'rtl',tag:d.tag||'radio',renotify:true,data:{u:d.u||''}}))});
+// تنبيه الشات يفتح الشات نفسه
+self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.u)||'';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{for(const c of L){if('focus' in c){if(u)c.postMessage({go:'chat'});return c.focus()}}return self.clients.openWindow(u||'./')}))});
