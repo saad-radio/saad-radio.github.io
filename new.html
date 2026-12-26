@@ -1761,23 +1761,25 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-c3pre],[da
  if(d.c3pre=='add'){const f=$({cam:'c3fcam',img:'c3fimg',vid:'c3fvid',doc:'c3fdoc'}[C3P.k]||'c3fimg');if(f){if(C3P.k=='img'||C3P.k=='vid')f.multiple=true;f.click()}return}},true);
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id=='c3pcap'&&e.key=='Enter'){e.preventDefault();c3PreSend()}});
 /* صفحة معلومات المجموعة */
-function c3Members(){const sup=new Set((C2.mem&&C2.mem.sup)||[SUP]),mu=new Set((C2.mem&&C2.mem.mute)||[]),jn=(C2.mem&&C2.mem.join)||{};
+function c3Stu(){return c3Pv()||(me!=LEAD&&!(C2.r>=1))}
+/* الطالب يشوف المشرفين بس في صفحة المجموعة (طلب سيف ٢٦/١٢): السيرفر أصلًا ما يرسل له قائمة الأعضاء */
+function c3Members(){if(c3Stu()){const ks=[];for(const m of C2.m||[])if(m.r>=1&&m.k&&m.k!='lead'&&m.k!=LEAD&&!ks.includes(m.k))ks.push(m.k);return [{k:'lead',n:'مشرف الإذاعة',s:'مشرف الإذاعة',lead:1,sup:1,bio:'قائد الإذاعة'}].concat(ks.map(k=>({k,n:'مشرف الإذاعة',s:'مشرف الإذاعة',sup:1,bio:''})))}const sup=new Set((C2.mem&&C2.mem.sup)||[SUP]),mu=new Set((C2.mem&&C2.mem.mute)||[]),jn=(C2.mem&&C2.mem.join)||{};
  const LV=me==LEAD&&!c3Pv(),L=Object.values(byK).filter(p=>p.k!=LEAD).map(p=>{const sp=sup.has(p.k);return {k:LV||!sp?p.k:'',n:sp&&!LV?'مشرف الإذاعة':(p.s||p.n),s:sp&&!LV?'مشرف الإذاعة':(p.s||p.n),sup:sp,mute:mu.has(p.k),j:jn[p.k]||0}});
  L.sort((a,b)=>(b.sup-a.sup)||String(a.n).localeCompare(String(b.n),'ar'));return [{k:'lead',n:'مشرف الإذاعة',s:'مشرف الإذاعة',lead:1,sup:1,bio:'قائد الإذاعة'}].concat(L.map(x=>Object.assign(x,{bio:x.sup&&LV?'مشرف الإذاعة':''})))}
 function c3GiOpen(){let el=$('c3gi');if(!el){el=document.createElement('div');el.id='c3gi';el.className='c3gi';$('c2app').appendChild(el)}C2.giq='';c3GiPaint();requestAnimationFrame(()=>el.classList.add('on'));
  if(me==LEAD&&!c3Pv()&&C2.v>=5)chPost('/c/mem',{}).then(j=>{if(j&&j.sup){C2.mem=j;c3GiPaint()}}).catch(()=>{})}
 function c3GiClose(){const el=$('c3gi');if(el){el.classList.remove('on');setTimeout(()=>el.remove(),220)}}
-function c3GiPaint(){const el=$('c3gi');if(!el)return;const lead=me==LEAD&&!c3Pv(),M=c3Members(),c=C2.cfg||{},q=C2.giq||'',v5=C2.v>=5&&C2.mem;
+function c3GiPaint(){const el=$('c3gi');if(!el)return;const stu=c3Stu(),lead=me==LEAD&&!c3Pv(),M=c3Members(),c=C2.cfg||{},q=C2.giq||'',v5=C2.v>=5&&C2.mem;
  const media=C2.m.filter(m=>m.m&&(m.m.kd=='image'||m.m.kd=='video')),files=C2.m.filter(m=>m.m&&m.m.kd=='file');
  const row=(k,t,lock)=>'<label class="c3sw"><span>'+t+(lock?'<small>يفتح بكلمتك لي</small>':'')+'</span><input type="checkbox" data-c2cfg="'+k+'"'+(c[k]?' checked':'')+(lock?' disabled':'')+'><i></i></label>';
  const opened=M.filter(x=>x.j).length;
  let h='<div class="c3gih"><button type="button" class="c3hb" data-c3gix="1" aria-label="رجوع">'+C3I.back+'</button><b>معلومات المجموعة</b></div><div class="c3gib">'+
-  '<div class="c3gihero"><img src="icon-v2-192.png" alt=""><h2>الإذاعة المدرسية</h2><p>مجموعة · '+M.length+' على القائمة</p></div>';
+  '<div class="c3gihero"><img src="icon-v2-192.png" alt=""><h2>الإذاعة المدرسية</h2><p>'+(stu?'مجموعة الإذاعة':'مجموعة · '+M.length+' على القائمة')+'</p></div>';
  if(lead)h+='<div class="c3gnote">'+C3I.alert+'<span>الشات مقفول للطلاب وعلي لين تفتحه. أي مشرف أو منع تحطه الحين ما يغيّر شي عندهم ولا يوصلهم تنبيه، ويشتغل أول ما تفتح الشات.</span></div>'+
   '<div class="c3gsec"><h3>صلاحيات المجموعة</h3>'+row('open','الطلاب يدخلون الشات ويقرون',c.stuLock)+row('stuText','الطلاب يكتبون رسائل')+row('stuMedia','الطلاب يرسلون صور وفيديوهات وملفات')+row('sup','المشرفين يدخلون ويرسلون',c.supLock)+'</div>';
  h+='<div class="c3gsec"><h3>الوسائط والملفات <small>'+(media.length+files.length)+'</small></h3>'+(media.length||files.length?'<div class="c3gmed">'+media.slice(-6).reverse().map(m=>C2.url[m.i]&&m.m.kd=='image'?'<img src="'+C2.url[m.i]+'" alt="" data-c3view="'+m.i+'">':'<button type="button" data-c2get="'+m.i+'">'+(m.m.kd=='video'?C3I.vid:C3I.img)+'</button>').join('')+'</div>'+files.slice(-3).reverse().map(m=>'<button type="button" class="c3ld" data-c2file="'+m.i+'"><span class="c3li">'+C3I.file+'</span><span class="c3ln">'+esc(m.m.n)+'</span><small>'+c2Sz(m.m.s)+'</small></button>').join(''):'<p class="c3gx">ما فيه صور ولا ملفات للحين.</p>')+'</div>';
- h+='<div class="c3gsec"><h3>الأعضاء <small>'+M.length+'</small></h3>'+(lead?'<p class="c3gx">'+(v5?(opened?opened+' دخلوا الشات فعلًا، والباقين على القائمة بس.':'ما أحد من الطلاب دخل الشات للحين، لأنه مقفول لهم.'):'كل اللي في قائمة الموقع. مين دخل الشات فعلًا يبان بعد تحديث السيرفر.')+'</p>':'')+
-  '<div class="c3gq">'+C3I.search+'<input id="c3giq" placeholder="دوّر على عضو" value="'+esc(q)+'"></div><div class="c3gml">'+
+ h+='<div class="c3gsec"><h3>'+(stu?'المشرفين':'الأعضاء <small>'+M.length+'</small>')+'</h3>'+(lead?'<p class="c3gx">'+(v5?(opened?opened+' دخلوا الشات فعلًا، والباقين على القائمة بس.':'ما أحد من الطلاب دخل الشات للحين، لأنه مقفول لهم.'):'كل اللي في قائمة الموقع. مين دخل الشات فعلًا يبان بعد تحديث السيرفر.')+'</p>':'')+
+  (stu?'':'<div class="c3gq">'+C3I.search+'<input id="c3giq" placeholder="دوّر على عضو" value="'+esc(q)+'"></div>')+'<div class="c3gml">'+
   M.filter(x=>!q||String(x.n).includes(q)).map(x=>'<div class="c3gm" data-c3gm="'+esc(x.k)+'">'+c3AvH(x.k,x.s||x.n)+'<div class="c3gmn"><b>'+esc(x.n)+'</b>'+(x.bio||(lead&&!x.lead)?'<small>'+[x.bio,lead&&!x.lead?(x.mute?'ممنوع من الكتابة':''):'',lead&&!x.lead?(v5?(x.j?'دخل الشات':'على القائمة، ما دخل'):'على القائمة'):''].filter(Boolean).join(' · ')+'</small>':'')+'</div>'+''+'</div>').join('')+'</div></div></div>';
  el.innerHTML=h}
 function c3MemSheet(k){if(me!=LEAD||c3Pv()||k==LEAD||k=='lead')return;const x=c3Members().find(z=>z.k==k);if(!x)return;const v5=C2.v>=5&&C2.mem,p=byK[k]||{},hc=(D.hc||{})[k]||0;
