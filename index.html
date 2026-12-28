@@ -441,6 +441,16 @@ body.c3on #mnavb,body.c3on .sbar{display:none!important}body.c3on{overflow:hidde
 
 /* b49 */
 [data-sec="chat"]{position:relative}.c3ub{position:absolute;top:2px;left:50%;margin-left:6px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#e5484d;color:#fff;font:800 11px/18px Cairo,Tahoma,sans-serif;font-style:normal;text-align:center;pointer-events:none}.c3pn{margin-bottom:6px}
+/* بطاقة الدخول (b52) */
+.entc{margin:10px auto 6px;max-width:560px;background:linear-gradient(135deg,#fff8e1,#fff);border:2px solid var(--ac,#ffb703);border-radius:20px;padding:14px 16px;box-shadow:0 6px 20px #ffb70333;animation:entIn .35s ease-out}
+.entt b{display:block;font-size:18px;color:var(--ink,#1f3a3d);margin-bottom:4px}
+.entt span{display:block;color:var(--mu,#5a7b7e);font-size:14px;line-height:1.7}
+.entt .entd{margin-top:6px;color:#8a5a00;font-weight:700;background:#ffefc2;border-radius:10px;padding:4px 10px}
+.entb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.entb .b{flex:1;min-width:130px;border:0;border-radius:14px;padding:11px 12px;font-weight:700;font-size:15px}
+.entb .enty{background:var(--ac,#ffb703);color:#3b2a00}
+.entb .entn{background:#e5484d;color:#fff}
+@keyframes entIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -1550,9 +1560,16 @@ function c3Seen(){if(!C2.v||document.hidden||c3Pv())return;const ids=C2.m.filter
 c2Load=function(){if(C2.busy)return;C2.busy=1;chPost('/c/l',{a:C2.last,s:C2.now||0}).then(j=>{C2.busy=0;C2.ld=1;if(j._s!=200){C2.e=j.e=='nodb'?'الشات لسه ما تفعّل في السيرفر.':j._s==403?'الشات للحين لقائد الإذاعة بس.':'السيرفر ما رد الحين، أحاول بعد شوي.';c2Paint();return}C2.e='';C2.r=j.r;C2.cfg=j.cfg;C2.v=j.v||0;C2.pin=j.pin||0;if(j.now)C2.now=j.now-2000;
  const g=new Set(j.gone||[]);C2.m=C2.m.filter(m=>!g.has(m.i));const idx=new Map(C2.m.map((m,i)=>[m.i,i]));let nw=0;
  for(const m of j.m||[]){if(idx.has(m.i))C2.m[idx.get(m.i)]=m;else{C2.m.push(m);if(C2.last&&!m.me)nw++}}C2.m.sort((a,b)=>a.i-b.i);C2.m=C2.m.slice(-200);const ids=(j.m||[]).filter(m=>m.kd!='day').map(m=>m.i);if(ids.length)C2.last=Math.max(C2.last,...ids);C2.unread+=nw;c2Paint()}).catch(()=>{C2.busy=0;C2.ld=1;C2.e='السيرفر ما رد الحين، أحاول بعد شوي.';c2Paint()})};
-function c3Fit(){const a=$('c2app');if(!a)return;document.body.classList.add('c3on');const vv=window.visualViewport;if(vv){a.style.height=vv.height+'px';a.style.top=vv.offsetTop+'px';a.style.bottom='auto'}else{a.style.bottom='0'}}
+function c3Kb(a){const f=document.activeElement;return !!(f&&a.contains(f)&&(f.tagName=='TEXTAREA'||(f.tagName=='INPUT'&&!/^(checkbox|radio|button|file|range)$/i.test(f.type||''))||f.isContentEditable))}
+function c3Fit(){const a=$('c2app');if(!a)return;document.body.classList.add('c3on');const vv=window.visualViewport;
+ /* b53: نطول الشات على قد الكيبورد بس وقت الكتابة. غير كذا يمسك الشاشة كلها، عشان الآيفون أحيانا يعطي ارتفاع قديم أقصر ويخلي الشات ثلثين الشاشة */
+ if(vv&&c3Kb(a)&&vv.height<innerHeight-60){a.style.height=vv.height+'px';a.style.top=vv.offsetTop+'px';a.style.bottom='auto'}else{a.style.height='';a.style.top='0';a.style.bottom='0'}}
 c2Fit=c3Fit;if(window.visualViewport){visualViewport.addEventListener('resize',()=>{if(c3On()){const el=$('c2m'),end=el&&el.scrollHeight-el.scrollTop-el.clientHeight<120;c3Fit();if(end&&el)el.scrollTop=el.scrollHeight}});visualViewport.addEventListener('scroll',()=>{if(c3On())c3Fit()})}
 setInterval(()=>{if(!c3On())document.body.classList.remove('c3on')},1500);
+{const rf=()=>{if(c3On()){const el=$('c2m'),end=el&&el.scrollHeight-el.scrollTop-el.clientHeight<120;c3Fit();if(end&&el)el.scrollTop=el.scrollHeight}};
+ const rfl=()=>{rf();setTimeout(rf,120);setTimeout(rf,450)};
+ addEventListener('resize',rf);addEventListener('orientationchange',rfl);addEventListener('pageshow',rfl);document.addEventListener('visibilitychange',()=>{if(!document.hidden)rfl()});
+ document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('#c2app'))rfl()});document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('#c2app'))setTimeout(rfl,60)})}
 chatH=function(){setTimeout(()=>{c2Paint();c2Load();c3Fit();if(!C2i)C2i=setInterval(c2Tick,6000);const el=$('c2m');if(el)el.addEventListener('scroll',()=>{c3Jump();if(el.scrollHeight-el.scrollTop-el.clientHeight<80){C2.unread=0;c3Jump()}})},0);
  return '<div class="c2app c3" id="c2app"><div class="c2hd"><button type="button" class="c3back" data-sec="home" title="رجوع">→</button><img class="c2av" src="icon-v2-192.png" alt=""><div class="c2ti"><b>الإذاعة المدرسية 🎙️</b><small id="c2sub">'+c2Sub()+'</small></div><button type="button" class="c2mn" data-c3search="1" title="بحث">🔍</button>'+(me==LEAD?'<button type="button" class="c2mn" data-c2menu="1" title="القائمة">⋮</button>':'')+'</div>'+
  '<div class="c3srch" id="c3srch" style="display:none"><input id="c3q" placeholder="ابحث في الرسائل…"><button type="button" data-c3search="0">✖</button></div><div class="c2pin" id="c2pin" style="display:none"></div>'+
@@ -1895,6 +1912,32 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tchn],[dat
  const go=d.tchn=='1'||d.tchy=='n'?'/h/tchnew':d.tchy=='o'?'/h/tchoff':'';if(!go)return;ovr('');t.disabled=true;hubPost(go).then(j=>{if(j._s==200){TCHS=j;tchPaint();toast(go=='/h/tchoff'?'⛔ وقف دخوله':'✨ الرابط جاهز، انسخه وأرسله له',2600)}else toast('⚠️ ما انحفظ، جرّب مرة ثانية',2400)}).catch(()=>toast('⚠️ تأكد من النت',2400))});
 {const _l=ldBody;ldBody=function(){const h=_l.apply(this,arguments);return LSUB=='x'?tchH()+(me==LEAD&&!as?taiTryH():'')+h:h}}
 LDMAP['رابط الأستاذ أيمن']='x';
+/* ===== بطاقة الدخول (b52، الصفحة التجريبية بس): رسالة جديدة في الشات، وترا اسمك قريب ===== */
+function entOn(){return !!window.B4ON&&!!me&&me!=TCH&&!(typeof as!='undefined'&&as)}
+function entDay(){try{const hr=new Date(Date.now()+3*36e5).getUTCHours(),t=today();const M=mine().filter(x=>!(x.dt==t&&hr>=9));if(!M.length)return null;const x=M[0],dd=Math.round((Date.parse(x.dt)-Date.parse(t))/864e5);if(dd<0||dd>6)return null;
+ const w=dd==0?'اليوم':dd==1?'بكرة':dd==2?'بعد بكرة':'يوم '+DN[x.d];return {x,dd,w}}catch(e){return null}}
+function entH(o){const d=o.day,u=o.n>0;if(!d&&!u)return '';
+ const head=u?'💬 رسالة جديدة في الشات بانتظارك':'📣 '+(d.dd==0?'اليوم إذاعتك!':'ترا اسمك '+d.w);
+ let h='<div class="entc" id="entc" role="status"><div class="entt"><b>'+head+'</b>';
+ if(u)h+='<span>'+(o.n==1?'وصلت رسالة من المشرفين ما شفتها للحين':o.n==2?'وصلت رسالتين من المشرفين ما شفتها للحين':'وصلت '+(o.n>10?'أكثر من ١٠':o.n)+' رسايل من المشرفين ما شفتها للحين')+'</span>';
+ if(d&&u)h+='<span class="entd">📣 '+(d.dd==0?'وترا اليوم إذاعتك':'وترا اسمك '+d.w)+' · '+esc(PE(d.x.d,d.x.j)+' '+PN(d.x.d,d.x.j))+'</span>';
+ else if(d)h+='<span>فقرتك: '+esc(PE(d.x.d,d.x.j)+' '+PN(d.x.d,d.x.j))+'، جهّز نفسك 💪</span>';
+ h+='</div><div class="entb"><button type="button" class="b enty" data-entgo="'+(u?'chat':'home')+'">'+(u?'💬 روح للشات':'📣 شوف فقرتك')+'</button><button type="button" class="b entn" data-entx="1">بعدين أشوفه</button></div></div>';return h}
+let ENT=null;
+function entPaint(){const old=$('entc');if(old)old.remove();if(!ENT||!entOn()||SEC=='chat')return;const h=entH(ENT);if(!h)return;const a=$('app');if(a)a.insertAdjacentHTML('beforebegin',h)}
+function entKey(o){return (+ls('c3sm')||0)+':'+o.n+':'+(o.day?o.day.x.dt+'-'+o.day.x.j:'')}
+function entLoad(){if(!entOn()||typeof chPost!='function')return;const day=entDay();
+ const done=n=>{if(!document.querySelector('[data-sec="chat"]'))n=0;ENT={n,day};if(ls('entx')==entKey(ENT)){ENT=null;return}entPaint()};
+ if(window.CHATON&&(me==LEAD||window.CHATOPEN||me==TCH||window.B4ON))chPost('/c/u',{a:+ls('c3sm')||0}).then(j=>done(j&&j._s==200?(j.n||0):0)).catch(()=>done(0));else done(0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-entgo],[data-entx]');if(!t)return;
+ if(t.dataset.entx){if(ENT)ls('entx',entKey(ENT));ENT=null;entPaint();return}
+ const go=t.dataset.entgo;ENT=null;entPaint();if(go=='chat'){if(typeof c3GoChat=='function')c3GoChat()}else{SEC='home';ls('radioSec','home');draw()}scrollTo({top:0,behavior:'smooth'})});
+{const _d=draw;draw=function(){const r=_d.apply(this,arguments);try{entPaint()}catch(e){}return r}}
+setTimeout(entLoad,1800);
+/* معاينة لسيف: البطاقتين بأسماء تجريبية */
+function entPrevH(){if(me!=LEAD||as||!window.B4ON)return '';return '<div class="cd lead"><h2>🪧 بطاقة الدخول (تجربة)</h2><p class="fx">تطلع للطالب أول ما يفتح الموقع لو فيه رسالة جديدة في الشات، أو لو اسمه قريب. شوفها قبل ما تنزل للطلاب.</p><div class="row"><button type="button" class="b sm" data-entpv="1">💬 رسالة جديدة بس</button><button type="button" class="b sm" data-entpv="2">📣 مع «ترا اسمك بكرا»</button></div></div>'}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-entpv]');if(!t)return;const fake={x:{d:1,j:2,dt:''},dd:1,w:'بكرة'};ENT={n:2,day:t.dataset.entpv=='2'?fake:null};const old=$('entc');if(old)old.remove();$('app').insertAdjacentHTML('beforebegin',entH(ENT));scrollTo({top:0,behavior:'smooth'})});
+{const _l=ldBody;ldBody=function(){const h=_l.apply(this,arguments);return LSUB=='x'?entPrevH()+h:h}}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
