@@ -451,6 +451,11 @@ body.c3on #mnavb,body.c3on .sbar{display:none!important}body.c3on{overflow:hidde
 .entb .enty{background:var(--ac,#ffb703);color:#3b2a00}
 .entb .entn{background:#e5484d;color:#fff}
 @keyframes entIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* b54: الآيفون يقص الشات على طول الصفحة لما يكون body مقفول (overflow:hidden) وhtml مقفول بعد. نخلي القفل على html بس */
+html:has(body.c3on) body.c3on{overflow:visible;min-height:100vh;min-height:100dvh}
+#c3dg{position:fixed;left:10px;right:10px;top:70px;z-index:99;background:#111c;color:#fff;border-radius:14px;padding:12px 14px;font:13px/1.6 monospace;direction:ltr;text-align:left;white-space:pre-wrap}
+html:has(body.c3on),html:has(body.c3on) body.c3on{height:100%}
+#c2app .c2ti{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -1938,6 +1943,24 @@ setTimeout(entLoad,1800);
 function entPrevH(){if(me!=LEAD||as||!window.B4ON)return '';return '<div class="cd lead"><h2>🪧 بطاقة الدخول (تجربة)</h2><p class="fx">تطلع للطالب أول ما يفتح الموقع لو فيه رسالة جديدة في الشات، أو لو اسمه قريب. شوفها قبل ما تنزل للطلاب.</p><div class="row"><button type="button" class="b sm" data-entpv="1">💬 رسالة جديدة بس</button><button type="button" class="b sm" data-entpv="2">📣 مع «ترا اسمك بكرا»</button></div></div>'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-entpv]');if(!t)return;const fake={x:{d:1,j:2,dt:''},dd:1,w:'بكرة'};ENT={n:2,day:t.dataset.entpv=='2'?fake:null};const old=$('entc');if(old)old.remove();$('app').insertAdjacentHTML('beforebegin',entH(ENT));scrollTo({top:0,behavior:'smooth'})});
 {const _l=ldBody;ldBody=function(){const h=_l.apply(this,arguments);return LSUB=='x'?entPrevH()+h:h}}
+/* ===== b54: الشات يمسك الشاشة كلها على الآيفون، ومعلومات فحص بضغطة طويلة على اسم الشات ===== */
+const C3BUILD='b54';
+function c3Probe(){let p=$('c3probe');if(!p){p=document.createElement('div');p.id='c3probe';p.style.cssText='position:fixed;top:0;bottom:0;left:0;width:1px;visibility:hidden;pointer-events:none;z-index:-1';document.body.appendChild(p)}return p.getBoundingClientRect().height}
+function c3Check(){const a=$('c2app');if(!a||!c3On()||c3Kb(a))return;const ph=c3Probe(),r=a.getBoundingClientRect();if(ph>200&&(Math.abs(r.height-ph)>4||Math.abs(r.top)>4)){a.style.top='0';a.style.bottom='auto';a.style.height=ph+'px'}}
+{const _f=c3Fit;c3Fit=function(){_f.apply(this,arguments);try{c3Check()}catch(e){}};c2Fit=c3Fit}
+{const _h=chatH;chatH=function(){const r=_h.apply(this,arguments);[300,1000,2500].forEach(t=>setTimeout(()=>{try{c3Check()}catch(e){}},t));return r}}
+addEventListener('resize',()=>setTimeout(()=>{try{c3Check()}catch(e){}},50));
+function c3Diag(){const a=$('c2app');if(!a)return;const r=a.getBoundingClientRect(),vv=window.visualViewport,cs=x=>getComputedStyle(x),f=document.activeElement;
+ const L=['build '+C3BUILD,'screen '+innerWidth+'x'+innerHeight+(vv?'  vv '+Math.round(vv.width)+'x'+Math.round(vv.height)+' top '+Math.round(vv.offsetTop)+' scale '+vv.scale:''),'probe '+Math.round(c3Probe()),'chat top '+Math.round(r.top)+' h '+Math.round(r.height)+'  style h='+(a.style.height||'-')+' b='+(a.style.bottom||'-'),'body h '+Math.round(document.body.getBoundingClientRect().height)+' ov '+cs(document.body).overflow+' / html ov '+cs(document.documentElement).overflow,'parent '+(a.parentElement&&a.parentElement.id||'?')+'  scrollY '+Math.round(scrollY),'focus '+(f?f.tagName+(f.id?'#'+f.id:''):'-')+'  app '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'yes':'no'),(navigator.userAgent.match(/OS [\d_]+|Android [\d.]+|Chrome\/\d+|Version\/[\d.]+/g)||[]).join(' ')];
+ let d=$('c3dg');if(d){d.remove();return}d=document.createElement('div');d.id='c3dg';d.textContent=L.join('\n')+'\n(اضغط هنا عشان تقفله)';d.onclick=()=>d.remove();document.body.appendChild(d)}
+{let t=0,lp=0;document.addEventListener('pointerdown',e=>{const x=e.target.closest&&e.target.closest('#c2app .c2ti');if(!x)return;lp=0;clearTimeout(t);t=setTimeout(()=>{lp=1;c3Diag()},700)});
+ ['pointerup','pointercancel','pointermove'].forEach(ev=>document.addEventListener(ev,e=>{if(ev=='pointermove'&&!(Math.abs(e.movementX||0)>6||Math.abs(e.movementY||0)>6))return;clearTimeout(t)}));
+ window.addEventListener('click',e=>{if(lp&&e.target.closest&&e.target.closest('#c2app .c2ti')){lp=0;e.stopImmediatePropagation();e.stopPropagation();e.preventDefault()}},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#c2app .c2ti'))e.preventDefault()})}
+/* b54: لو رجع للتطبيق بعد غياب وفيه نسخة أحدث، يحدّث الصفحة بروحه (الاسم والتنبيهات محفوظة في الجوال وما تتأثر) */
+{let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(!hid||Date.now()-hid<5*6e4)return;hid=0;
+ const f=document.activeElement;if(f&&(f.tagName=='TEXTAREA'||f.tagName=='INPUT'))return;
+ fetch(location.pathname.endsWith('new.html')?'new.html':'./',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/C3BUILD='(b\d+)'/);if(m&&m[1]!=C3BUILD)location.reload()}).catch(()=>{})})}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
