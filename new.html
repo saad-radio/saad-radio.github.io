@@ -457,6 +457,10 @@ html:has(body.c3on) body.c3on{overflow:visible;min-height:100vh;min-height:100dv
 #c3dg{position:fixed;left:10px;right:10px;top:70px;z-index:99;background:#111c;color:#fff;border-radius:14px;padding:12px 14px;font:13px/1.6 monospace;direction:ltr;text-align:left;white-space:pre-wrap}
 html:has(body.c3on),html:has(body.c3on) body.c3on{height:100%}
 #c2app .c2ti{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* b55 */
+.grpp{white-space:pre-wrap;direction:rtl;text-align:right;font:15px/1.8 Cairo,Tahoma,sans-serif;background:var(--bg,#f4fbf9);border:1px solid var(--ln,#d8ece8);border-radius:14px;padding:12px 14px;margin:10px 0;max-height:340px;overflow:auto}
+.grpd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px dashed var(--ln,#d8ece8)}.grpd .row{margin:0 0 0 auto}
+.myt .mytx{font-size:18px;line-height:2;background:var(--bg,#f4fbf9);border-radius:14px;padding:12px 14px;margin:8px 0}
 
 
 .sbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--cd);border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(0,0,0,.07)}
@@ -1962,6 +1966,25 @@ function c3Diag(){const a=$('c2app');if(!a)return;const r=a.getBoundingClientRec
 {let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}if(!hid||Date.now()-hid<5*6e4)return;hid=0;
  const f=document.activeElement;if(f&&(f.tagName=='TEXTAREA'||f.tagName=='INPUT'))return;
  fetch(location.pathname.endsWith('new.html')?'new.html':'./',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/C3BUILD='(b\d+)'/);if(m&&m[1]!=C3BUILD)location.reload()}).catch(()=>{})})}
+/* ===== b55 (الصفحة التجريبية بس): رسالة القروب جاهزة، ورسالة اليوم للشات بمعاينة، ونص فقرتك للطالب ===== */
+function grpDays(){const out=[];for(let d=0;d<5;d++){const r=(D.a&&D.a[d])||[];const L=[];r.forEach((k,j)=>{if(k&&byK[k])L.push([j,k])});if(L.length)out.push({d,dt:addD(D.wk,d),L})}return out}
+function grpDayTxt(x){const a=x.dt.split('-');let t='📅 يوم '+DN[x.d]+' '+(+a[2])+'/'+(+a[1])+'\n\n';for(const [j,k] of x.L)t+=PE(x.d,j)+' '+PN(x.d,j)+': '+((byK[k]||{}).s||(byK[k]||{}).n||'')+'\n';return t}
+function grpTxt(days){return 'السلام عليكم شباب 🌹\n\nهذا جدول الإذاعة '+(days.length>1?'لهالأسبوع':'')+' 🎙️\n\n'+days.map(grpDayTxt).join('\n')+'\n📖 كل واحد يلقى نص فقرته في الموقع بقسم «تدرّب»\n🔔 واللي ما شغّل التنبيهات يشغّلها عشان يوصله التذكير\n\nبالتوفيق يا أبطال 🌟'}
+function grpH(){if(me!=LEAD||(typeof as!='undefined'&&as))return '';const days=grpDays(),t=today(),up=days.filter(x=>x.dt>=t);
+ let h='<div class="cd lead grpc"><h2>📋 رسالة القروب</h2><p class="fx">تنكتب بروحها من توزيع الأسبوع، بإيموجي ومسافات، وكل طالب مع فقرته. انسخها وأرسلها للقروب بنفسك.</p>';
+ if(!up.length)return h+'<div class="big" style="font-size:17px">😌 ما فيه أيام جاية في الجدول</div><p class="fx">أول ما توزّع الأسبوع الجديد في المستودع، تطلع الرسالة هنا جاهزة.</p></div>';
+ const all=grpTxt(up);h+='<pre class="grpp">'+esc(all)+'</pre><div class="row"><button type="button" class="b" data-t="'+esc(all)+'" data-grpc="1">📋 انسخ رسالة الأسبوع</button></div>';
+ h+='<h3 style="margin:14px 0 6px">يوم يوم</h3>';
+ for(const x of up){const one=grpTxt([x]);h+='<div class="grpd"><b>'+esc('يوم '+DN[x.d]+' '+x.dt.slice(8).replace(/^0/,'')+'/'+(+x.dt.slice(5,7)))+'</b> <small class="fx">'+x.L.length+' طلاب</small><div class="row"><button type="button" class="b sm" data-t="'+esc(one)+'" data-grpc="1">📋 انسخ</button>'+(window.CHATON&&x.dt>=t?'<button type="button" class="b sm" data-grpday="'+x.dt+'">📣 انشرها في الشات</button>':'')+'</div></div>'}
+ return h+'</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-grpc]');if(!b)return;const t=b.getAttribute('data-t');const ok=()=>{const o=b.textContent;b.textContent='✅ انسخت';setTimeout(()=>b.textContent=o,1800)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok).catch(()=>{exCopy2(t);ok()});else{exCopy2(t);ok()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-grpday]');if(!b||me!=LEAD)return;const dt=b.dataset.grpday,x=grpDays().find(z=>z.dt==dt);if(!x)return;
+ const txt=grpDayTxt(x);ovr('<h3>📣 تنشر رسالة يوم '+esc(DN[x.d])+' في الشات؟</h3><p class="fx">توصل لكل الطلاب وعلي في الشات، وفيها الأسماء وزر «📄 افتح ملف الإذاعة». ولو تبدّل أحد بعدين، تتعدّل بروحها وينكتب «تم تعديل فقرة …».</p><pre class="grpp">'+esc(txt)+'</pre><div class="row"><button type="button" class="b" id="grpgo" data-dt="'+dt+'">📣 انشرها</button><button type="button" class="b" id="no">لا، بعدين</button></div>')});
+document.addEventListener('click',e=>{const b=e.target.closest('#grpgo');if(!b||me!=LEAD)return;b.disabled=true;b.textContent='⏳ أنشر…';chPost('/c/day',{dt:b.dataset.dt}).then(j=>{ovr('');toast(j&&j.ok?'✅ انحطت في الشات':'⚠️ ما انحطت، جرب مرة ثانية',2400)}).catch(()=>{ovr('');toast('⚠️ ما انحطت، جرب مرة ثانية',2400)})});
+LDC.t.push(['grp','📋','رسالة القروب',()=>window.B4ON?grpH():'']);
+/* للطالب: نص فقرته من ملف القراءة، تحت التذكير */
+{const _rm=reminder;reminder=function(){const h=_rm.apply(this,arguments);if(!window.B4ON||!me||(typeof as!='undefined'&&as))return h;let x=null;try{x=mine()[0]}catch(e){}if(!x)return h;const g=ftGet(x.j);
+ return h+'<div class="cd myt"><h2>📖 نص فقرتك</h2>'+(g&&g.t?'<div class="mytx">'+esc(g.t).replace(/\n/g,'<br>')+'</div><div class="row"><button type="button" class="b" data-sec="mic">🎤 تدرّب عليها</button></div>':'<p class="fx">نص فقرتك بيطلع هنا أول ما يوصل ملف الإذاعة حق هالأسبوع 📄</p>')+'</div>'}}
 
 
 /* ===== أقسام الموقع (شريط تحت) ===== */
